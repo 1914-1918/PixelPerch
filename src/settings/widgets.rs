@@ -73,13 +73,12 @@ pub fn card(p: &mut Painter, r: RectF) {
     p.round_rect_stroke(r, R_CARD, 1.0, CARD_EDGE);
 }
 
-/// A card under the pointer, or pressed, over its usual layer.
+/// A card under the pointer, over its usual layer. Pressed looks the same:
+/// a whole card changing shade under a click reads as a blink; the switch
+/// on it shows the press instead.
 pub fn card_lit(p: &mut Painter, r: RectF, look: Look) {
-    match look {
-        Look::Hover => p.round_rect(r, R_CARD, faint(0x06)),
-        // Pressed sits between idle and hover, never darker: no blink on a click.
-        Look::Pressed => p.round_rect(r, R_CARD, faint(0x03)),
-        Look::Idle => {}
+    if look != Look::Idle {
+        p.round_rect(r, R_CARD, faint(0x06));
     }
 }
 
