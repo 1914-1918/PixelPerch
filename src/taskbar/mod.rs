@@ -58,7 +58,7 @@ use std::collections::{HashMap, VecDeque};
 use windows::Win32::Foundation::{HANDLE, HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::System::Power::{HPOWERNOTIFY, RegisterPowerSettingNotification, UnregisterPowerSettingNotification};
 use windows::Win32::System::SystemServices::{GUID_ACDC_POWER_SOURCE, GUID_BATTERY_PERCENTAGE_REMAINING, MK_LBUTTON};
-use windows::Win32::UI::Input::KeyboardAndMouse::{TME_HOVER, TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent, VK_LWIN};
+use windows::Win32::UI::Input::KeyboardAndMouse::{TME_HOVER, TME_LEAVE, TRACKMOUSEEVENT, TRACKMOUSEEVENT_FLAGS, TrackMouseEvent, VK_LWIN};
 
 use windows::Win32::UI::WindowsAndMessaging::{
     DEVICE_NOTIFY_WINDOW_HANDLE, HSHELL_GETMINRECT, HWND_BROADCAST, KillTimer, PBT_POWERSETTINGCHANGE, PostMessageW, RegisterWindowMessageW, SPI_SETWORKAREA, SetTimer, WM_CLOSE, WM_SETTINGCHANGE, WM_LBUTTONUP, WM_MBUTTONUP,
@@ -1047,6 +1047,12 @@ impl Host {
             unsafe {
                 SetTimer(Some(b.hwnd), TIMER_LENS, lens::FRAME_MS, None);
             }
+            // Come in over a gap between buttons, no part armed the leave
+            // message: without it the dock stayed swollen against the
+            // windows above it (#37) and kept a stale highlight.
+            if next.on {
+                track_leave(b.hwnd, TME_LEAVE);
+            }
         } else if next.step(self.cfg.speed.pace()).is_none() {
             // Still coming in, the timer paints it.
             self.bars[i].repaint(&self.dev, &self.text, &self.theme);
@@ -1305,18 +1311,19 @@ impl Host {
         self.tip.hide();
         if new.is_some() {
             // Hover tracking ends with each hover: armed again per part.
-            let mut t = TRACKMOUSEEVENT {
-                cbSize: size_of::<TRACKMOUSEEVENT>() as u32,
-                dwFlags: TME_HOVER | TME_LEAVE,
-                hwndTrack: self.bars[i].hwnd,
-                dwHoverTime: 0,
-            };
-            unsafe {
-                let _ = TrackMouseEvent(&mut t);
-            }
+            track_leave(self.bars[i].hwnd, TME_HOVER | TME_LEAVE);
         }
         self.bars[i].show_hover(part, &self.theme);
         self.peek_follows(i, part);
+    }
+}
+
+/// Asks Windows for `WM_MOUSELEAVE` (and `WM_MOUSEHOVER` with `TME_HOVER`)
+/// on dock window `hwnd`.
+fn track_leave(hwnd: HWND, flags: TRACKMOUSEEVENT_FLAGS) {
+    let mut t = TRACKMOUSEEVENT { cbSize: size_of::<TRACKMOUSEEVENT>() as u32, dwFlags: flags, hwndTrack: hwnd, dwHoverTime: 0 };
+    unsafe {
+        let _ = TrackMouseEvent(&mut t);
     }
 }
 
