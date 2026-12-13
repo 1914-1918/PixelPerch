@@ -277,6 +277,18 @@ pub const TILES_PER_PAGE: usize = 6;
 /// Slider updates go out at most this often while dragging (~30 Hz).
 const SEND_EVERY_MS: u64 = 33;
 const GAP: f32 = 8.0;
+/// The round button or icon at the top of the volume and brightness cards.
+const CARD_ICON: f32 = 26.0;
+const CARD_GLYPH: f32 = 12.0;
+const CARD_PAD: f32 = 8.0;
+/// Between the rows inside those cards.
+const ROW_GAP: f32 = 5.0;
+const BAR_H: f32 = 16.0;
+const CHIP_H: f32 = 24.0;
+/// The volume card's contents: icon and heading, slider, then the output.
+const VOLUME_CARD_H: f32 = CARD_PAD + CARD_ICON + ROW_GAP + BAR_H + ROW_GAP + CHIP_H + CARD_PAD;
+/// The brightness card's: icon and heading over its slider.
+const BRIGHTNESS_BODY_H: f32 = CARD_ICON + ROW_GAP + BAR_H;
 const CARD_RADIUS: f32 = 14.0;
 const TILE_RADIUS: f32 = 10.0;
 const LABEL_H: f32 = 20.0;
@@ -528,17 +540,17 @@ impl ControlsPanel {
         card(p, r);
         let (level, muted) = st.volume.unwrap_or((0.0, false));
         let has = st.volume.is_some();
-        let btn = RectF { x: r.x + 10.0, y: r.y + 10.0, w: 28.0, h: 28.0 };
+        let btn = RectF { x: r.x + CARD_PAD, y: r.y + CARD_PAD, w: CARD_ICON, h: CARD_ICON };
         let (bg, fg) = if muted { (fade(DANGER, 0x38), DANGER) } else { (fade(theme.text, 0x18), theme.text) };
-        p.round_rect(btn, 14.0, bg);
-        p.icon(volume_glyph(level, muted), btn, 13.0, fg);
+        p.round_rect(btn, CARD_ICON / 2.0, bg);
+        p.icon(volume_glyph(level, muted), btn, CARD_GLYPH, fg);
         if has {
             hits.push(HitRegion { rect: btn, action: Action::Ctl(CtlAction::SpeakerMute), drag: false });
         }
         heading(p, r, btn, tr("Volume"), has.then(|| percent(level)).as_deref());
-        let bar = RectF { x: r.x + 14.0, y: btn.y + btn.h + 6.0, w: r.w - 28.0, h: 16.0 };
+        let bar = RectF { x: r.x + 14.0, y: btn.y + btn.h + ROW_GAP, w: r.w - 28.0, h: BAR_H };
         draw_slider(p, bar, level, has && !muted, Slider::Volume, has, hits);
-        let chip = RectF { x: r.x + 10.0, y: bar.y + bar.h + 6.0, w: r.w - 20.0 - APPS_BTN - 6.0, h: 24.0 };
+        let chip = RectF { x: r.x + CARD_PAD, y: bar.y + bar.h + ROW_GAP, w: r.w - 2.0 * CARD_PAD - APPS_BTN - 6.0, h: CHIP_H };
         if chip.y + chip.h > r.y + r.h {
             return;
         }
@@ -562,11 +574,13 @@ impl ControlsPanel {
         card(p, r);
         let has = st.brightness.is_some();
         let level = st.brightness.unwrap_or(0.0);
-        let ico = RectF { x: r.x + 10.0, y: r.y + 10.0, w: 28.0, h: 28.0 };
-        p.round_rect(ico, 14.0, fade(theme.text, 0x18));
-        p.icon(GLYPH_SUN, ico, 13.0, if has { theme.text } else { theme.subtext });
+        // Halfway down the card, never above its padding.
+        let top = r.y + ((r.h - BRIGHTNESS_BODY_H) / 2.0).max(CARD_PAD).floor();
+        let ico = RectF { x: r.x + CARD_PAD, y: top, w: CARD_ICON, h: CARD_ICON };
+        p.round_rect(ico, CARD_ICON / 2.0, fade(theme.text, 0x18));
+        p.icon(GLYPH_SUN, ico, CARD_GLYPH, if has { theme.text } else { theme.subtext });
         heading(p, r, ico, tr("Brightness"), has.then(|| percent(level)).as_deref());
-        let bar = RectF { x: r.x + 14.0, y: ico.y + ico.h + 6.0, w: r.w - 28.0, h: 16.0 };
+        let bar = RectF { x: r.x + 14.0, y: ico.y + ico.h + ROW_GAP, w: r.w - 28.0, h: BAR_H };
         if has {
             draw_slider(p, bar, level, true, Slider::Brightness, true, hits);
         } else {
@@ -877,6 +891,13 @@ fn button_w(p: &Painter, label: &str, r: RectF) -> f32 {
     (p.text_width(label, &button_style(p.theme.text)).ceil() + 24.0).clamp(88.0, (r.w * 0.4).max(88.0))
 }
 
+/// The volume card as tall as what is on it, brightness under it with the
+/// rest (#36: its slider ran into its bottom edge).
+fn left_cards(left: RectF) -> (RectF, RectF) {
+    let vol_h = VOLUME_CARD_H.min((left.h * 0.6).floor());
+    (RectF { h: vol_h, ..left }, RectF { y: left.y + vol_h + GAP, h: left.h - vol_h - GAP, ..left })
+}
+
 fn heading(p: &mut Painter, card: RectF, icon: RectF, label: &str, value: Option<&str>) {
     let theme = p.theme.clone();
     let row = RectF { x: icon.x + icon.w + 8.0, w: card.x + card.w - icon.x - icon.w - 22.0, ..icon };
@@ -986,9 +1007,9 @@ impl Panel for ControlsPanel {
         } else if self.outputs_open {
             self.draw_outputs(p, left, &st, hits);
         } else {
-            let vol_h = (left.h * 0.6).floor();
-            self.draw_volume(p, RectF { h: vol_h, ..left }, &st, hits);
-            self.draw_brightness(p, RectF { y: left.y + vol_h + GAP, h: left.h - vol_h - GAP, ..left }, &st, hits);
+            let (volume, brightness) = left_cards(left);
+            self.draw_volume(p, volume, &st, hits);
+            self.draw_brightness(p, brightness, &st, hits);
         }
         self.draw_footer(p, RectF { y: area.y + area.h - FOOT_H, h: FOOT_H, ..RectF { w: left_w, ..area } }, &st, hits);
         self.draw_tiles(p, right, &st, hits);
@@ -1312,6 +1333,17 @@ mod tests {
         let order = present_first(tiles(c.state.as_ref().unwrap()));
         let ids: Vec<TileId> = order.iter().take(5).map(|t| t.id).collect();
         assert_eq!(ids, [TileId::Accessibility, TileId::LiveCaptions, TileId::Cast, TileId::Project, TileId::Wifi]);
+    }
+
+    #[test]
+    fn the_brightness_slider_has_room_below_it_in_its_card() {
+        // The open island's usual left column (the default 260 tall island).
+        let left = RectF { x: 0.0, y: 0.0, w: 220.0, h: 166.0 };
+        let (v, b) = left_cards(left);
+        assert_eq!(v.h, VOLUME_CARD_H, "no empty space under the output");
+        assert_eq!(b.y + b.h, left.y + left.h);
+        // The slider's knob stands out of its bar: it keeps clear of the edge.
+        assert!(b.h - BRIGHTNESS_BODY_H >= 2.0 * CARD_PAD, "{}", b.h);
     }
 
     #[test]
