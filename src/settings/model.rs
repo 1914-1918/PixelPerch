@@ -69,6 +69,11 @@ impl Row {
 }
 
 impl Control {
+    /// A switch: pressing anywhere on its row flips it.
+    pub fn flips(&self) -> bool {
+        matches!(self, Control::Toggle { .. } | Control::Panel(_))
+    }
+
     /// Shows more than one line of things, so it has a card to itself.
     pub fn is_block(&self) -> bool {
         matches!(

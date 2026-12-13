@@ -13,7 +13,7 @@ use windows::UI::Composition::Desktop::DesktopWindowTarget;
 use windows::UI::Composition::{CompositionDrawingSurface, CompositionStretch, SpriteVisual};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::Graphics::Dwm::{
-    DWMSBT_TRANSIENTWINDOW, DWMWA_CAPTION_COLOR, DWMWA_SYSTEMBACKDROP_TYPE, DWMWA_TEXT_COLOR, DWMWA_USE_IMMERSIVE_DARK_MODE,
+    DWMSBT_MAINWINDOW, DWMWA_CAPTION_COLOR, DWMWA_SYSTEMBACKDROP_TYPE, DWMWA_TEXT_COLOR, DWMWA_USE_IMMERSIVE_DARK_MODE,
     DwmExtendFrameIntoClientArea,
     DwmSetWindowAttribute,
 };
@@ -69,9 +69,14 @@ const BOTTOM_ROOM: f32 = 28.0;
 const WHEEL_STEP: f32 = 60.0;
 /// The sidebar's pages: where the first is, how far apart, how tall.
 const NAV_TOP: f32 = 82.0;
-const NAV_STEP: f32 = 36.0;
-const NAV_H: f32 = 32.0;
-const TILE: f32 = 24.0;
+const NAV_STEP: f32 = 40.0;
+const NAV_H: f32 = 36.0;
+/// From the window's side to a sidebar line.
+const NAV_X: f32 = 8.0;
+/// A sidebar line's icon, and the accent bar of the chosen one.
+const NAV_ICON: f32 = 16.0;
+const NAV_BAR_W: f32 = 3.0;
+const NAV_BAR_H: f32 = 16.0;
 /// The Support link's gap from the sidebar's foot, and its heart's colour.
 const SUPPORT_FOOT: f32 = 16.0;
 const SUPPORT_PINK: Rgba = Rgba(0xE0, 0x4F, 0x8A, 0xFF);
@@ -245,13 +250,15 @@ pub fn raise(h: HWND) {
     }
 }
 
-/// The title bar's colour: the deep plum at the top of the sidebar, not
-/// Windows' grey (COLORREF, 0x00BBGGRR).
-const CAPTION: u32 = 0x0024_1520;
-/// Its title, as light as the window's own.
-const CAPTION_TEXT: u32 = 0x00F2_EEF0;
+/// The title bar and its title: Windows' own, so the Mica behind the window
+/// runs up through it as in Windows' Settings.
+const CAPTION: u32 = 0xFFFF_FFFF;
+const CAPTION_TEXT: u32 = 0xFFFF_FFFF;
 
-/// Dark title bar and acrylic glass behind the whole window.
+/// The window's colour where Windows shows no Mica (transparency off).
+const SOLID: Rgba = Rgba(0x20, 0x20, 0x20, 0xFF);
+
+/// Dark title bar and Windows 11's Mica behind the whole window.
 pub fn glass(hwnd: HWND) {
     unsafe {
         let dark = BOOL(1);
@@ -260,7 +267,7 @@ pub fn glass(hwnd: HWND) {
         for (attr, color) in [(DWMWA_CAPTION_COLOR, CAPTION), (DWMWA_TEXT_COLOR, CAPTION_TEXT)] {
             let _ = DwmSetWindowAttribute(hwnd, attr, (&color as *const u32).cast(), size_of::<u32>() as u32);
         }
-        let kind = DWMSBT_TRANSIENTWINDOW;
+        let kind = DWMSBT_MAINWINDOW;
         let _ = DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, &kind as *const _ as *const std::ffi::c_void, size_of_val(&kind) as u32);
         let m = MARGINS { cxLeftWidth: -1, cxRightWidth: -1, cyTopHeight: -1, cyBottomHeight: -1 };
         let _ = DwmExtendFrameIntoClientArea(hwnd, &m);
@@ -694,18 +701,16 @@ impl View {
     fn draw(&self, p: &mut Painter, backdrop: bool, hits: &mut Vec<(RectF, Hit)>) {
         let (w, h) = self.size;
         if backdrop {
-            aurora(p, w, h);
+            p.round_rect(RectF { x: 0.0, y: 0.0, w, h }, 0.0, SOLID);
         }
         self.draw_sidebar(p, h, hits);
         self.draw_page(p, RectF { x: SIDEBAR_W, y: 0.0, w: w - SIDEBAR_W, h }, hits);
     }
 
     fn draw_sidebar(&self, p: &mut Painter, h: f32, hits: &mut Vec<(RectF, Hit)>) {
-        p.round_rect(RectF { x: 0.0, y: 0.0, w: SIDEBAR_W, h }, 0.0, faint(0x06));
-        p.round_rect(RectF { x: SIDEBAR_W - 1.0, y: 0.0, w: 1.0, h }, 0.0, faint(0x0E));
         draw_brand(p);
         for (i, page) in self.pages.iter().enumerate() {
-            let r = RectF { x: 12.0, y: NAV_TOP + i as f32 * NAV_STEP, w: SIDEBAR_W - 24.0, h: NAV_H };
+            let r = RectF { x: NAV_X, y: NAV_TOP + i as f32 * NAV_STEP, w: SIDEBAR_W - 2.0 * NAV_X, h: NAV_H };
             self.draw_nav(p, r, page, i == self.page);
             hits.push((r, Hit::Nav(i)));
         }
@@ -717,28 +722,13 @@ impl View {
 
     /// The sidebar's Support link: a heart and its words, lit on hover.
     fn draw_support(&self, p: &mut Painter, r: RectF) {
-        let look = self.ptr.look(r);
-        if look != Look::Idle {
-            p.round_rect(r, R_CONTROL, lit(0x00, look));
-        }
-        widgets::tile(p, RectF { x: r.x + 5.0, y: r.y + (r.h - TILE) / 2.0, w: TILE, h: TILE }, SUPPORT_PINK, '\u{EB52}');
-        let st = TextStyle { size: 13.0, color: faint(0xD0), ..TextStyle::default() };
-        p.text(tr("Support PixelPerch"), RectF { x: r.x + 40.0, w: r.w - 46.0, ..r }, &st);
+        nav_item(p, r, self.ptr.look(r), false, SUPPORT_PINK, '\u{EB52}', tr("Support PixelPerch"));
     }
 
-    /// One page in the sidebar: its icon tile and name, on a glass pill when chosen.
+    /// One page in the sidebar: its icon in its colour and its name, on a
+    /// lighter layer with the accent's bar beside it when chosen.
     fn draw_nav(&self, p: &mut Painter, r: RectF, page: &Page, on: bool) {
-        let look = self.ptr.look(r);
-        if on {
-            p.round_rect(r, R_CONTROL, lit(0x1A, look));
-            p.sheen(r, R_CONTROL, WHITE, 0x0C);
-            p.round_rect_stroke(r, R_CONTROL, 1.0, faint(0x16));
-        } else if look != Look::Idle {
-            p.round_rect(r, R_CONTROL, lit(0x00, look));
-        }
-        widgets::tile(p, RectF { x: r.x + 5.0, y: r.y + (r.h - TILE) / 2.0, w: TILE, h: TILE }, page.colour, page.glyph);
-        let st = TextStyle { size: 13.0, weight: if on { 600 } else { 400 }, color: if on { WHITE } else { faint(0xD0) }, ..TextStyle::default() };
-        p.text(tr(page.title), RectF { x: r.x + 40.0, w: r.w - 46.0, ..r }, &st);
+        nav_item(p, r, self.ptr.look(r), on, page.colour, page.glyph, tr(page.title));
     }
 
     fn row_height(&self, r: &Row) -> f32 {
@@ -791,19 +781,18 @@ impl View {
         let shows = |r: RectF| r.y + r.h > view.y && r.y < view.y + view.h;
         for g in groups {
             let last = g.end - 1;
-            let c = RectF { x, y: y + ys[g.start], w, h: ys[last] + heights[last] - ys[g.start] };
-            if !shows(c) {
-                continue;
-            }
-            widgets::card(p, c);
             for i in g.clone() {
                 let r = RectF { x, y: y + ys[i], w, h: heights[i] };
-                if i > g.start {
-                    widgets::hairline(p, x + INSET, r.y, w - 2.0 * INSET);
+                if !shows(r) {
+                    continue;
                 }
-                if shows(r) {
-                    self.draw_row(p, r, i, &page.rows[i], hits);
+                // Each setting on a card of its own, a little apart.
+                let c = row_card(r, i == g.start, i == last);
+                widgets::card(p, c);
+                if page.rows[i].control.flips() {
+                    widgets::card_lit(p, c, self.ptr.look(r));
                 }
+                self.draw_row(p, r, i, &page.rows[i], hits);
             }
         }
         p.pop_clip();
@@ -831,7 +820,11 @@ impl View {
     /// How wide a row's control is, so its words stop short of it.
     fn control_w(&self, p: &Painter, row: &Row) -> f32 {
         match &row.control {
-            Control::Toggle { .. } | Control::Panel(_) => widgets::SWITCH_W,
+            Control::Toggle { .. } | Control::Panel(_) => {
+                let st = TextStyle { size: 14.0, ..TextStyle::default() };
+                let words = p.text_width(tr("On"), &st).max(p.text_width(tr("Off"), &st)).ceil();
+                widgets::SWITCH_W + widgets::SWITCH_WORDS_GAP + words
+            }
             Control::Choice { options, .. } => widgets::segments_width(p, &labels(options)),
             Control::Slider { .. } => SLIDER_W + VALUE_W,
             _ => 0.0,
@@ -852,12 +845,8 @@ impl View {
     }
 
     fn draw_row(&self, p: &mut Painter, r: RectF, i: usize, row: &Row, hits: &mut Vec<(RectF, Hit)>) {
-        // A switch's whole row is pressed to flip it, so the whole row lights up.
-        let flips = matches!(row.control, Control::Toggle { .. } | Control::Panel(_));
-        let look = if flips { self.ptr.look(r) } else { Look::Idle };
-        if look != Look::Idle {
-            p.round_rect(r.inset(4.0), R_CARD - 4.0, lit(0x00, look));
-        }
+        // A switch's whole card is pressed to flip it, so the whole card lights up.
+        let look = if row.control.flips() { self.ptr.look(r) } else { Look::Idle };
         self.draw_label(p, r, row);
         let cy = r.y + r.h / 2.0;
         let right = r.x + r.w - INSET;
@@ -865,11 +854,13 @@ impl View {
             Control::Toggle { table, key, get } => {
                 let on = get(&self.cfg);
                 widgets::switch_at(p, right, cy, self.slid(table, key, on), look);
+                widgets::switch_words(p, right, cy, tr(if on { "On" } else { "Off" }));
                 hits.push((r, Hit::Toggle(table, key, !on)));
             }
             Control::Panel(name) => {
                 let on = self.cfg.panels.iter().any(|p| p == name);
                 widgets::switch_at(p, right, cy, self.slid("panels", name, on), look);
+                widgets::switch_words(p, right, cy, tr(if on { "On" } else { "Off" }));
                 hits.push((r, Hit::Panel(name, !on)));
             }
             Control::Choice { table, key, options, get } => {
@@ -916,10 +907,10 @@ impl View {
         let w = r.w - 2.0 * INSET - if room > 0.0 { room + 16.0 } else { 0.0 };
         let has_desc = !row.desc.is_empty();
         let top = if row.control.is_block() || has_desc { r.y + 12.0 } else { r.y + (r.h - 20.0) / 2.0 };
-        let label = TextStyle { size: 13.5, weight: 600, color: WHITE, ..TextStyle::default() };
+        let label = TextStyle { size: 14.0, color: WHITE, ..TextStyle::default() };
         p.text(tr(row.label), RectF { x: r.x + INSET, y: top, w, h: 20.0 }, &label);
         if has_desc {
-            let d = TextStyle { size: 11.5, color: faint(0x96), ..TextStyle::default() };
+            let d = TextStyle { size: 12.0, color: faint(0xA8), ..TextStyle::default() };
             p.text(tr(row.desc), RectF { x: r.x + INSET, y: top + 21.0, w, h: 18.0 }, &d);
         }
     }
@@ -1021,25 +1012,57 @@ impl View {
 fn support_spot(h: f32, pages: usize) -> Option<RectF> {
     let y = h - SUPPORT_FOOT - NAV_H;
     let below_pages = NAV_TOP + pages as f32 * NAV_STEP;
-    (y >= below_pages).then_some(RectF { x: 12.0, y, w: SIDEBAR_W - 24.0, h: NAV_H })
+    (y >= below_pages).then_some(RectF { x: NAV_X, y, w: SIDEBAR_W - 2.0 * NAV_X, h: NAV_H })
 }
 
+/// A sidebar line, as Windows' navigation draws it: lit under the pointer;
+/// when chosen, on a lighter layer with a short accent bar at its start.
+fn nav_item(p: &mut Painter, r: RectF, look: Look, on: bool, colour: Rgba, glyph: char, name: &str) {
+    let fill = match (on, look) {
+        (true, Look::Pressed) | (false, Look::Hover) => 0x0A,
+        (true, _) => 0x0F,
+        (false, Look::Pressed) => 0x06,
+        (false, Look::Idle) => 0x00,
+    };
+    if fill > 0 {
+        p.round_rect(r, R_CONTROL, faint(fill));
+    }
+    if on {
+        let bar = RectF { x: r.x, y: r.y + (r.h - NAV_BAR_H) / 2.0, w: NAV_BAR_W, h: NAV_BAR_H };
+        p.round_rect(bar, NAV_BAR_W / 2.0, p.theme.accent);
+    }
+    p.icon(glyph, RectF { x: r.x + 14.0, w: NAV_ICON, ..r }, NAV_ICON, colour);
+    let st = TextStyle { size: 14.0, color: WHITE, ..TextStyle::default() };
+    p.text(name, RectF { x: r.x + 44.0, w: r.w - 50.0, ..r }, &st);
+}
+
+/// The app's name over "Settings", beside its little notch.
 fn draw_brand(p: &mut Painter) {
     let accent = p.theme.accent;
-    p.round_rect(RectF { x: 22.0, y: 30.0, w: 34.0, h: 13.0 }, 6.5, Rgba(0, 0, 0, 0xFF));
-    p.circle(49.0, 36.5, 2.6, accent);
-    let title = TextStyle { size: 17.0, weight: 700, color: WHITE, ..TextStyle::default() };
-    p.text("PixelPerch", RectF { x: 66.0, y: 24.0, w: 150.0, h: 24.0 }, &title);
-    let sub = TextStyle { size: 11.5, color: faint(0x88), ..TextStyle::default() };
-    p.text(tr("Settings"), RectF { x: 66.0, y: 45.0, w: 150.0, h: 16.0 }, &sub);
+    p.round_rect(RectF { x: 20.0, y: 32.0, w: 26.0, h: 10.0 }, 5.0, Rgba(0, 0, 0, 0xFF));
+    p.circle(41.0, 37.0, 2.0, accent);
+    let title = TextStyle { size: 14.0, weight: 600, color: WHITE, ..TextStyle::default() };
+    p.text("PixelPerch", RectF { x: 56.0, y: 22.0, w: 160.0, h: 20.0 }, &title);
+    let sub = TextStyle { size: 12.0, color: faint(0xA8), ..TextStyle::default() };
+    p.text(tr("Settings"), RectF { x: 56.0, y: 41.0, w: 160.0, h: 16.0 }, &sub);
 }
 
-/// The page's title, large, with its one line under it.
+/// The page's title, large as Windows' Settings has it, with its one line under it.
 fn draw_head(p: &mut Painter, page: &Page, x: f32, w: f32) {
-    let title = TextStyle { size: 28.0, weight: 700, color: WHITE, ..TextStyle::default() };
+    let title = TextStyle { size: 28.0, weight: 600, color: WHITE, ..TextStyle::default() };
     p.text(tr(page.title), RectF { x, y: TITLE_Y, w, h: 38.0 }, &title);
-    let sub = TextStyle { size: 13.0, color: faint(0x9A), ..TextStyle::default() };
+    let sub = TextStyle { size: 13.0, color: faint(0xA8), ..TextStyle::default() };
     p.text(tr(page.subtitle), RectF { x, y: SUBTITLE_Y, w, h: 20.0 }, &sub);
+}
+
+/// Between two settings' cards in a group.
+const ROW_GAP: f32 = 4.0;
+
+/// A row's card: its rect, a little in from the next row on each side it has one.
+fn row_card(r: RectF, first: bool, last: bool) -> RectF {
+    let top = if first { 0.0 } else { ROW_GAP / 2.0 };
+    let bottom = if last { 0.0 } else { ROW_GAP / 2.0 };
+    RectF { y: r.y + top, h: r.h - top - bottom, ..r }
 }
 
 /// A row: without a description, and with one.
