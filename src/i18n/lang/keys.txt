@@ -46,6 +46,7 @@ Bluetooth is off
 Bottom
 Brightness
 Brightness can't be changed on this screen
+Built-in screen
 Busy
 CPU
 Calendar
@@ -435,6 +436,7 @@ Saved {} ago
 Say Yes when Windows asks
 Screen
 Screen time
+Screen {}
 Screens
 Screenshot
 Screenshot key

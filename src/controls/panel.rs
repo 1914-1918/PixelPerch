@@ -9,7 +9,7 @@ use super::access::AccessItem;
 use super::project::{self, ProjectMode};
 use super::service::{ControlAction, ControlsState, DetailKind, Service};
 use super::system::KEYS_CAST;
-use crate::i18n::tr;
+use crate::i18n::{tr, trf};
 use crate::config::{Rgba, Theme};
 use crate::events::AppEvent;
 use crate::layout::RectF;
@@ -48,6 +48,8 @@ pub enum CtlAction {
     /// Dragged to a fraction; `true` when released.
     Slide(Slider, f32, bool),
     SpeakerMute,
+    /// The brightness card's screen chip: the next screen.
+    SwitchScreen,
     ShowOutputs,
     PickOutput(usize),
     /// Opens or closes the list of apps with their own levels.
@@ -310,6 +312,10 @@ const ON_ICON: Rgba = Rgba(0x10, 0x10, 0x12, 0xFF);
 const GLYPH_MUTE: char = '\u{E74F}';
 const GLYPH_VOLUME: [char; 4] = ['\u{E992}', '\u{E993}', '\u{E994}', '\u{E995}'];
 const GLYPH_SUN: char = '\u{E706}';
+const GLYPH_SWITCH: char = '\u{E8AB}';
+/// The brightness card's screen chip.
+const SCREEN_CHIP_W: f32 = 96.0;
+const SCREEN_CHIP_H: f32 = 22.0;
 const GLYPH_SPEAKERS: char = '\u{E7F5}';
 const GLYPH_CHEVRON: char = '\u{E76C}';
 const GLYPH_BACK: char = '\u{E72B}';
@@ -579,7 +585,20 @@ impl ControlsPanel {
         let ico = RectF { x: r.x + CARD_PAD, y: top, w: CARD_ICON, h: CARD_ICON };
         p.round_rect(ico, CARD_ICON / 2.0, fade(theme.text, 0x18));
         p.icon(GLYPH_SUN, ico, CARD_GLYPH, if has { theme.text } else { theme.subtext });
-        heading(p, r, ico, tr("Brightness"), has.then(|| percent(level)).as_deref());
+        // With more than one screen, a chip in the percentage's place names
+        // the one the slider changes; a click goes on to the next (#36).
+        match st.screen.filter(|_| st.screens > 1) {
+            Some(screen) => {
+                heading(p, r, ico, tr("Brightness"), None);
+                let chip = screen_chip(r, ico);
+                p.round_rect(chip, SCREEN_CHIP_H / 2.0, fade(theme.text, 0x10));
+                let t = TextStyle { size: 11.0, color: theme.subtext, ..TextStyle::default() };
+                p.text(&screen_name(screen), RectF { x: chip.x + 9.0, w: chip.w - 30.0, ..chip }, &t);
+                p.icon(GLYPH_SWITCH, RectF { x: chip.x + chip.w - 22.0, w: 16.0, ..chip }, 10.0, theme.subtext);
+                hits.push(HitRegion { rect: chip, action: Action::Ctl(CtlAction::SwitchScreen), drag: false });
+            }
+            None => heading(p, r, ico, tr("Brightness"), has.then(|| percent(level)).as_deref()),
+        }
         let bar = RectF { x: r.x + 14.0, y: ico.y + ico.h + ROW_GAP, w: r.w - 28.0, h: BAR_H };
         if has {
             draw_slider(p, bar, level, true, Slider::Brightness, true, hits);
@@ -891,6 +910,21 @@ fn button_w(p: &Painter, label: &str, r: RectF) -> f32 {
     (p.text_width(label, &button_style(p.theme.text)).ceil() + 24.0).clamp(88.0, (r.w * 0.4).max(88.0))
 }
 
+/// Where the brightness card's screen chip goes: at the right of its
+/// heading, level with the icon.
+fn screen_chip(card: RectF, icon: RectF) -> RectF {
+    RectF { x: card.x + card.w - CARD_PAD - SCREEN_CHIP_W, y: icon.y + (icon.h - SCREEN_CHIP_H) / 2.0, w: SCREEN_CHIP_W, h: SCREEN_CHIP_H }
+}
+
+/// "Built-in screen", "Screen 1", "Screen 2"...
+fn screen_name(s: crate::controls::display::Screen) -> String {
+    use crate::controls::display::Screen;
+    match s {
+        Screen::BuiltIn => tr("Built-in screen").into(),
+        Screen::External(i) => trf("Screen {}", &[&(i + 1)]),
+    }
+}
+
 /// The volume card as tall as what is on it, brightness under it with the
 /// rest (#36: its slider ran into its bottom edge).
 fn left_cards(left: RectF) -> (RectF, RectF) {
@@ -1030,6 +1064,10 @@ impl Panel for ControlsPanel {
                 true
             }
             CtlAction::PickOutput(i) => self.pick_output(*i),
+            CtlAction::SwitchScreen => {
+                self.act(ControlAction::SwitchScreen);
+                false
+            }
             CtlAction::SpeakerMute => {
                 let Some(st) = &mut self.state else { return false };
                 let Some(v) = st.volume.as_mut() else { return false };
@@ -1344,6 +1382,23 @@ mod tests {
         assert_eq!(b.y + b.h, left.y + left.h);
         // The slider's knob stands out of its bar: it keeps clear of the edge.
         assert!(b.h - BRIGHTNESS_BODY_H >= 2.0 * CARD_PAD, "{}", b.h);
+    }
+
+    #[test]
+    fn the_screen_chip_shows_only_with_two_screens_and_switches_them() {
+        use crate::controls::display::Screen;
+        let mut c = ControlsPanel::new();
+        let mut hits = Vec::new();
+        let area = RectF { x: 0.0, y: 0.0, w: 528.0, h: 202.0 };
+        let switch = |hits: &Vec<HitRegion>| hits.iter().any(|h| matches!(&h.action, Action::Ctl(CtlAction::SwitchScreen)));
+        c.state = Some(ControlsState { brightness: Some(0.5), screen: Some(Screen::BuiltIn), screens: 1, ..state() });
+        crate::ui::painter::shot::take("controls-one-screen", 528, 202, |p| c.draw(p, area, &mut hits));
+        assert!(!switch(&hits));
+        hits.clear();
+        c.state = Some(ControlsState { brightness: Some(0.5), screen: Some(Screen::External(0)), screens: 2, ..state() });
+        crate::ui::painter::shot::take("controls-two-screens", 528, 202, |p| c.draw(p, area, &mut hits));
+        assert!(switch(&hits));
+        assert_eq!(screen_name(Screen::External(1)), "Screen 2");
     }
 
     #[test]

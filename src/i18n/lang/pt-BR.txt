@@ -45,6 +45,8 @@ Bluetooth devices	Dispositivos Bluetooth
 Bluetooth is off	O Bluetooth está desativado
 Bottom	Inferior
 Brightness	Brilho
+Built-in screen	Tela integrada
+Screen {}	Tela {}
 Brightness can't be changed on this screen	Não é possível mudar o brilho desta tela
 Busy	Ocupado
 CPU	CPU

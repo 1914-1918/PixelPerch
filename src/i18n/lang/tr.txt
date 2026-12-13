@@ -46,6 +46,8 @@ Bluetooth devices	Bluetooth cihazları
 Bluetooth is off	Bluetooth kapalı
 Bottom	Alt
 Brightness	Parlaklık
+Built-in screen	Dahili ekran
+Screen {}	Ekran {}
 Brightness can't be changed on this screen	Bu ekranda parlaklık değiştirilemez
 Busy	Meşgul
 CPU	CPU

@@ -45,6 +45,8 @@ Bluetooth devices	Устройства Bluetooth
 Bluetooth is off	Bluetooth выключен
 Bottom	Снизу
 Brightness	Яркость
+Built-in screen	Встроенный экран
+Screen {}	Экран {}
 Brightness can't be changed on this screen	Яркость этого экрана нельзя изменить
 Busy	Занят
 CPU	ЦП

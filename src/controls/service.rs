@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx};
 
 use super::audio::{AppVolume, Audio, Output, set_default_output};
-use super::display::Display;
+use super::display::{Display, Screen};
 use super::radios::{Kind, Radios};
 use super::access::{self, AccessItem, AccessState};
 use super::bluetooth::{self, BtDevice};
@@ -33,6 +33,8 @@ pub enum ControlAction {
     OutputDevice(String),
     MicMute(bool),
     Brightness(f32),
+    /// The brightness slider goes on to the next screen (#36).
+    SwitchScreen,
     Wifi(bool),
     Bluetooth(bool),
     Airplane(bool),
@@ -73,7 +75,11 @@ pub struct ControlsState {
     /// The apps playing sound, each with its own level.
     pub apps: Vec<AppVolume>,
     pub mic_muted: Option<bool>,
+    /// The chosen screen's brightness.
     pub brightness: Option<f32>,
+    /// The screen the brightness slider changes, and how many can change.
+    pub screen: Option<Screen>,
+    pub screens: usize,
     pub wifi: Option<bool>,
     pub wifi_name: Option<String>,
     pub bluetooth: Option<bool>,
@@ -358,6 +364,7 @@ fn run(tx: &EventSender, rx: &Receiver<ControlAction>) {
             Ok(a) => a,
             Err(RecvTimeoutError::Disconnected) => return,
             Err(RecvTimeoutError::Timeout) => {
+                d.display.follow_monitors();
                 d.brightness = d.display.brightness().or(d.brightness);
                 d.refresh_list(false);
                 let now = read(&mut d, answered, None);
@@ -395,6 +402,11 @@ fn apply(d: &mut Devices, a: &ControlAction) -> Result<(), String> {
             Support::Available(()) => Ok(()),
             Support::Unsupported(m) => Err(m),
         },
+        ControlAction::SwitchScreen => {
+            d.display.switch_screen();
+            d.brightness = d.display.brightness();
+            Ok(())
+        }
         ControlAction::Brightness(v) => {
             if d.display.set_brightness(*v) {
                 d.brightness = Some(*v);
@@ -514,6 +526,8 @@ fn read(d: &mut Devices, answered: u64, error: Option<String>) -> ControlsState 
         apps: d.audio.as_ref().map(|a| a.apps()).unwrap_or_default(),
         mic_muted: d.audio.as_ref().and_then(|a| a.mic_muted()),
         brightness: d.brightness,
+        screen: d.display.chosen(),
+        screens: d.display.screens().len(),
         wifi,
         wifi_name: wifi.filter(|on| *on).and_then(|_| network::wifi_name()),
         bluetooth,
