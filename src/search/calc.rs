@@ -17,7 +17,21 @@ fn is_date(text: &str) -> bool {
     let text = text.trim();
     ['-', '/', '.'].iter().any(|sep| {
         let parts: Vec<&str> = text.split(*sep).collect();
-        parts.len() == 3 && parts.iter().all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit()))
+        let [a, b, c] = parts.as_slice() else { return false };
+        if !parts.iter().all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit())) {
+            return false;
+        }
+        // Allow year first or last, and both day/month orders.
+        let year = |p: &str| matches!(p.len(), 2 | 4);
+        let day_month = |x: &str, y: &str| {
+            if x.len() > 2 || y.len() > 2 {
+                return false;
+            }
+            let x = x.parse::<u8>().unwrap_or(0);
+            let y = y.parse::<u8>().unwrap_or(0);
+            (1..=12).contains(&x.min(y)) && x.max(y) <= 31
+        };
+        (year(a) && day_month(b, c)) || (year(c) && day_month(a, b))
     })
 }
 
@@ -168,11 +182,19 @@ mod tests {
 
     #[test]
     fn dates_are_looked_for_not_worked_out() {
-        for text in ["2024-12-12", "12/12/2024", "2024.12.12", "12-12-24"] {
+        for text in ["2024-12-12", "12/12/2024", "2024.12.12", "12-12-24", "31/1/2024", "1/31/2024", "2024-1-31"] {
             assert_eq!(eval(text), None, "{text:?}");
         }
         assert_eq!(eval("10/12"), Some(10.0 / 12.0));
         assert_eq!(eval("2024-12"), Some(2012.0));
+    }
+
+    #[test]
+    fn chained_sums_that_cannot_be_dates_are_worked_out() {
+        assert_eq!(eval("100-20-5"), Some(75.0));
+        assert_eq!(eval("100/10/2"), Some(5.0));
+        assert_eq!(eval("50-40-10"), Some(0.0));
+        assert_eq!(eval("8/2/2"), Some(2.0));
     }
 
     #[test]
