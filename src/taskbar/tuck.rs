@@ -104,6 +104,7 @@ impl Host {
         let seen: Vec<(isize, String, Seen)> = in_front_order(&wanted).into_iter().filter_map(|h| see(h).map(|(id, s)| (h.0 as isize, id, s))).collect();
         self.note_screens(seen.iter().filter(|(_, _, s)| !monitors::is_desktop(&s.class)).map(|(h, id, _)| (*h, id.clone())).collect());
         let windows: Vec<(String, Seen)> = seen.into_iter().map(|(_, id, s)| (id, s)).collect();
+        let mut reshaped = false;
         for i in 0..self.bars.len() {
             let Some(dock) = self.bars[i].dock() else { continue };
             let screen = &self.bars[i].monitor;
@@ -116,8 +117,16 @@ impl Host {
             let full = wants_full(self.cfg.width, here.iter().any(|s| s.maximised));
             if self.bars[i].full != full {
                 self.bars[i].full = full;
+                // Flat on the edge it keeps a thinner strip (#37).
+                if let Err(e) = self.bars[i].place(&self.dev) {
+                    crate::log::debug(&format!("taskbar: re-placing a dock failed: {e}"));
+                }
+                reshaped = true;
                 self.redraw(i);
             }
+        }
+        if reshaped {
+            self.keep_space();
         }
     }
 

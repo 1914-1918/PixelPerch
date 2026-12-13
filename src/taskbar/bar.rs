@@ -383,6 +383,13 @@ fn settles_in(window: RectI, dock: RectI, place: Place) -> bool {
     place == Place::Out && contains(window, dock)
 }
 
+/// The gap to the screen's edge and the corners' radius (DIP). Full width,
+/// the dock lies flat on the edge with square corners, like Windows' own
+/// taskbar (#37).
+fn flat(full: bool, gap: f32) -> (f32, f32) {
+    if full { (0.0, 0.0) } else { (gap, DOCK_RADIUS) }
+}
+
 /// `dock` in the window's own coordinates, for the window's region: the
 /// pointer beside the dock goes to what is under it.
 fn region_in(dock: RectI, window: RectI) -> RectI {
@@ -395,8 +402,10 @@ impl Bar {
         let (thick, gap) = (cfg.height_dip(), cfg.gap_dip());
         let notch = cfg.shape == BarShape::Notch;
         let hang = notch.then(|| edge_of(side));
-        let area = geometry::reserve_rect(mon.rect, mon.scale, thick + rest_swell(), gap, side);
-        let first = geometry::dock_rect(area, mon.scale, thick, gap, thick, side);
+        let full = cfg.width == crate::config::BarWidth::Full;
+        let (edge, _) = flat(full, gap);
+        let area = geometry::reserve_rect(mon.rect, mon.scale, thick + rest_swell(), edge, side);
+        let first = geometry::dock_rect(area, mon.scale, thick, edge, thick, side);
         let hwnd = create_window(first)?;
         let visual = match IslandVisual::new(dev, hwnd) {
             Ok(v) => v,
@@ -435,7 +444,7 @@ impl Bar {
             icons: icon_scale(cfg.icon_scale(), thick),
             gap,
             hang,
-            full: cfg.width == crate::config::BarWidth::Full,
+            full,
         };
         bar.place(dev)?;
         drop::accept(hwnd);
@@ -446,7 +455,7 @@ impl Bar {
     /// change) and puts a drawn dock back in the middle of it.
     pub fn place(&mut self, dev: &RenderDevice) -> Result<()> {
         let s = self.monitor.scale;
-        self.area = geometry::reserve_rect(self.monitor.rect, s, self.thick + rest_swell(), self.gap, self.side);
+        self.area = geometry::reserve_rect(self.monitor.rect, s, self.thick + rest_swell(), self.edge_gap(), self.side);
         // One surface big enough for any size the dock can take.
         let more = (Lens::full(0.0).swell() * s).ceil();
         let (mw, mh) = if self.side.is_vertical() { (more, 0.0) } else { (0.0, more) };
@@ -462,16 +471,26 @@ impl Bar {
 
     /// Where a dock with contents `len` long goes, swollen by `swell` (DIP).
     fn dock_for(&self, len: f32, swell: f32) -> RectI {
-        geometry::dock_rect(self.area, self.monitor.scale, self.thick + swell, self.gap, self.dock_len(len), self.side)
+        geometry::dock_rect(self.area, self.monitor.scale, self.thick + swell, self.edge_gap(), self.dock_len(len), self.side)
+    }
+
+    /// Between the dock and the screen's edge (DIP): none while full width.
+    fn edge_gap(&self) -> f32 {
+        flat(self.full, self.gap).0
+    }
+
+    fn radius_dip(&self) -> f32 {
+        flat(self.full, self.gap).1
     }
 
     fn radius_px(&self) -> f32 {
-        DOCK_RADIUS * self.monitor.scale
+        self.radius_dip() * self.monitor.scale
     }
 
-    /// The notch's shoulder width at each end (DIP); 0 for an island.
+    /// The notch's shoulder width at each end (DIP); 0 for an island, and
+    /// for a dock lying flat across the whole edge.
     fn shoulder(&self) -> f32 {
-        if self.hang.is_some() { whole_px_dip(SHOULDER, self.monitor.scale) } else { 0.0 }
+        if self.hang.is_some() && !self.full { whole_px_dip(SHOULDER, self.monitor.scale) } else { 0.0 }
     }
 
     fn shoulder_px(&self) -> f32 {
@@ -552,7 +571,7 @@ impl Bar {
 
     /// From its place to just past its edge (px).
     fn way_out(&self) -> Vector2 {
-        let t = ((self.thick + self.gap) * self.monitor.scale).ceil();
+        let t = ((self.thick + self.edge_gap()) * self.monitor.scale).ceil();
         match self.side {
             Side::Left => Vector2 { x: -t, y: 0.0 },
             Side::Right => Vector2 { x: t, y: 0.0 },
@@ -720,7 +739,7 @@ impl Bar {
             w: dock.width() as f32 / s - 2.0 * dx,
             h: dock.height() as f32 / s - 2.0 * dy,
         };
-        let look = Look { theme, side: self.side, lens: self.lens, hair: 1.0 / s, icons: self.icons };
+        let look = Look { theme, side: self.side, lens: self.lens, hair: 1.0 / s, icons: self.icons, radius: self.radius_dip() };
         let res = draw_on(self.visual.content_surface(), &dev.dwrite, text, theme, s, |p| paint(p, &self.parts, body, scene, &look));
         if let Err(e) = res {
             log::debug(&format!("taskbar draw failed: {e}"));
@@ -903,6 +922,8 @@ struct Look<'a> {
     hair: f32,
     /// The icon size chosen (see `icon_scale`).
     icons: f32,
+    /// Its corners (DIP): square while it lies flat.
+    radius: f32,
 }
 
 impl Look<'_> {
@@ -917,8 +938,8 @@ fn paint(p: &mut Painter, parts: &DockParts, body: RectF, scene: &BarScene, look
     let (theme, side, hair) = (look.theme, look.side, look.hair);
     // The glass catches the light on the side facing the middle of the
     // screen; the light follows the corners round and dies away there.
-    let (lit, dark) = (rim_point(body, 0.0, 0.0, side), rim_point(body, DOCK_RADIUS, 0.0, side));
-    p.fading_stroke(&rim_path(body, DOCK_RADIUS, hair / 2.0, side), hair, RIM, lit, dark);
+    let (lit, dark) = (rim_point(body, 0.0, 0.0, side), rim_point(body, look.radius, 0.0, side));
+    p.fading_stroke(&rim_path(body, look.radius, hair / 2.0, side), hair, RIM, lit, dark);
     if has_room(parts.start) {
         windows_logo(p, parts.start, logo_colours(scene.start_logo, scene.accent), look.zoom(parts.start));
     }
@@ -1198,6 +1219,12 @@ mod tests {
     }
 
     #[test]
+    fn a_full_width_dock_lies_flat_on_the_edge_with_square_corners() {
+        assert_eq!(flat(true, 8.0), (0.0, 0.0), "like Windows' own taskbar (#37)");
+        assert_eq!(flat(false, 8.0), (8.0, DOCK_RADIUS));
+    }
+
+    #[test]
     fn the_speaker_shows_the_level_in_waves_and_a_cross_when_muted() {
         let at = |level, muted| Sound::of(level, muted).glyph();
         assert_eq!(at(0.5, true), GLYPH_SOUND_MUTED);
@@ -1452,7 +1479,7 @@ mod tests {
                 desktop: true,
                 desktop_line: true,
             };
-            let look = Look { theme: &theme, side: Side::Bottom, lens, hair: 0.5, icons: 1.0 };
+            let look = Look { theme: &theme, side: Side::Bottom, lens, hair: 0.5, icons: 1.0, radius: DOCK_RADIUS };
             paint(p, &parts, RectF { x: 0.0, y: h - thick, w, h: thick }, &scene, &look);
         });
     }
