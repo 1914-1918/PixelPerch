@@ -3,10 +3,16 @@
 
 use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
 use windows::Win32::Globalization::{GetLocaleInfoEx, LCIDToLocaleName, LOCALE_SISO639LANGNAME2, LOCALE_SISO3166CTRYNAME, LOCALE_SLOCALIZEDDISPLAYNAME};
+use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance};
 use windows::Win32::System::SystemServices::LOCALE_NAME_MAX_LENGTH;
+use windows::Win32::UI::TextServices::{
+    CLSID_TF_InputProcessorProfiles, ITfInputProcessorProfileMgr, TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE, TF_IPPMF_FORSESSION, TF_PROFILETYPE_KEYBOARDLAYOUT,
+};
 use windows::Win32::UI::Input::KeyboardAndMouse::{GetKeyboardLayout, GetKeyboardLayoutList, HKL};
 use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowThreadProcessId, PostMessageW, WM_INPUTLANGCHANGEREQUEST};
-use windows::core::PCWSTR;
+use windows::core::{GUID, PCWSTR, Result};
+
+use crate::log;
 
 /// What the dock shows: the language over its region, as Windows' taskbar does.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -69,12 +75,33 @@ pub fn installed() -> Vec<Layout> {
         .collect()
 }
 
-/// Asks `window` (the app in front) to type with `hkl`; with Windows' usual
-/// setting every app follows.
+/// Types with `hkl` from now on, in every app as Windows' own language
+/// switcher does (#37). Only asking `window`, the app in front, did nothing
+/// once our menu had taken the focus: Windows ignores the request from an
+/// app in the background. It is asked too, for the setting that gives each
+/// app its own language.
 pub fn switch_to(window: isize, hkl: isize) {
+    if let Err(e) = switch_session(hkl) {
+        log::debug(&format!("lang: session switch failed: {e}"));
+    }
     // SAFETY: posting to a window that may be gone only fails.
     unsafe {
         let _ = PostMessageW(Some(HWND(window as *mut _)), WM_INPUTLANGCHANGEREQUEST, WPARAM(0), LPARAM(hkl));
+    }
+}
+
+/// The language of layout `hkl`: its low word.
+fn lang_id(hkl: isize) -> u16 {
+    (hkl & 0xFFFF) as u16
+}
+
+/// Switches the whole session to `hkl` through the text services.
+fn switch_session(hkl: isize) -> Result<()> {
+    let none = GUID::zeroed();
+    // SAFETY: COM is set up on this (the UI) thread; the GUIDs outlive the call.
+    unsafe {
+        let mgr: ITfInputProcessorProfileMgr = CoCreateInstance(&CLSID_TF_InputProcessorProfiles, None, CLSCTX_INPROC_SERVER)?;
+        mgr.ActivateProfile(TF_PROFILETYPE_KEYBOARDLAYOUT, lang_id(hkl), &none, &none, HKL(hkl as *mut _), TF_IPPMF_FORSESSION | TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE)
     }
 }
 
@@ -96,6 +123,13 @@ fn locale_info(hkl: isize, what: u32) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_layouts_language_is_its_low_word() {
+        // English (India) typed with the US keyboard.
+        assert_eq!(lang_id(0x0409_4009), 0x4009);
+        assert_eq!(lang_id(0x0409_0409), 0x0409);
+    }
 
     #[test]
     fn the_label_is_the_language_over_its_region_in_capitals() {
