@@ -97,6 +97,10 @@ const COUNTDOWN_MS: u32 = 1000;
 /// The idle island's text (DIP), and the gap between time and day.
 const IDLE_TEXT: f32 = 12.5;
 const IDLE_GAP: f32 = 8.0;
+/// Room kept at each end of the closed clock.
+const IDLE_PAD: f32 = 8.0;
+/// The clock gets this much smaller at most before the day is left out.
+const IDLE_MIN_SCALE: f32 = 0.82;
 /// Pointer travel (DIP) with the button down that turns a click into a drag.
 const DRAG_START_DIP: f32 = 6.0;
 /// Live activity on the closed island: art at the left, bars at the right (DIP).
@@ -219,14 +223,37 @@ fn draw_idle(p: &mut Painter, area: RectF, theme: &crate::config::Theme, dot: Op
     let day = countdown.unwrap_or_else(clock::day_text);
     let bold = TextStyle { size: IDLE_TEXT, weight: 600, color: theme.text, ..TextStyle::default() };
     let soft = TextStyle { size: IDLE_TEXT, color: soft_color, ..TextStyle::default() };
-    let (tw, dw) = (p.text_width(&time, &bold).ceil() + 1.0, p.text_width(&day, &soft).ceil() + 1.0);
     let mark = if dot.is_some() { 14.0 } else { 0.0 };
-    let x = area.x + ((area.w - tw - IDLE_GAP - dw - mark) / 2.0).max(8.0);
+    let width = |p: &mut Painter, s: &str, st: &TextStyle| p.text_width(s, st).ceil() + 1.0;
+    let (tw, dw) = (width(p, &time, &bold), width(p, &day, &soft));
+    // Longer words in some languages: smaller, then without the day (#47).
+    let (k, show_day) = idle_fit(area.w, tw, dw, mark);
+    let (bold, soft) = (TextStyle { size: IDLE_TEXT * k, ..bold }, TextStyle { size: IDLE_TEXT * k, ..soft });
+    let tw = width(p, &time, &bold);
+    let (gap, dw) = if show_day { (IDLE_GAP * k, width(p, &day, &soft)) } else { (0.0, 0.0) };
+    let x = area.x + ((area.w - tw - gap - dw - mark) / 2.0).max(IDLE_PAD);
     p.text(&time, RectF { x, y: area.y, w: tw, h: area.h }, &bold);
-    p.text(&day, RectF { x: x + tw + IDLE_GAP, y: area.y, w: dw, h: area.h }, &soft);
-    if let Some(d) = dot {
-        p.icon(d.glyph, RectF { x: x + tw + IDLE_GAP + dw + 2.0, y: area.y, w: 12.0, h: area.h }, 9.0, d.color);
+    if show_day {
+        p.text(&day, RectF { x: x + tw + gap, y: area.y, w: dw, h: area.h }, &soft);
     }
+    if let Some(d) = dot {
+        p.icon(d.glyph, RectF { x: x + tw + gap + dw + 2.0, y: area.y, w: 12.0, h: area.h }, 9.0, d.color);
+    }
+}
+
+/// How the closed clock fits in `w`: the text's scale, and whether the day
+/// still shows. `tw` and `dw` are the time's and day's widths at full size.
+fn idle_fit(w: f32, tw: f32, dw: f32, mark: f32) -> (f32, bool) {
+    let room = w - 2.0 * IDLE_PAD;
+    let all = tw + IDLE_GAP + dw + mark;
+    if all <= room {
+        return (1.0, true);
+    }
+    let k = room / all;
+    if k >= IDLE_MIN_SCALE {
+        return (k, true);
+    }
+    ((room / (tw + mark)).min(1.0), false)
 }
 
 fn make_panel(id: PanelId, tx: &EventSender) -> Box<dyn Panel> {
@@ -2096,6 +2123,18 @@ fn music_colour(live: Option<crate::config::Rgba>, on: bool, size: SizeClass) ->
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_long_clock_shrinks_to_fit_then_lets_the_day_go() {
+        // Fits: as it is.
+        assert_eq!(idle_fit(150.0, 50.0, 40.0, 14.0), (1.0, true));
+        // A little too long (Spanish "06:43 p. m." and "sab. 12 dic.", #47): smaller.
+        let (k, day) = idle_fit(150.0, 70.0, 62.0, 14.0);
+        assert!(day && k < 1.0 && k >= IDLE_MIN_SCALE);
+        assert!((70.0 + IDLE_GAP + 62.0 + 14.0) * k <= 150.0 - 2.0 * IDLE_PAD + 0.01);
+        // Far too long: the day goes, the time and dot stay whole.
+        assert_eq!(idle_fit(150.0, 70.0, 140.0, 14.0), (1.0, false));
+    }
     use crate::config::Rgba;
 
     #[test]
