@@ -26,7 +26,7 @@ pub const LANG_LEN: f32 = 48.0;
 pub const LANG_LEN_V: f32 = 36.0;
 /// The network's speed beside its icon (under it down a side), when it
 /// always shows.
-pub const SPEED_LEN: f32 = 58.0;
+pub const SPEED_LEN: f32 = 46.0;
 pub const SPEED_LEN_V: f32 = 34.0;
 /// The strip that shows the desktop, at the very end.
 pub const DESKTOP_W: f32 = 16.0;

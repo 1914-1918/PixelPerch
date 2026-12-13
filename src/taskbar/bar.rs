@@ -77,6 +77,10 @@ const LINE_H: f32 = 16.0;
 const TEXT_SIZE: f32 = 12.0;
 /// The network's speed, always showing: two short lines.
 const SPEED_TEXT: f32 = 11.0;
+/// The widest the speed gets, "↓ 99.9M", at SPEED_TEXT.
+const SPEED_TEXT_MAX: f32 = 40.0;
+/// Between the network icon and its speed.
+const SPEED_GAP: f32 = 5.0;
 const BATTERY_ICON: f32 = 16.0;
 /// Between the battery's icon and its percentage.
 const BATTERY_GAP: f32 = 3.0;
@@ -1081,6 +1085,12 @@ fn battery_spots(cell: RectF, text_w: f32) -> (RectF, f32) {
     (RectF { x, w: BATTERY_ICON, ..cell }, x + BATTERY_ICON + BATTERY_GAP)
 }
 
+/// The network icon and the start of its speed, centred together.
+fn speed_spots(cell: RectF, text_w: f32) -> (RectF, f32) {
+    let x = cell.x + (cell.w - MIC_ICON - SPEED_GAP - text_w) / 2.0;
+    (RectF { x, w: MIC_ICON, ..cell }, x + MIC_ICON + SPEED_GAP)
+}
+
 /// The icon size chosen, made smaller where the dock is too thin for it:
 /// the grown icon keeps a little space inside its highlight.
 fn icon_scale(chosen: f32, thick: f32) -> f32 {
@@ -1180,14 +1190,18 @@ fn language(p: &mut Painter, cell: RectF, theme: &Theme, l: &super::lang::LangLa
 /// The network's icon with its speed down and up beside it (under it
 /// down a side).
 fn net_speed(p: &mut Painter, cell: RectF, glyph: char, color: Rgba, rates: (f64, f64), theme: &Theme, vertical: bool) {
-    let (icon, rest) = if vertical {
-        (RectF { h: TRAY_W, ..cell }, RectF { y: cell.y + TRAY_W, h: cell.h - TRAY_W, ..cell })
+    let (down, up) = super::net::speed_lines(rates);
+    let (icon, rest, align) = if vertical {
+        (RectF { h: TRAY_W, ..cell }, RectF { y: cell.y + TRAY_W, h: cell.h - TRAY_W, ..cell }, Align::Center)
     } else {
-        (RectF { w: TRAY_W, ..cell }, RectF { x: cell.x + TRAY_W, w: cell.w - TRAY_W, ..cell })
+        // Icon and lines centred together, the arrows lined up.
+        let st = TextStyle { size: SPEED_TEXT, ..TextStyle::default() };
+        let text_w = p.text_width(&down, &st).max(p.text_width(&up, &st)).ceil();
+        let (icon, x) = speed_spots(cell, text_w);
+        (icon, RectF { x, w: text_w + 1.0, ..cell }, Align::Left)
     };
     p.icon(glyph, icon, MIC_ICON, color);
-    let st = TextStyle { size: SPEED_TEXT, color: theme.text, align: Align::Center, ..TextStyle::default() };
-    let (down, up) = super::net::speed_lines(rates);
+    let st = TextStyle { size: SPEED_TEXT, color: theme.text, align, ..TextStyle::default() };
     let (mid, line) = (rest.y + rest.h / 2.0, SPEED_TEXT + 3.0);
     p.text(&down, RectF { y: mid - line, h: line, ..rest }, &st);
     p.text(&up, RectF { y: mid, h: line, ..rest }, &TextStyle { color: theme.subtext, ..st.clone() });
@@ -1374,6 +1388,20 @@ mod tests {
     }
 
     #[test]
+    fn the_speed_sits_in_the_middle_of_its_cell_with_even_sides() {
+        use super::super::layout::{SPEED_LEN, TRAY_W};
+        let cell = RectF { x: 200.0, y: 0.0, w: TRAY_W + SPEED_LEN, h: 48.0 };
+        // "↓ 2K", "↓ 640K", "↓ 99.9M".
+        for text_w in [22.0, 32.0, SPEED_TEXT_MAX] {
+            let (icon, text) = speed_spots(cell, text_w);
+            let (before, after) = (icon.x - cell.x, cell.x + cell.w - text - text_w);
+            assert!((before - after).abs() < 0.01, "{text_w}: {before} {after}");
+            assert!(before >= WIDE_INSET + 4.0, "{text_w}: room inside the highlight, {before}");
+            assert_eq!(text - (icon.x + icon.w), SPEED_GAP);
+        }
+    }
+
+    #[test]
     fn the_battery_sits_in_the_middle_of_its_highlight() {
         for thick in [32.0, 36.0, 48.0, 72.0] {
             let swollen = thick + Lens::full(0.0).swell();
@@ -1442,7 +1470,7 @@ mod tests {
             active,
             flashing: false,
         };
-        let contents = Contents { no_start: false, search: true, tasks: 8, tray: 0, chevron: true, mic: true, lang: true, net: true, sound: false, net_speed: false, quick: false, battery: true, clock: true, desktop: true };
+        let contents = Contents { no_start: false, search: true, tasks: 8, tray: 0, chevron: true, mic: true, lang: true, net: true, sound: false, net_speed: true, quick: false, battery: true, clock: true, desktop: true };
         let w = layout_dock(THICK, 1200.0, false, contents, BUTTON_W).len.ceil();
         let lens = lens(w);
         let thick = THICK + lens.swell();
@@ -1470,7 +1498,7 @@ mod tests {
                 start: true,
                 battery: Some((84, false)),
                 net: Some(Net::Wifi(Some(3))),
-                net_rates: None,
+                net_rates: Some((250.0, 125.0)),
                 sound: Some(Sound::of(0.5, false)),
                 quick: false,
                 tasks,
