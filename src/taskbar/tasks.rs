@@ -72,7 +72,16 @@ fn same(a: &str, b: &str) -> bool {
 
 pub fn matches_pin(w: &TaskWindow, p: &PinKeys) -> bool {
     let by_id = matches!((p.aumid.as_deref(), w.aumid.as_deref()), (Some(a), Some(b)) if same(a, b));
-    by_id || p.exe.as_deref().is_some_and(|e| same_program(e, &w.exe))
+    // A browser's installed web app runs from the browser's program but is
+    // an app of its own (#54): only its id joins it to a pin.
+    let web_app = w.aumid.as_deref().is_some_and(is_web_app);
+    by_id || (!web_app && p.exe.as_deref().is_some_and(|e| same_program(e, &w.exe)))
+}
+
+/// A website installed as an app from Chrome, Edge or another Chromium
+/// browser: its id is the browser's with `_crx_` and the app's own id.
+pub fn is_web_app(aumid: &str) -> bool {
+    aumid.contains("_crx_")
 }
 
 /// `<root>\app-<version>\<name>`, lowercased: an app that updates itself
@@ -408,6 +417,19 @@ mod tests {
 
     fn pin_exe(exe: &str) -> PinKeys {
         PinKeys { aumid: None, exe: Some(exe.into()) }
+    }
+
+    #[test]
+    fn a_web_app_gets_its_own_button_beside_its_browser_pin() {
+        let chrome = r"C:\Program Files\Google\Chrome\Application\chrome.exe";
+        let pin = PinKeys { aumid: Some("Chrome".into()), exe: Some(chrome.into()) };
+        assert!(matches_pin(&w(1, chrome, Some("Chrome")), &pin));
+        assert!(!matches_pin(&w(2, chrome, Some("Chrome._crx_abcdefghijklmnop")), &pin));
+        // Edge's web apps too, and a pin with only the program.
+        let edge = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe";
+        assert!(!matches_pin(&w(3, edge, Some("MSEdge._crx_abcdefghijklmnop")), &pin_exe(edge)));
+        assert!(matches_pin(&w(4, edge, None), &pin_exe(edge)));
+        assert!(is_web_app("Chrome._crx_abc") && !is_web_app("Chrome"));
     }
 
     fn keys(t: &TaskList) -> Vec<String> {

@@ -6,11 +6,12 @@ use std::collections::HashSet;
 
 use windows::Win32::Foundation::{HWND, LPARAM, POINT, RECT};
 use windows::Win32::Graphics::Gdi::{MONITOR_DEFAULTTONEAREST, MonitorFromWindow};
+use windows::Win32::System::Threading::GetCurrentProcessId;
 use windows::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, GWL_STYLE, GetCursorPos, GetSystemMetrics, GetWindowLongW, GetWindowRect, IsIconic, IsWindowArranged, IsWindowVisible, IsZoomed, KillTimer, SM_CXSCREEN,
-    SM_CYSCREEN, SetTimer, WS_CAPTION, WS_THICKFRAME,
+    EnumWindows, FindWindowExW, GWL_STYLE, GetCursorPos, GetForegroundWindow, GetSystemMetrics, GetWindowLongW, GetWindowRect, GetWindowThreadProcessId, IsIconic,
+    IsWindowArranged, IsWindowVisible, IsZoomed, KillTimer, SM_CXSCREEN, SM_CYSCREEN, SetTimer, WS_CAPTION, WS_POPUP, WS_THICKFRAME,
 };
-use windows::core::BOOL;
+use windows::core::{BOOL, w};
 
 use super::hide::{Hiding, Place, Seen, cover_of};
 use super::{Host, winwatch};
@@ -37,6 +38,49 @@ fn is_whole_desktop(hwnd: HWND) -> bool {
             && r.right - r.left >= GetSystemMetrics(SM_CXSCREEN)
             && r.bottom - r.top >= GetSystemMetrics(SM_CYSCREEN)
     }
+}
+
+/// How near a dock a menu may end and still be one opened from it (px).
+const MENU_REACH: i32 = 8;
+
+/// Whether `menu` lies on `dock` or against its edge.
+fn touches(dock: RectI, menu: RectI) -> bool {
+    menu.left < dock.right + MENU_REACH && menu.right > dock.left - MENU_REACH && menu.top < dock.bottom + MENU_REACH && menu.bottom > dock.top - MENU_REACH
+}
+
+/// Small enough to be a menu: no wider than half `screen`, no taller than
+/// three quarters (a borderless game or video is neither).
+fn menu_sized(r: RectI, screen: RectI) -> bool {
+    (r.right - r.left) * 2 <= screen.right - screen.left && (r.bottom - r.top) * 4 <= (screen.bottom - screen.top) * 3
+}
+
+fn rect_of(hwnd: HWND) -> Option<RectI> {
+    let mut r = RECT::default();
+    unsafe { GetWindowRect(hwnd, &mut r) }.ok()?;
+    Some(RectI { left: r.left, top: r.top, right: r.right, bottom: r.bottom })
+}
+
+/// A menu is open on or against the dock at `dock` (#53): one of Windows'
+/// own menus, or another app's own small popup in front (many tray icons
+/// draw their menus themselves). Windows' taskbar stays while one is.
+fn menu_against(dock: RectI, screen: RectI) -> bool {
+    let near = |h: HWND| unsafe { IsWindowVisible(h) }.as_bool() && rect_of(h).is_some_and(|r| touches(dock, r) && menu_sized(r, screen));
+    let mut after = None;
+    while let Ok(m) = unsafe { FindWindowExW(None, after, w!("#32768"), None) } {
+        if near(m) {
+            return true;
+        }
+        after = Some(m);
+    }
+    let front = unsafe { GetForegroundWindow() };
+    if front.is_invalid() {
+        return false;
+    }
+    let mut pid = 0;
+    unsafe { GetWindowThreadProcessId(front, Some(&mut pid)) };
+    let style = unsafe { GetWindowLongW(front, GWL_STYLE) } as u32;
+    let popup = style & WS_POPUP.0 != 0 && style & WS_CAPTION.0 != WS_CAPTION.0;
+    pid != unsafe { GetCurrentProcessId() } && popup && near(front)
 }
 
 fn pointer_in(r: RectI) -> bool {
@@ -146,13 +190,15 @@ impl Host {
     }
 
     /// The pointer is on dock `i` or still at the edge that called it, or a
-    /// menu of it is open.
+    /// menu of it is open (its own, or a tray icon's).
     fn in_use(&self, i: usize) -> bool {
         let b = &self.bars[i];
-        (b.hiding.place() == Place::Out && pointer_in(b.rect))
+        let out = b.hiding.place() == Place::Out;
+        (out && pointer_in(b.rect))
             || (b.hiding.watching() && pointer_in(b.strip()))
             || self.flyout.as_ref().is_some_and(|f| f.bar == i)
             || self.peek.as_ref().is_some_and(|p| p.bar == i)
+            || (out && menu_against(b.rect, b.monitor.rect))
     }
 
     fn apply_hiding(&mut self, i: usize, next: Hiding) {
@@ -225,6 +271,29 @@ impl Host {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const SCREEN: RectI = RectI { left: 0, top: 0, right: 1920, bottom: 1080 };
+    const DOCK: RectI = RectI { left: 600, top: 1020, right: 1320, bottom: 1072 };
+
+    #[test]
+    fn a_menu_opened_from_the_dock_keeps_it_out() {
+        // A tray icon's menu, opened upward from where the pointer was.
+        let menu = RectI { left: 1100, top: 760, right: 1340, bottom: 1040 };
+        assert!(touches(DOCK, menu));
+        // Just above it, as menus that open at the dock's edge are.
+        assert!(touches(DOCK, RectI { top: 800, bottom: 1016, ..menu }));
+        // A menu somewhere else on the screen is not the dock's.
+        assert!(!touches(DOCK, RectI { left: 100, top: 100, right: 300, bottom: 400 }));
+        assert!(!touches(DOCK, RectI { top: 700, bottom: 1000, ..menu }));
+    }
+
+    #[test]
+    fn only_something_menu_sized_counts_as_a_menu() {
+        assert!(menu_sized(RectI { left: 1100, top: 760, right: 1340, bottom: 1040 }, SCREEN));
+        // A borderless game or a video over the whole screen is no menu.
+        assert!(!menu_sized(SCREEN, SCREEN));
+        assert!(!menu_sized(RectI { left: 0, top: 500, right: 1920, bottom: 1080 }, SCREEN));
+    }
 
     #[test]
     fn the_dock_goes_full_width_as_its_setting_says() {

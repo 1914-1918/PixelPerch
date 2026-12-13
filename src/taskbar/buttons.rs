@@ -233,6 +233,16 @@ fn icon_order(pin: Option<String>, entry: Option<String>, exe: &str, own_exe: &s
     v
 }
 
+/// What opens a running window's app: a packaged app or a browser's web app
+/// (#54) by its id, else its program.
+fn window_launch(w: &TaskWindow) -> Option<String> {
+    match w.aumid.as_deref() {
+        Some(id) if id.contains('!') || tasks::is_web_app(id) => Some(pins::entry_for_window(w)),
+        _ if !w.exe.is_empty() => Some(w.exe.clone()),
+        _ => Some(pins::entry_for_window(w)).filter(|e| !e.is_empty()),
+    }
+}
+
 /// What a menu line does. Apps are named by group key: the list may change
 /// while the menu is up.
 #[derive(Clone, Debug, PartialEq)]
@@ -411,12 +421,7 @@ impl Host {
         if let Some(e) = self.pin_entry(g) {
             return Some(e);
         }
-        let w = self.first_window(g)?;
-        match w.aumid.as_deref() {
-            Some(id) if id.contains('!') => Some(pins::entry_for_window(w)),
-            _ if !w.exe.is_empty() => Some(w.exe.clone()),
-            _ => Some(pins::entry_for_window(w)).filter(|e| !e.is_empty()),
-        }
+        window_launch(self.first_window(g)?)
     }
 
     /// The app's name as Start shows it, else its window's title, else its
@@ -948,6 +953,15 @@ impl Host {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_web_app_opens_as_itself_and_not_its_browser() {
+        let chrome = r"C:\Program Files\Google\Chrome\Application\chrome.exe";
+        let win = |aumid: Option<&str>| TaskWindow { hwnd: 1, title: String::new(), aumid: aumid.map(String::from), exe: chrome.into() };
+        assert_eq!(window_launch(&win(Some("Chrome._crx_abcdefghijklmnop"))), Some(r"shell:AppsFolder\Chrome._crx_abcdefghijklmnop".to_string()));
+        assert_eq!(window_launch(&win(Some("Chrome"))), Some(chrome.to_string()));
+        assert_eq!(window_launch(&win(None)), Some(chrome.to_string()));
+    }
+
     use super::*;
 
     #[test]
