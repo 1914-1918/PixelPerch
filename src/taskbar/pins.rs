@@ -174,6 +174,40 @@ pub fn merge_new_pins(dock: &[String], windows: &[String], seen: &[String], same
     out
 }
 
+/// Which of Windows' pins (their entries, `None` where unreadable) is the
+/// same app as `entry`.
+pub fn windows_pin_of(windows: &[Option<String>], entry: &str, same: impl Fn(&str, &str) -> bool) -> Option<usize> {
+    windows.iter().position(|w| w.as_deref().is_some_and(|w| same(w, entry)))
+}
+
+/// Takes the app off Windows' own taskbar too, so Start stops offering
+/// "Unpin from taskbar" for it (#38). It runs the shell's own unpin
+/// command on Windows' pin of that app. False when Windows has no such
+/// pin, or refused.
+pub fn unpin_from_windows(entry: &str) -> bool {
+    let Some(blob) = read_favorites() else { return false };
+    let lists = parse_favorites(&blob);
+    let entries: Vec<Option<String>> = lists.iter().map(|l| item_entry(l)).collect();
+    let Some(k) = windows_pin_of(&entries, entry, same_app) else { return false };
+    invoke_verb(lists[k], w!("taskbarunpin"))
+}
+
+/// Runs the shell command `verb` on the item an ID list names.
+fn invoke_verb(list: &[u8], verb: windows::core::PCWSTR) -> bool {
+    // A u16-aligned copy with spare zeros, so the list always ends.
+    let mut buf = vec![0u16; list.len() / 2 + 2];
+    unsafe { std::ptr::copy_nonoverlapping(list.as_ptr(), buf.as_mut_ptr().cast::<u8>(), list.len()) };
+    let mut info = SHELLEXECUTEINFOW {
+        cbSize: size_of::<SHELLEXECUTEINFOW>() as u32,
+        fMask: SEE_MASK_INVOKEIDLIST | SEE_MASK_FLAG_NO_UI,
+        lpVerb: verb,
+        lpIDList: buf.as_mut_ptr().cast(),
+        nShow: SW_SHOWNORMAL.0,
+        ..Default::default()
+    };
+    unsafe { ShellExecuteExW(&mut info) }.is_ok()
+}
+
 /// Whether two pin entries open the same app, however they're written.
 pub fn same_app(a: &str, b: &str) -> bool {
     if a.eq_ignore_ascii_case(b) {
@@ -365,6 +399,14 @@ mod tests {
         assert_eq!(moved_to(old, &dirs), Some(r"C:\L\Discord\app-1.0.9213\Discord.exe".to_string()));
         // Not a version folder: nothing to look for.
         assert_eq!(moved_to(r"C:\Tools\Discord.exe", &dirs), None);
+    }
+
+    #[test]
+    fn unpinning_finds_windows_own_pin_of_the_same_app() {
+        let windows = [Some("a.exe".to_string()), None, Some("B.EXE".to_string())];
+        let same = |a: &str, b: &str| a.eq_ignore_ascii_case(b);
+        assert_eq!(windows_pin_of(&windows, "b.exe", same), Some(2));
+        assert_eq!(windows_pin_of(&windows, "c.exe", same), None, "not pinned in Windows: nothing to do");
     }
 
     #[test]

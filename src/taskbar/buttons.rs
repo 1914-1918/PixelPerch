@@ -664,6 +664,7 @@ impl Host {
 
     fn toggle_pin(&mut self, g: &Group) {
         let list = self.cfg.pinned.clone().unwrap_or_default();
+        let unpinned = g.pin.and_then(|slot| list.get(slot).cloned());
         let new = match g.pin {
             Some(slot) => pins::pinned_without(&list, slot),
             None => match self.launch_entry(g) {
@@ -672,6 +673,11 @@ impl Host {
             },
         };
         self.set_pinned(new);
+        // Off Windows' own taskbar too, or Start still offers to unpin it (#38).
+        if let Some(entry) = unpinned {
+            let done = pins::unpin_from_windows(&entry);
+            log::debug(&format!("taskbar: unpinned in Windows too: {done}"));
+        }
     }
 
     /// Saves the pins and shows them at once (the config reload that
