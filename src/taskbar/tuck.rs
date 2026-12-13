@@ -104,13 +104,14 @@ impl Host {
         let seen: Vec<(isize, String, Seen)> = in_front_order(&wanted).into_iter().filter_map(|h| see(h).map(|(id, s)| (h.0 as isize, id, s))).collect();
         self.note_screens(seen.iter().filter(|(_, _, s)| !monitors::is_desktop(&s.class)).map(|(h, id, _)| (*h, id.clone())).collect());
         let windows: Vec<(String, Seen)> = seen.into_iter().map(|(_, id, s)| (id, s)).collect();
+        let game = monitors::game_holds_screen();
         let mut reshaped = false;
         for i in 0..self.bars.len() {
             let Some(dock) = self.bars[i].dock() else { continue };
             let screen = &self.bars[i].monitor;
             // The desktop is one window over all screens.
             let here: Vec<Seen> = windows.iter().filter(|(id, s)| *id == screen.id || monitors::is_desktop(&s.class)).map(|(_, s)| s.clone()).collect();
-            let cover = cover_of(&here, screen.rect, dock, self.cfg.hiding());
+            let cover = cover_of(&here, screen.rect, dock, self.cfg.hiding(), game);
             let busy = self.in_use(i);
             let next = self.bars[i].hiding.set_cover(cover, busy).set_panel(panel_here(&screen.id), busy);
             self.apply_hiding(i, next);

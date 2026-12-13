@@ -48,12 +48,14 @@ pub struct Seen {
 }
 
 /// What covers a screen showing `windows` (front one first) whose dock
-/// lies on `dock`.
-pub fn cover_of(windows: &[Seen], screen: RectI, dock: RectI, mode: BarHide) -> Cover {
+/// lies on `dock`; `game` when Windows says a Direct3D game holds the
+/// screen exclusively.
+pub fn cover_of(windows: &[Seen], screen: RectI, dock: RectI, mode: BarHide, game: bool) -> Cover {
     // A maximised window only wants room, even one that is exactly the
     // screen (apps drawing their own title bar are, over a tucked dock);
-    // one with no frame at all that is exactly the screen is a borderless game.
-    let fills = |w: &Seen| is_fullscreen(w.rect, screen, &w.class) && (!w.maximised || (!w.framed && w.rect == screen));
+    // one with no frame at all that is exactly the screen is a borderless
+    // game, and so is any that covers it while Windows says a game has it.
+    let fills = |w: &Seen| is_fullscreen(w.rect, screen, &w.class) && (!w.maximised || (!w.framed && w.rect == screen) || game);
     // What is behind the desktop can't be seen.
     let windows = windows.split(|w| is_desktop(&w.class)).next().unwrap_or_default();
     if windows.first().is_some_and(fills) {
@@ -158,7 +160,19 @@ mod tests {
     }
 
     fn cover(windows: &[Seen], mode: BarHide) -> Cover {
-        cover_of(windows, SCREEN, DOCK, mode)
+        cover_of(windows, SCREEN, DOCK, mode, false)
+    }
+
+    #[test]
+    fn a_game_windows_says_holds_the_screen_removes_the_dock_even_with_a_frame() {
+        // Older games: maximised, with a frame, exactly the screen (#37).
+        let game = win(SCREEN, true, false);
+        assert_eq!(cover_of(&[game.clone()], SCREEN, DOCK, BarHide::Maximized, false), Cover::Window);
+        assert_eq!(cover_of(&[game.clone()], SCREEN, DOCK, BarHide::Maximized, true), Cover::Fullscreen);
+        assert_eq!(cover_of(&[game], SCREEN, DOCK, BarHide::Off, true), Cover::Fullscreen);
+        // A game on another screen doesn't send this one's dock away.
+        let small = win(RectI { left: 100, top: 100, right: 800, bottom: 600 }, false, false);
+        assert_eq!(cover_of(&[small], SCREEN, DOCK, BarHide::Off, true), Cover::Clear);
     }
 
     #[test]

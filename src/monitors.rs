@@ -113,6 +113,14 @@ pub fn is_fullscreen(window: RectI, monitor: RectI, class_name: &str) -> bool {
         && window.bottom >= monitor.bottom
 }
 
+/// Whether Windows says a Direct3D game holds the screen exclusively. Such
+/// a game minimises when a window comes over it (#37), however it is framed.
+pub fn game_holds_screen() -> bool {
+    use windows::Win32::UI::Shell::{QUNS_RUNNING_D3D_FULL_SCREEN, SHQueryUserNotificationState};
+    // SAFETY: a plain query.
+    unsafe { SHQueryUserNotificationState() }.is_ok_and(|s| s == QUNS_RUNNING_D3D_FULL_SCREEN)
+}
+
 /// The monitor under the mouse cursor, if any.
 pub fn cursor_monitor() -> Option<MonitorInfo> {
     use windows::Win32::Foundation::POINT;
