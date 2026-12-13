@@ -947,7 +947,7 @@ impl Host {
         self.place_tray();
     }
 
-    /// Windows' own pins changed: picks up any new ones.
+    /// Windows' own pins changed: picks up new ones, drops unpinned ones.
     fn on_windows_pins(&mut self) {
         log::debug("taskbar: Windows' pins changed");
         self.load_pins();
@@ -956,7 +956,8 @@ impl Host {
 
     /// Feeds the pins to the task list. The first time, they're imported
     /// from Windows' own taskbar; after that, apps pinned there since (from
-    /// Start, say) join the dock's list (#30). Both are saved to the config.
+    /// Start, say) join the dock's list (#30), and apps unpinned there leave
+    /// it (#38). Both are saved to the config.
     fn load_pins(&mut self) {
         use crate::settings::edit::{save_key, toml_array};
         let windows = pins::import_windows_pins();
@@ -964,7 +965,13 @@ impl Host {
             None => windows.clone(),
             Some(list) => {
                 let seen = self.cfg.windows_pins.as_deref().unwrap_or(list);
-                pins::merge_new_pins(list, &windows, seen, pins::same_app)
+                // Only against what Windows really had, and not on an empty
+                // read: that may be a failed one.
+                let kept = match &self.cfg.windows_pins {
+                    Some(before) if !windows.is_empty() => pins::drop_unpinned(list, &windows, before, pins::same_app),
+                    _ => list.clone(),
+                };
+                pins::merge_new_pins(&kept, &windows, seen, pins::same_app)
             }
         };
         log::debug(&format!(

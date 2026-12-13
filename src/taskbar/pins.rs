@@ -174,6 +174,15 @@ pub fn merge_new_pins(dock: &[String], windows: &[String], seen: &[String], same
     out
 }
 
+/// The dock's pins once some left Windows' own taskbar: each one that was
+/// there last time (`seen`) and isn't now comes off the dock too, as when
+/// "Unpin from taskbar" is chosen in Start (#38). Pins only ever on the
+/// dock stay.
+pub fn drop_unpinned(dock: &[String], windows: &[String], seen: &[String], same: impl Fn(&str, &str) -> bool) -> Vec<String> {
+    let gone = |d: &String| seen.iter().any(|s| same(s, d)) && !windows.iter().any(|w| same(w, d));
+    dock.iter().filter(|d| !gone(d)).cloned().collect()
+}
+
 /// Which of Windows' pins (their entries, `None` where unreadable) is the
 /// same app as `entry`: the same entry, else the only one of the same app.
 /// With several (browser profiles, two shortcuts to one program) none is
@@ -555,5 +564,21 @@ mod tests {
         let same = |a: &str, b: &str| a.trim_start_matches("x:").eq_ignore_ascii_case(b.trim_start_matches("x:"));
         let merged = merge_new_pins(&list(&["x:C"]), &list(&["c", "d"]), &list(&[]), same);
         assert_eq!(merged, list(&["x:C", "d"]));
+    }
+
+    #[test]
+    fn a_pin_unpinned_in_windows_comes_off_the_dock_too() {
+        let same = |a: &str, b: &str| a.eq_ignore_ascii_case(b);
+        // "b" was on Windows' taskbar and was unpinned there, from Start say.
+        let kept = drop_unpinned(&list(&["a", "b", "c"]), &list(&["a"]), &list(&["a", "b"]), same);
+        // "c" was only ever on the dock: it stays.
+        assert_eq!(kept, list(&["a", "c"]));
+    }
+
+    #[test]
+    fn written_differently_an_unpinned_app_still_comes_off() {
+        let same = |a: &str, b: &str| a.trim_start_matches("x:").eq_ignore_ascii_case(b.trim_start_matches("x:"));
+        let kept = drop_unpinned(&list(&["x:B", "a"]), &list(&["a"]), &list(&["a", "b"]), same);
+        assert_eq!(kept, list(&["a"]));
     }
 }
