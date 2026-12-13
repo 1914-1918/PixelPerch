@@ -104,6 +104,10 @@ const TIMER_DEAD: usize = 11;
 const TIMER_LANG: usize = 12;
 /// The network button's speed, read again each second while it shows.
 const TIMER_NET: usize = 14;
+/// A look at the keyboard language each second: Win+Space changes it
+/// without a reliable word from Windows (#37).
+const TIMER_LANG_WATCH: usize = 15;
+const LANG_WATCH_MS: u32 = 1000;
 const NET_MS: u32 = 1000;
 const LANG_MS: u32 = 300;
 const DEAD_MS: u32 = 1000;
@@ -773,6 +777,7 @@ impl Host {
         if let Some(b) = self.bars.first() {
             unsafe {
                 SetTimer(Some(b.hwnd), TIMER_CLOCK, clock::delay_now(), None);
+                SetTimer(Some(b.hwnd), TIMER_LANG_WATCH, LANG_WATCH_MS, None);
             }
         }
     }
@@ -1062,7 +1067,15 @@ impl Host {
                 self.look_again();
             }
             Some(ShellEvent::Flash(w)) => self.update_tasks(|t| t.flash(w)),
-            Some(ShellEvent::Language) => self.refresh_lang(),
+            Some(ShellEvent::Language) => {
+                // The front app may take its new language a moment later.
+                self.refresh_lang();
+                if let Some(b) = self.bars.first() {
+                    unsafe {
+                        SetTimer(Some(b.hwnd), TIMER_LANG, LANG_MS, None);
+                    }
+                }
+            }
             None => {}
         }
     }
@@ -1156,6 +1169,7 @@ impl Host {
             WM_TIMER if wp.0 == TIMER_LOOK => self.on_look_timer(hwnd),
             WM_TIMER if wp.0 == TIMER_EXPLORER => self.on_explorer_timer(hwnd),
             WM_TIMER if wp.0 == TIMER_DEAD => self.on_dead_timer(hwnd),
+            WM_TIMER if wp.0 == TIMER_LANG_WATCH => self.refresh_lang(),
             WM_TIMER if wp.0 == TIMER_LANG => {
                 unsafe {
                     let _ = KillTimer(Some(hwnd), TIMER_LANG);
@@ -1343,6 +1357,15 @@ impl Drop for Host {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_dock_timers_never_share_an_id() {
+        let ids = [TIMER_CLOCK, TIMER_FADE, TIMER_EXPLORER, TIMER_LENS, TIMER_LOOK, TIMER_SPACE, TIMER_DEAD, TIMER_LANG, TIMER_NET, TIMER_LANG_WATCH];
+        let mut seen = std::collections::HashSet::new();
+        assert!(ids.iter().all(|i| seen.insert(*i)), "{ids:?}");
+        // Win+Space changes it without a reliable word from Windows (#37).
+        assert!(LANG_WATCH_MS <= 1000);
+    }
 
     #[test]
     fn only_a_real_dock_takes_over_at_startup() {
