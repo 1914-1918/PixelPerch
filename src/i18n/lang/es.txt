@@ -654,6 +654,8 @@ Full width	Ancho completo
 Full over maximised windows	Completo sobre ventanas maximizadas
 Network on the dock	Red en el dock
 Wi-Fi or cable; a click shows how fast it is	Wi-Fi o cable; un clic muestra su velocidad
+Network speed always shown	Velocidad de red siempre visible
+Down and up beside the icon, every second	Bajada y subida junto al icono, cada segundo
 Sound on the dock	Sonido en el dock
 Its level; a click opens the volume, the wheel over it turns it	Muestra el volumen; un clic lo abre y la rueda encima lo cambia
 Quick settings	Configuración rápida

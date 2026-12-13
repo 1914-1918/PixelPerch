@@ -121,6 +121,7 @@ Delete settings and history too
 Desktop PCs only
 Disconnect
 Display
+Down and up beside the icon, every second
 Drag all
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc
 Drive {}
@@ -287,6 +288,7 @@ Needs Office or LibreOffice (free)
 Needs a password: opening Windows' Wi-Fi list
 Network and internet
 Network on the dock
+Network speed always shown
 Never
 New note
 New notifications drop down from the island

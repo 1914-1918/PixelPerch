@@ -109,6 +109,8 @@ const TIMER_NET: usize = 14;
 const TIMER_LANG_WATCH: usize = 15;
 const LANG_WATCH_MS: u32 = 1000;
 const NET_MS: u32 = 1000;
+/// Each second, the network's speed that always shows.
+const TIMER_NET_LIVE: usize = 16;
 const LANG_MS: u32 = 300;
 const DEAD_MS: u32 = 1000;
 /// How many looks: a big app can take a few seconds to end.
@@ -277,6 +279,8 @@ struct Host {
     net: Net,
     /// The network's speed, while its popup shows.
     speed: Option<net::Speed>,
+    /// The speed that always shows, when it is on.
+    live: Option<net::Live>,
     /// Battery and power source notifications, on the first bar.
     power: Vec<HPOWERNOTIFY>,
     /// Running windows and pins, grouped into buttons.
@@ -381,6 +385,7 @@ fn sync_slot(slot: &mut Option<Host>, cfg: &Config, dev: &RenderDevice, tx: &Eve
         h.set_theme(cfg.active_theme());
         h.lang = shown_lang(h.cfg.language);
         h.refresh_tray();
+        h.arm_live_speed();
         h.redraw_all();
         h.keep_space();
         h.refresh_hiding();
@@ -526,6 +531,7 @@ impl Host {
             quick_was_open: false,
             net: net::link(),
             speed: None,
+            live: None,
             power: Vec::new(),
             tasks: TaskList::new(),
             front: None,
@@ -577,6 +583,7 @@ impl Host {
         h.redraw_all();
         h.refresh_hiding();
         h.arm_clock();
+        h.arm_live_speed();
         h.watch_power();
         Some(h)
     }
@@ -758,6 +765,7 @@ impl Host {
             start: self.cfg.start,
             battery: self.battery,
             net: self.cfg.network.then_some(self.net),
+            net_rates: self.live.as_ref().map(|l| l.rates),
             sound: self.sound.filter(|_| self.cfg.sound),
             quick: self.cfg.quick.shows(self.battery.is_some()),
             tasks,
@@ -933,6 +941,7 @@ impl Host {
         self.refresh_hiding();
         self.arm_clock();
         // The first bar may be a new one.
+        self.arm_live_speed();
         self.watch_power();
         self.watch_tasks();
         self.place_tray();
@@ -1187,6 +1196,7 @@ impl Host {
             WM_APP_PINS => self.on_windows_pins(),
             WM_APP_NET => self.on_net_changed(),
             WM_TIMER if wp.0 == TIMER_NET => self.on_speed_timer(),
+            WM_TIMER if wp.0 == TIMER_NET_LIVE => self.on_live_timer(),
             // The end of a drag isn't a click.
             WM_LBUTTONUP if self.end_press() => {}
             WM_CAPTURECHANGED => {
@@ -1393,7 +1403,7 @@ mod tests {
 
     #[test]
     fn the_dock_timers_never_share_an_id() {
-        let ids = [TIMER_CLOCK, TIMER_FADE, TIMER_EXPLORER, TIMER_LENS, TIMER_LOOK, TIMER_SPACE, TIMER_DEAD, TIMER_LANG, TIMER_NET, TIMER_LANG_WATCH];
+        let ids = [TIMER_CLOCK, TIMER_FADE, TIMER_EXPLORER, TIMER_LENS, TIMER_LOOK, TIMER_SPACE, TIMER_DEAD, TIMER_LANG, TIMER_NET, TIMER_LANG_WATCH, TIMER_NET_LIVE];
         let mut seen = std::collections::HashSet::new();
         assert!(ids.iter().all(|i| seen.insert(*i)), "{ids:?}");
         // Win+Space changes it without a reliable word from Windows (#37).

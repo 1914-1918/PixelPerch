@@ -24,6 +24,10 @@ pub const CLOCK_LEN_V: f32 = 40.0;
 /// The keyboard language: three letters over two (one line down a side).
 pub const LANG_LEN: f32 = 48.0;
 pub const LANG_LEN_V: f32 = 36.0;
+/// The network's speed beside its icon (under it down a side), when it
+/// always shows.
+pub const SPEED_LEN: f32 = 58.0;
+pub const SPEED_LEN_V: f32 = 34.0;
 /// The strip that shows the desktop, at the very end.
 pub const DESKTOP_W: f32 = 16.0;
 
@@ -72,6 +76,8 @@ pub struct Contents {
     pub mic: bool,
     pub lang: bool,
     pub net: bool,
+    /// The network's speed always shows, beside its icon.
+    pub net_speed: bool,
     pub sound: bool,
     pub quick: bool,
     pub battery: bool,
@@ -82,7 +88,7 @@ pub struct Contents {
 /// Lays out a dock `thick` DIPs thick that may be at most `max_len` long,
 /// with Start's and the apps' buttons `button` long.
 pub fn layout_dock(thick: f32, max_len: f32, vertical: bool, contents: Contents, button: f32) -> DockParts {
-    let Contents { no_start, search, tasks, tray, chevron, mic, lang, net, sound, quick, battery, clock, desktop } = contents;
+    let Contents { no_start, search, tasks, tray, chevron, mic, lang, net, net_speed, sound, quick, battery, clock, desktop } = contents;
     let cell = |at: f32, size: f32| {
         if vertical { RectF { x: 0.0, y: at, w: thick, h: size } } else { RectF { x: at, y: 0.0, w: size, h: thick } }
     };
@@ -93,7 +99,8 @@ pub fn layout_dock(thick: f32, max_len: f32, vertical: bool, contents: Contents,
     let divider_len = if tray > 0 || chevron || mic || lang || net || sound || quick || battery || clock || desktop { DIVIDER } else { 0.0 };
     let desktop_len = if desktop { DESKTOP_W } else { 0.0 };
     let mic_len = if mic { TRAY_W } else { 0.0 };
-    let icons_len = TRAY_W * (usize::from(net) + usize::from(sound) + usize::from(quick)) as f32;
+    let net_len = TRAY_W + if !net_speed { 0.0 } else if vertical { SPEED_LEN_V } else { SPEED_LEN };
+    let icons_len = if net { net_len } else { 0.0 } + TRAY_W * (usize::from(sound) + usize::from(quick)) as f32;
     let lang_len = match (lang, vertical) {
         (false, _) => 0.0,
         (true, false) => LANG_LEN,
@@ -126,7 +133,7 @@ pub fn layout_dock(thick: f32, max_len: f32, vertical: bool, contents: Contents,
     let tray_cells = (0..tray).map(|_| take(TRAY_W)).collect();
     let mic = mic.then(|| take(mic_len));
     let lang = lang.then(|| take(lang_len));
-    let net = net.then(|| take(TRAY_W));
+    let net = net.then(|| take(net_len));
     let sound = sound.then(|| take(TRAY_W));
     let quick = quick.then(|| take(TRAY_W));
     let battery = battery.then(|| take(battery_len));
@@ -201,11 +208,11 @@ mod tests {
     use super::*;
 
     /// Just the battery and the clock.
-    const ENDS: Contents = Contents { no_start: false, search: false, tasks: 0, tray: 0, chevron: false, mic: false, lang: false, net: false, sound: false, quick: false, battery: true, clock: true, desktop: false };
+    const ENDS: Contents = Contents { no_start: false, search: false, tasks: 0, tray: 0, chevron: false, mic: false, lang: false, net: false, sound: false, net_speed: false, quick: false, battery: true, clock: true, desktop: false };
 
     #[test]
     fn the_show_desktop_strip_ends_the_dock() {
-        let all = Contents { no_start: false, search: false, tasks: 3, tray: 1, chevron: true, mic: true, lang: false, net: false, sound: false, quick: false, battery: true, clock: true, desktop: false };
+        let all = Contents { no_start: false, search: false, tasks: 3, tray: 1, chevron: true, mic: true, lang: false, net: false, sound: false, net_speed: false, quick: false, battery: true, clock: true, desktop: false };
         let without = layout_dock(48.0, 1536.0, false, all, BUTTON_W);
         let with = layout_dock(48.0, 1536.0, false, Contents { desktop: true, ..all }, BUTTON_W);
         let d = with.desktop.expect("the strip");
@@ -222,7 +229,7 @@ mod tests {
 
     #[test]
     fn the_keyboard_language_sits_between_the_microphone_and_the_battery() {
-        let all = Contents { no_start: false, search: false, tasks: 3, tray: 1, chevron: true, mic: true, lang: false, net: false, sound: false, quick: false, battery: true, clock: true, desktop: false };
+        let all = Contents { no_start: false, search: false, tasks: 3, tray: 1, chevron: true, mic: true, lang: false, net: false, sound: false, net_speed: false, quick: false, battery: true, clock: true, desktop: false };
         let without = layout_dock(48.0, 1536.0, false, all, BUTTON_W);
         let with = layout_dock(48.0, 1536.0, false, Contents { lang: true, ..all }, BUTTON_W);
         let l = with.lang.expect("the language");
@@ -237,7 +244,7 @@ mod tests {
 
     #[test]
     fn a_full_width_dock_keeps_its_apps_centred_and_the_rest_at_the_end() {
-        let all = Contents { no_start: false, search: false, tasks: 3, tray: 1, chevron: true, mic: true, lang: true, net: false, sound: false, quick: false, battery: true, clock: true, desktop: true };
+        let all = Contents { no_start: false, search: false, tasks: 3, tray: 1, chevron: true, mic: true, lang: true, net: false, sound: false, net_speed: false, quick: false, battery: true, clock: true, desktop: true };
         let fit = layout_dock(48.0, 1536.0, false, all, BUTTON_W);
         let full = stretch(&fit, 1536.0, false);
         assert_eq!(full.len, 1536.0);
@@ -269,7 +276,7 @@ mod tests {
 
     #[test]
     fn the_network_and_quick_settings_buttons_sit_before_the_battery() {
-        let p = layout_dock(48.0, 1536.0, false, Contents { net: true, sound: false, quick: true, ..ENDS }, BUTTON_W);
+        let p = layout_dock(48.0, 1536.0, false, Contents { net: true, sound: false, net_speed: false, quick: true, ..ENDS }, BUTTON_W);
         let (net, quick, battery) = (p.net.unwrap(), p.quick.unwrap(), p.battery.unwrap());
         assert_eq!((net.w, quick.w), (TRAY_W, TRAY_W));
         assert_eq!((net.x + net.w, quick.x + quick.w), (quick.x, battery.x));
@@ -279,12 +286,27 @@ mod tests {
     }
 
     #[test]
+    fn the_network_widens_for_its_speed_only_when_that_is_on() {
+        let off = layout_dock(48.0, 1536.0, false, Contents { net: true, ..ENDS }, BUTTON_W);
+        let on = layout_dock(48.0, 1536.0, false, Contents { net: true, net_speed: true, ..ENDS }, BUTTON_W);
+        assert_eq!(off.net.unwrap().w, TRAY_W);
+        assert_eq!(on.net.unwrap().w, TRAY_W + SPEED_LEN);
+        assert_eq!(on.len, off.len + SPEED_LEN);
+        assert_eq!(on.net.map(|n| n.x + n.w), on.battery.map(|b| b.x));
+        let v = layout_dock(48.0, 900.0, true, Contents { net: true, net_speed: true, ..ENDS }, BUTTON_W).net.unwrap();
+        assert_eq!((v.w, v.h), (48.0, TRAY_W + SPEED_LEN_V), "down a side, the speed goes under the icon");
+        // Without the network button there is no speed to show.
+        let none = layout_dock(48.0, 1536.0, false, Contents { net_speed: true, ..ENDS }, BUTTON_W);
+        assert_eq!((none.net, none.len), (None, layout_dock(48.0, 1536.0, false, ENDS, BUTTON_W).len));
+    }
+
+    #[test]
     fn the_sound_button_sits_right_after_the_network() {
         let p = layout_dock(48.0, 1536.0, false, Contents { net: true, sound: true, quick: true, ..ENDS }, BUTTON_W);
         let (net, sound, quick) = (p.net.unwrap(), p.sound.unwrap(), p.quick.unwrap());
         assert_eq!(sound.w, TRAY_W);
         assert_eq!((net.x + net.w, sound.x + sound.w), (sound.x, quick.x), "Wi-Fi, sound, then the rest, as Windows has them (#37)");
-        let without = layout_dock(48.0, 1536.0, false, Contents { net: true, sound: false, quick: true, ..ENDS }, BUTTON_W);
+        let without = layout_dock(48.0, 1536.0, false, Contents { net: true, sound: false, net_speed: false, quick: true, ..ENDS }, BUTTON_W);
         assert_eq!((without.sound, without.len), (None, p.len - TRAY_W));
         let alone = layout_dock(48.0, 1536.0, false, Contents { sound: true, ..Contents::default() }, BUTTON_W);
         assert_eq!(alone.divider.w, DIVIDER, "it needs the divider before it");
@@ -294,7 +316,7 @@ mod tests {
 
     #[test]
     fn dock_is_as_long_as_its_contents() {
-        let all = Contents { no_start: false, search: false, tasks: 3, tray: 1, chevron: true, mic: true, lang: false, net: false, sound: false, quick: false, battery: true, clock: true, desktop: false };
+        let all = Contents { no_start: false, search: false, tasks: 3, tray: 1, chevron: true, mic: true, lang: false, net: false, sound: false, net_speed: false, quick: false, battery: true, clock: true, desktop: false };
         let p = layout_dock(48.0, 1536.0, false, all, BUTTON_W);
         assert_eq!(p.len, 391.0);
         assert_eq!((p.start.x, p.tasks[2].x, p.divider.x, p.clock.map(|c| c.x)), (6.0, 114.0, 150.0, Some(311.0)));

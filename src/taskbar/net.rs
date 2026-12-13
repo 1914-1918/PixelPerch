@@ -13,7 +13,7 @@ use std::time::Instant;
 use windows::Win32::UI::WindowsAndMessaging::{KillTimer, SetTimer};
 
 use super::bar::{BarHit, Net};
-use super::{Host, NET_MS, TIMER_NET};
+use super::{Host, NET_MS, TIMER_NET, TIMER_NET_LIVE};
 use crate::events::WM_APP_NET;
 use crate::i18n::tr;
 use crate::log;
@@ -70,6 +70,30 @@ pub fn per_second(before: u64, now: u64, secs: f64) -> f64 {
     if secs <= 0.0 || now < before { 0.0 } else { (now - before) as f64 / secs }
 }
 
+/// A speed in bits, cut short for the dock: "850K", "12.4M", "200M".
+pub fn short_rate(bytes_per_sec: f64) -> String {
+    let kbps = bytes_per_sec * 8.0 / 1000.0;
+    let (n, unit) = match kbps {
+        k if k < 1000.0 => return format!("{k:.0}K"),
+        k if k < 1_000_000.0 => (k / 1000.0, 'M'),
+        k => (k / 1_000_000.0, 'G'),
+    };
+    if n < 100.0 { format!("{n:.1}{unit}") } else { format!("{n:.0}{unit}") }
+}
+
+/// The dock's two lines: down, then up.
+pub fn speed_lines((down, up): (f64, f64)) -> (String, String) {
+    (format!("\u{2193} {}", short_rate(down)), format!("\u{2191} {}", short_rate(up)))
+}
+
+/// The speed that always shows on the dock: the counters at the last
+/// reading, when, and the speed then.
+pub struct Live {
+    last: (u64, u64),
+    at: Instant,
+    pub rates: (f64, f64),
+}
+
 /// A speed in bits, as Windows shows network speeds: "12.4 Mbps".
 pub fn rate(bytes_per_sec: f64) -> String {
     let kbps = bytes_per_sec * 8.0 / 1000.0;
@@ -88,6 +112,39 @@ impl Host {
         let now = link();
         if now != self.net {
             self.net = now;
+            self.redraw_all();
+        }
+    }
+
+    /// Starts or stops the speed that always shows, as the settings say.
+    pub(super) fn arm_live_speed(&mut self) {
+        let want = self.cfg.network && self.cfg.net_speed;
+        let Some(b) = self.bars.first() else { return };
+        unsafe {
+            if want {
+                // Again each time: a new first dock needs the timer too.
+                SetTimer(Some(b.hwnd), TIMER_NET_LIVE, NET_MS, None);
+            } else {
+                let _ = KillTimer(Some(b.hwnd), TIMER_NET_LIVE);
+            }
+        }
+        match (want, self.live.is_some()) {
+            (true, false) => self.live = Some(Live { last: net_octets_each_way(), at: Instant::now(), rates: (0.0, 0.0) }),
+            (false, true) => self.live = None,
+            _ => {}
+        }
+    }
+
+    /// Each second while the speed always shows: redraws when its text changes.
+    pub(super) fn on_live_timer(&mut self) {
+        let Some(l) = &mut self.live else { return };
+        let now = net_octets_each_way();
+        let secs = l.at.elapsed().as_secs_f64();
+        let rates = (per_second(l.last.0, now.0, secs), per_second(l.last.1, now.1, secs));
+        (l.last, l.at) = (now, Instant::now());
+        let changed = speed_lines(rates) != speed_lines(l.rates);
+        l.rates = rates;
+        if changed {
             self.redraw_all();
         }
     }
@@ -163,6 +220,16 @@ mod tests {
         assert_eq!(rate(1_250.0), "10 Kbps");
         assert_eq!(rate(1_550_000.0), "12.4 Mbps");
         assert_eq!(rate(250_000_000.0), "2.0 Gbps");
+    }
+
+    #[test]
+    fn the_speed_on_the_dock_is_short() {
+        assert_eq!(short_rate(0.0), "0K");
+        assert_eq!(short_rate(1_250.0), "10K");
+        assert_eq!(short_rate(1_550_000.0), "12.4M");
+        assert_eq!(short_rate(25_000_000.0), "200M");
+        assert_eq!(short_rate(250_000_000.0), "2.0G");
+        assert_eq!(speed_lines((1_550_000.0, 1_250.0)), ("\u{2193} 12.4M".to_string(), "\u{2191} 10K".to_string()));
     }
 
     #[test]

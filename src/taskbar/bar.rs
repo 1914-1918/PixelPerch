@@ -29,7 +29,7 @@ use windows::core::{BOOL, PCWSTR, Result, w};
 use super::geometry::{self, Side};
 use super::hide::{self, Hiding, Place};
 use super::drop;
-use super::layout::{BUTTON_W, Contents, DockParts, layout_dock, stretch};
+use super::layout::{BUTTON_W, Contents, DockParts, TRAY_W, layout_dock, stretch};
 use super::lens::{GROWTH, Lens};
 use crate::config::{BarShape, Rgba, StartLogo, TaskbarCfg, Theme};
 use crate::controls::panel::{battery_color, battery_glyph};
@@ -75,6 +75,8 @@ const HOVER_ALPHA: u8 = 0x1A;
 const RIM: Rgba = Rgba(0xFF, 0xFF, 0xFF, 0x1A);
 const LINE_H: f32 = 16.0;
 const TEXT_SIZE: f32 = 12.0;
+/// The network's speed, always showing: two short lines.
+const SPEED_TEXT: f32 = 11.0;
 const BATTERY_ICON: f32 = 16.0;
 /// Between the battery's icon and its percentage.
 const BATTERY_GAP: f32 = 3.0;
@@ -206,6 +208,8 @@ pub struct BarScene {
     pub battery: Option<(u8, bool)>,
     /// `None` when its button is off.
     pub net: Option<Net>,
+    /// The speed each way (bytes a second), when it always shows.
+    pub net_rates: Option<(f64, f64)>,
     /// `None` without a speaker, or when its button is off.
     pub sound: Option<Sound>,
     /// The quick settings button, in the battery's place on a PC.
@@ -660,6 +664,7 @@ impl Bar {
             mic: scene.mic.is_some(),
             lang: scene.lang.is_some(),
             net: scene.net.is_some(),
+            net_speed: scene.net.is_some() && scene.net_rates.is_some(),
             sound: scene.sound.is_some(),
             quick: scene.quick,
             battery: scene.battery.is_some(),
@@ -740,6 +745,11 @@ impl Bar {
             let r = match hit {
                 BarHit::Battery if !vertical => wide_highlight(cell, self.side, HIGHLIGHT),
                 BarHit::Clock | BarHit::Lang => {
+                    let room = if vertical { cell.w } else { cell.h };
+                    wide_highlight(cell, self.side, two_line_across(self.thick, room))
+                }
+                // With its speed beside it, it is as wide as the clock.
+                BarHit::Net if (if vertical { cell.h } else { cell.w }) > TRAY_W + 0.5 => {
                     let room = if vertical { cell.w } else { cell.h };
                     wide_highlight(cell, self.side, two_line_across(self.thick, room))
                 }
@@ -948,7 +958,10 @@ fn paint(p: &mut Painter, parts: &DockParts, body: RectF, scene: &BarScene, look
     }
     if let (Some(cell), Some(n)) = (parts.net, scene.net) {
         let (glyph, color) = net_look(n, theme);
-        p.icon(glyph, cell, MIC_ICON, color);
+        match scene.net_rates {
+            Some(rates) => net_speed(p, cell, glyph, color, rates, theme, side.is_vertical()),
+            None => p.icon(glyph, cell, MIC_ICON, color),
+        }
     }
     if let (Some(cell), Some(s)) = (parts.sound, scene.sound) {
         p.icon(s.glyph(), cell, MIC_ICON, theme.text);
@@ -1141,6 +1154,22 @@ fn language(p: &mut Painter, cell: RectF, theme: &Theme, l: &super::lang::LangLa
     let sub = TextStyle { color: theme.subtext, ..st.clone() };
     p.text(&l.lang, RectF { y: mid - LINE_H, h: LINE_H, ..cell }, &st);
     p.text(&l.region, RectF { y: mid, h: LINE_H, ..cell }, &sub);
+}
+
+/// The network's icon with its speed down and up beside it (under it
+/// down a side).
+fn net_speed(p: &mut Painter, cell: RectF, glyph: char, color: Rgba, rates: (f64, f64), theme: &Theme, vertical: bool) {
+    let (icon, rest) = if vertical {
+        (RectF { h: TRAY_W, ..cell }, RectF { y: cell.y + TRAY_W, h: cell.h - TRAY_W, ..cell })
+    } else {
+        (RectF { w: TRAY_W, ..cell }, RectF { x: cell.x + TRAY_W, w: cell.w - TRAY_W, ..cell })
+    };
+    p.icon(glyph, icon, MIC_ICON, color);
+    let st = TextStyle { size: SPEED_TEXT, color: theme.text, align: Align::Center, ..TextStyle::default() };
+    let (down, up) = super::net::speed_lines(rates);
+    let (mid, line) = (rest.y + rest.h / 2.0, SPEED_TEXT + 3.0);
+    p.text(&down, RectF { y: mid - line, h: line, ..rest }, &st);
+    p.text(&up, RectF { y: mid, h: line, ..rest }, &TextStyle { color: theme.subtext, ..st.clone() });
 }
 
 fn clock(p: &mut Painter, cell: RectF, theme: &Theme, (time, date): &(String, String)) {
@@ -1386,7 +1415,7 @@ mod tests {
             active,
             flashing: false,
         };
-        let contents = Contents { no_start: false, search: true, tasks: 8, tray: 0, chevron: true, mic: true, lang: true, net: true, sound: false, quick: false, battery: true, clock: true, desktop: true };
+        let contents = Contents { no_start: false, search: true, tasks: 8, tray: 0, chevron: true, mic: true, lang: true, net: true, sound: false, net_speed: false, quick: false, battery: true, clock: true, desktop: true };
         let w = layout_dock(THICK, 1200.0, false, contents, BUTTON_W).len.ceil();
         let lens = lens(w);
         let thick = THICK + lens.swell();
@@ -1414,6 +1443,7 @@ mod tests {
                 start: true,
                 battery: Some((84, false)),
                 net: Some(Net::Wifi(Some(3))),
+                net_rates: None,
                 sound: Some(Sound::of(0.5, false)),
                 quick: false,
                 tasks,
