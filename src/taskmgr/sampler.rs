@@ -24,6 +24,9 @@ pub struct SystemSample {
     pub disk_bps: u64,
     pub net_bps: u64,
     pub apps: Vec<AppRow>,
+    /// A new timed reading; false for rows sent again after a sort or a
+    /// search, which must not move the graphs (#39).
+    pub reading: bool,
 }
 
 enum Cmd {
@@ -161,8 +164,8 @@ impl State {
 
         let (gpu, gpu_temp_c, disk_bps) = self.gpu_and_disk();
         let (mem_used, mem_total) = sys::memory();
-        self.last = SystemSample { cpu, mem_used, mem_total, gpu, gpu_temp_c, disk_bps, net_bps, apps: Vec::new() };
-        self.resend()
+        self.last = SystemSample { cpu, mem_used, mem_total, gpu, gpu_temp_c, disk_bps, net_bps, apps: Vec::new(), reading: false };
+        SystemSample { reading: true, ..self.resend() }
     }
 
     /// The last machine totals with the rows re-sorted (after a sort change).

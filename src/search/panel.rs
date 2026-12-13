@@ -401,10 +401,11 @@ impl Panel for SearchPanel {
             '\n' => self.enter(true, ctx),
             '\u{1b}' if self.field.text.is_empty() => ctx.tx.send(AppEvent::CloseIsland),
             _ => {
-                let before = self.field.text.clone();
+                let (before, chosen) = (self.field.text.clone(), self.field.all_selected());
                 self.field.type_char(c);
                 if self.field.text == before {
-                    return false;
+                    // Ctrl+A only marks the text: a redraw, no new search.
+                    return self.field.all_selected() != chosen;
                 }
                 self.look();
             }

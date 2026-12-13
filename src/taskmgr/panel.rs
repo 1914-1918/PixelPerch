@@ -121,6 +121,21 @@ struct Histories {
     net: History,
 }
 
+impl Histories {
+    /// One step on every graph, for a timed reading only.
+    fn record(&mut self, s: &SystemSample) {
+        if !s.reading {
+            return;
+        }
+        self.cpu.push(s.cpu);
+        let mem = if s.mem_total > 0 { s.mem_used as f32 * 100.0 / s.mem_total as f32 } else { 0.0 };
+        self.mem.push(mem);
+        self.gpu.push(s.gpu.unwrap_or(0.0));
+        self.disk.push(s.disk_bps as f32);
+        self.net.push(s.net_bps as f32);
+    }
+}
+
 pub struct TaskPanel {
     sampler: Option<Sampler>,
     sample: Option<SystemSample>,
@@ -156,12 +171,7 @@ impl TaskPanel {
     }
 
     fn take_sample(&mut self, s: &SystemSample, ctx: &Ctx) {
-        self.hist.cpu.push(s.cpu);
-        let mem = if s.mem_total > 0 { s.mem_used as f32 * 100.0 / s.mem_total as f32 } else { 0.0 };
-        self.hist.mem.push(mem);
-        self.hist.gpu.push(s.gpu.unwrap_or(0.0));
-        self.hist.disk.push(s.disk_bps as f32);
-        self.hist.net.push(s.net_bps as f32);
+        self.hist.record(s);
         for path in s.apps.iter().filter_map(|r| r.exe_path.as_ref()) {
             if !self.icons.contains_key(path) {
                 self.icons.insert(path.clone(), exe_icon(ctx.dev, path).ok());
@@ -516,6 +526,21 @@ mod tests {
     }
 
     #[test]
+    fn rows_sent_again_for_a_search_never_move_the_graphs() {
+        let mut h = Histories::default();
+        let reading = |cpu: f32| SystemSample { cpu, reading: true, ..SystemSample::default() };
+        h.record(&reading(10.0));
+        h.record(&reading(20.0));
+        // Typing in the search box: the same totals with other rows (#39).
+        for _ in 0..5 {
+            h.record(&SystemSample { cpu: 20.0, reading: false, ..SystemSample::default() });
+        }
+        let pts = h.cpu.points(100.0);
+        assert_eq!(pts[58], 0.10, "the graph didn't step on");
+        assert_eq!(pts[59], 0.20);
+    }
+
+    #[test]
     fn first_reading_fills_the_whole_graph() {
         let mut h = History::default();
         h.push(42.0);
@@ -575,7 +600,7 @@ mod tests {
             t.hist.disk.push(w(0.9, 3.0e6, 1.4e6));
             t.hist.net.push(w(0.6, 2.0e6, 0.9e6));
         }
-        t.sample = Some(SystemSample { cpu: 23.0, mem_used: 7500 * MIB, mem_total: 16384 * MIB, gpu: Some(17.0), gpu_temp_c: Some(51), disk_bps: 3 * MIB, net_bps: 2 * MIB, apps });
+        t.sample = Some(SystemSample { cpu: 23.0, mem_used: 7500 * MIB, mem_total: 16384 * MIB, gpu: Some(17.0), gpu_temp_c: Some(51), disk_bps: 3 * MIB, net_bps: 2 * MIB, apps, reading: true });
         shot::tab(PanelId::TaskMgr, |p, area, hits| {
             for (name, glyph, c) in [
                 ("Browser", '\u{E774}', Rgba(0x3B, 0x82, 0xF6, 0xFF)),
