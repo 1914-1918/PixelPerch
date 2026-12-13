@@ -92,29 +92,74 @@ pub fn switch(p: &mut Painter, right: f32, cy: f32, on: bool) -> RectF {
     switch_as(p, right, cy, on, Look::Idle)
 }
 
+/// How long a flipped switch takes to slide across.
+pub const SWITCH_MS: u64 = 180;
+
+/// How far a switch flipped `ms` ago has slid toward its new side, from 0
+/// to 1: fast at first, easing into place.
+pub fn slide(ms: u64) -> f32 {
+    let t = (ms as f32 / SWITCH_MS as f32).min(1.0);
+    1.0 - (1.0 - t).powi(3)
+}
+
+/// `a` to `b`, `t` of the way.
+fn mid(a: f32, b: f32, t: f32) -> f32 {
+    a + (b - a) * t
+}
+
+/// `a` to `b`, `t` of the way, channel by channel.
+fn blend(a: Rgba, b: Rgba, t: f32) -> Rgba {
+    let c = |x: u8, y: u8| mid(x as f32, y as f32, t).round() as u8;
+    Rgba(c(a.0, b.0), c(a.1, b.1), c(a.2, b.2), c(a.3, b.3))
+}
+
+/// `c` with its alpha scaled by `t`.
+fn fade(c: Rgba, t: f32) -> Rgba {
+    Rgba(c.0, c.1, c.2, (c.3 as f32 * t).round() as u8)
+}
+
 /// The same, looking as `look` says.
 pub fn switch_as(p: &mut Painter, right: f32, cy: f32, on: bool, look: Look) -> RectF {
+    switch_at(p, right, cy, if on { 1.0 } else { 0.0 }, look)
+}
+
+/// A switch `on` of the way from off (0) to on (1), for the slide between.
+pub fn switch_at(p: &mut Painter, right: f32, cy: f32, on: f32, look: Look) -> RectF {
+    let on = on.clamp(0.0, 1.0);
     let t = RectF { x: right - SWITCH_W, y: cy - SWITCH_H / 2.0, w: SWITCH_W, h: SWITCH_H };
     let r = SWITCH_H / 2.0;
-    if on {
-        p.round_rect(t, r, p.theme.accent);
+    // The off track fades out as the accent fades in.
+    if on < 1.0 {
+        p.round_rect(t, r, fade(lit(0x08, look), 1.0 - on));
+        p.round_rect_stroke(t, r, 1.0, fade(faint(if look == Look::Idle { 0x78 } else { 0xA0 }), 1.0 - on));
+    }
+    if on > 0.0 {
+        p.round_rect(t, r, fade(p.theme.accent, on));
         match look {
-            Look::Hover => p.round_rect(t, r, faint(0x22)),
-            Look::Pressed => p.round_rect(t, r, PRESS_SHADE),
+            Look::Hover => p.round_rect(t, r, fade(faint(0x22), on)),
+            Look::Pressed => p.round_rect(t, r, fade(PRESS_SHADE, on)),
             Look::Idle => {}
         }
-        p.sheen(t, r, WHITE, 0x38);
-    } else {
-        p.round_rect(t, r, lit(0x08, look));
-        p.round_rect_stroke(t, r, 1.0, faint(if look == Look::Idle { 0x78 } else { 0xA0 }));
+        p.sheen(t, r, WHITE, (0x38 as f32 * on).round() as u8);
     }
-    // The knob stretches toward the middle while pressed.
-    let kr = if on { 7.0 } else if look == Look::Idle { 5.0 } else { 5.5 };
-    let stretch = if look == Look::Pressed { 4.0 } else { 0.0 };
-    let kx = if on { t.x + t.w - r - kr - stretch } else { t.x + r - kr };
-    let knob = RectF { x: kx, y: cy - kr, w: 2.0 * kr + stretch, h: 2.0 * kr };
-    p.round_rect(knob, kr, if on { INK } else { faint(if look == Look::Idle { 0xC8 } else { 0xEE }) });
+    let (k, kr) = knob(t, on, look);
+    let off = faint(if look == Look::Idle { 0xC8 } else { 0xEE });
+    p.round_rect(k, kr, blend(off, INK, on));
     t
+}
+
+/// A switch's knob on `track`, `on` of the way across, and its radius: small
+/// at the left end, full at the right, stretching toward the middle while
+/// pressed.
+fn knob(track: RectF, on: f32, look: Look) -> (RectF, f32) {
+    let r = track.h / 2.0;
+    let off_r = if look == Look::Idle { 5.0 } else { 5.5 };
+    let kr = mid(off_r, 7.0, on);
+    let stretch = if look == Look::Pressed { 4.0 } else { 0.0 };
+    let left = track.x + r - kr;
+    let right = track.x + track.w - r - kr - stretch;
+    let cy = track.y + r;
+    (RectF { x: mid(left, right, on), y: cy - kr, w: 2.0 * kr + stretch, h: 2.0 * kr }, kr)
 }
 
 const SEG_H: f32 = 30.0;
@@ -285,6 +330,29 @@ mod tests {
     use super::*;
 
     const R: RectF = RectF { x: 10.0, y: 10.0, w: 40.0, h: 20.0 };
+
+    #[test]
+    fn a_switch_slides_quickly_then_eases_into_place() {
+        assert_eq!(slide(0), 0.0);
+        assert_eq!(slide(SWITCH_MS), 1.0);
+        assert_eq!(slide(SWITCH_MS * 4), 1.0);
+        assert!(slide(SWITCH_MS / 2) > 0.7, "most of the way by halfway");
+        let steps: Vec<f32> = (0..=SWITCH_MS).map(slide).collect();
+        assert!(steps.windows(2).all(|w| w[1] >= w[0]), "never slides back");
+    }
+
+    #[test]
+    fn a_switch_knob_travels_from_the_left_end_to_the_right() {
+        let track = RectF { x: 0.0, y: 0.0, w: SWITCH_W, h: SWITCH_H };
+        let (off, _) = knob(track, 0.0, Look::Idle);
+        let (on, kr) = knob(track, 1.0, Look::Idle);
+        let (half, _) = knob(track, 0.5, Look::Idle);
+        let r = SWITCH_H / 2.0;
+        assert_eq!(off.x, r - off.w / 2.0, "off: centred on the left end");
+        assert_eq!(on.x + on.w, SWITCH_W - r + kr, "on: centred on the right end");
+        assert!(off.x < half.x && half.x < on.x);
+        assert!(off.w < half.w && half.w < on.w, "grows as it goes");
+    }
 
     #[test]
     fn a_chosen_cards_tick_sits_halfway_down_at_its_end() {

@@ -6,6 +6,7 @@
 
 use std::cell::Cell;
 use std::ops::Range;
+use std::time::{Duration, Instant};
 
 use windows::Foundation::Numerics::Vector2;
 use windows::UI::Composition::Desktop::DesktopWindowTarget;
@@ -113,6 +114,9 @@ const TIMER_CHECK: usize = 1;
 /// Looks again while the apps on this PC are being read.
 const TIMER_APPS: usize = 2;
 const CHECK_MS: u32 = 250;
+/// Redraws a switch while it slides.
+const TIMER_SLIDE: usize = 3;
+const SLIDE_FRAME_MS: u32 = 15;
 
 struct Win {
     hwnd: HWND,
@@ -146,6 +150,8 @@ struct View {
     ptr: Pointer,
     /// The client area in DIPs.
     size: (f32, f32),
+    /// The switch flipped last: its table, key, the side it went to, and when.
+    flip: Option<(&'static str, &'static str, bool, Instant)>,
 }
 
 /// Opens the Settings window, or brings it forward if it is already open.
@@ -308,7 +314,7 @@ impl Win {
             content,
             surface,
             text: TextCache::default(),
-            view: View { pages: pages(), page: 0, cfg: read_config(), scroll: 0.0, drag: None, provider: 0, apps_said: None, ptr: Pointer::default(), size: (0.0, 0.0) },
+            view: View { pages: pages(), page: 0, cfg: read_config(), scroll: 0.0, drag: None, provider: 0, apps_said: None, ptr: Pointer::default(), size: (0.0, 0.0), flip: None },
             hits: Vec::new(),
             finger: None,
             tracking: false,
@@ -405,6 +411,16 @@ impl Win {
                 }
                 self.redraw();
             }
+            WM_TIMER if wparam.0 == TIMER_SLIDE => {
+                let done = self.view.flip.is_none_or(|(.., at)| at.elapsed() >= Duration::from_millis(widgets::SWITCH_MS));
+                if done {
+                    self.view.flip = None;
+                    unsafe {
+                        let _ = KillTimer(Some(self.hwnd), TIMER_SLIDE);
+                    }
+                }
+                self.redraw();
+            }
             WM_TIMER if wparam.0 == TIMER_CHECK => {
                 if feeds::check() != Check::Checking {
                     unsafe {
@@ -485,6 +501,14 @@ impl Win {
         self.content.SetSize(Vector2 { x: pw, y: ph })
     }
 
+    /// Slides the switch for `table`.`key` over to `on`.
+    fn start_slide(&mut self, table: &'static str, key: &'static str, on: bool) {
+        self.view.flip = Some((table, key, on, Instant::now()));
+        unsafe {
+            SetTimer(Some(self.hwnd), TIMER_SLIDE, SLIDE_FRAME_MS, None);
+        }
+    }
+
     fn redraw(&mut self) {
         let accent = self.view.cfg.active_theme().accent;
         let theme = Theme { text: WHITE, subtext: faint(0x9E), accent: Rgba(accent.0, accent.1, accent.2, 0xFF), ..Theme::default() };
@@ -523,7 +547,10 @@ impl Win {
                     }
                 }
             }
-            Hit::Toggle(t, k, on) => self.write(t, k, &on.to_string()),
+            Hit::Toggle(t, k, on) => {
+                self.start_slide(t, k, on);
+                self.write(t, k, &on.to_string());
+            }
             Hit::Choice(t, k, v) => self.write(t, k, &toml_string(v)),
             Hit::Panel(name, on) => {
                 let list = toggle_panel(&self.view.cfg.panels, name, on);
@@ -532,6 +559,7 @@ impl Win {
                     self.redraw();
                     return;
                 }
+                self.start_slide("panels", name, on);
                 self.write_all("", &[("panels", &toml_array(&list)), ("panels_version", &config::PANELS_VERSION.to_string())]);
             }
             Hit::Theme(name) => self.write("", "theme", &toml_string(&name)),
@@ -810,6 +838,19 @@ impl View {
         }
     }
 
+    /// How far on the switch for `table`.`key` is drawn, from 0 to 1: `on`,
+    /// unless it was just flipped there and is still sliding.
+    fn slid(&self, table: &str, key: &str, on: bool) -> f32 {
+        let settled = if on { 1.0 } else { 0.0 };
+        match self.flip {
+            Some((t, k, to, at)) if t == table && k == key && to == on => {
+                let s = widgets::slide(at.elapsed().as_millis() as u64);
+                if on { s } else { 1.0 - s }
+            }
+            _ => settled,
+        }
+    }
+
     fn draw_row(&self, p: &mut Painter, r: RectF, i: usize, row: &Row, hits: &mut Vec<(RectF, Hit)>) {
         // A switch's whole row is pressed to flip it, so the whole row lights up.
         let flips = matches!(row.control, Control::Toggle { .. } | Control::Panel(_));
@@ -823,12 +864,12 @@ impl View {
         match &row.control {
             Control::Toggle { table, key, get } => {
                 let on = get(&self.cfg);
-                widgets::switch_as(p, right, cy, on, look);
+                widgets::switch_at(p, right, cy, self.slid(table, key, on), look);
                 hits.push((r, Hit::Toggle(table, key, !on)));
             }
             Control::Panel(name) => {
                 let on = self.cfg.panels.iter().any(|p| p == name);
-                widgets::switch_as(p, right, cy, on, look);
+                widgets::switch_at(p, right, cy, self.slid("panels", name, on), look);
                 hits.push((r, Hit::Panel(name, !on)));
             }
             Control::Choice { table, key, options, get } => {
@@ -1184,7 +1225,7 @@ mod tests {
     fn view(title: &str, ptr: Pointer) -> View {
         let pages = pages();
         let page = pages.iter().position(|p| p.title == title).expect("page");
-        let mut v = View { pages, page, cfg: Config::default(), scroll: 0.0, drag: None, provider: 0, apps_said: None, ptr, size: (W, H) };
+        let mut v = View { pages, page, cfg: Config::default(), scroll: 0.0, drag: None, provider: 0, apps_said: None, ptr, size: (W, H), flip: None };
         v.clamp_scroll();
         v
     }
@@ -1213,6 +1254,17 @@ mod tests {
                 assert!(r.x >= 0.0 && r.x + r.w <= W && r.y + r.h > 0.0, "{}: {h:?} at {r:?}", page.title);
             }
         }
+    }
+
+    #[test]
+    fn a_flipped_switch_slides_from_its_old_side() {
+        let mut v = view("General", Pointer::default());
+        v.flip = Some(("general", "start_with_windows", true, Instant::now()));
+        assert!(v.slid("general", "start_with_windows", true) < 0.2, "just flipped: still near off");
+        assert_eq!(v.slid("general", "other", true), 1.0, "other switches stay put");
+        assert_eq!(v.slid("general", "start_with_windows", false), 0.0, "the change did not take: no slide");
+        v.flip = Some(("general", "start_with_windows", false, Instant::now() - Duration::from_secs(1)));
+        assert_eq!(v.slid("general", "start_with_windows", false), 0.0, "settled off");
     }
 
     #[test]
