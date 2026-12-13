@@ -654,6 +654,8 @@ Full width	Largura total
 Full over maximised windows	Largura total sobre janelas maximizadas
 Network on the dock	Rede no dock
 Wi-Fi or cable; a click shows how fast it is	Wi-Fi ou cabo; um clique mostra a velocidade
+Sound on the dock	Som no dock
+Its level; a click opens the volume, the wheel over it turns it	Mostra o volume; um clique o abre e a roda sobre ele o ajusta
 Quick settings	Configurações rápidas
 Wired	Cabo
 Not connected	Não conectado

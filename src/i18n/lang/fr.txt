@@ -654,6 +654,8 @@ Full width	Pleine largeur
 Full over maximised windows	Pleine largeur sur les fenêtres agrandies
 Network on the dock	Réseau sur le dock
 Wi-Fi or cable; a click shows how fast it is	Wi-Fi ou câble ; un clic affiche sa vitesse
+Sound on the dock	Son sur le dock
+Its level; a click opens the volume, the wheel over it turns it	Affiche le volume ; un clic l'ouvre, la molette dessus le règle
 Quick settings	Paramètres rapides
 Wired	Câble
 Not connected	Non connecté

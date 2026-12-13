@@ -654,6 +654,8 @@ Full width	पूरी चौड़ाई
 Full over maximised windows	बड़ी विंडो पर पूरी चौड़ाई
 Network on the dock	डॉक पर नेटवर्क
 Wi-Fi or cable; a click shows how fast it is	Wi-Fi या केबल; क्लिक करने पर उसकी स्पीड दिखती है
+Sound on the dock	डॉक पर ध्वनि
+Its level; a click opens the volume, the wheel over it turns it	आवाज़ का स्तर दिखाता है; क्लिक से वॉल्यूम खुलता है, ऊपर व्हील घुमाने से बदलता है
 Quick settings	त्वरित सेटिंग्स
 Wired	केबल
 Not connected	कनेक्ट नहीं है

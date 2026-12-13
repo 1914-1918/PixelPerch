@@ -352,11 +352,21 @@ impl Host {
             // While its speed shows, that is the tip.
             BarHit::Net if self.speed.is_some() => return,
             BarHit::Net => self.speed_tip(None),
+            BarHit::Sound => sound_tip(),
             BarHit::Quick => tr("Quick settings").into(),
             BarHit::Desktop => tr("Show desktop").into(),
         };
         let Some(anchor) = self.bars[i].part_on_screen(part) else { return };
         let mon = self.bars[i].monitor.clone();
         self.tip.show(&self.dev, &self.text, &self.theme, &text, anchor, &mon, self.side);
+    }
+}
+
+/// "Volume 45%", or "Muted".
+fn sound_tip() -> String {
+    match crate::controls::audio::Audio::new().ok().and_then(|a| a.volume()) {
+        Some((_, true)) => tr("Muted").into(),
+        Some((level, false)) => format!("{} {}%", tr("Volume"), (level * 100.0).round() as u8),
+        None => tr("Sound").into(),
     }
 }

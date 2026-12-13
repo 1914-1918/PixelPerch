@@ -654,6 +654,8 @@ Start button	Nút Start
 The Windows logo in your accent colour, or in Windows' blue	Logo Windows theo màu nhấn của bạn, hoặc màu xanh của Windows
 Volume per app	Âm lượng theo ứng dụng
 Wi-Fi or cable; a click shows how fast it is	Wi-Fi hoặc cáp; nhấp để xem tốc độ
+Sound on the dock	Âm thanh trên thanh dock
+Its level; a click opens the volume, the wheel over it turns it	Hiện mức âm lượng; nhấp để mở, lăn chuột trên biểu tượng để chỉnh
 Windows blue	Xanh Windows
 Wired	Có dây
 Quick settings button	Nút cài đặt nhanh

@@ -547,6 +547,8 @@ pub struct TaskbarCfg {
     pub mic: bool,
     /// The network's button; a click shows its speed.
     pub network: bool,
+    /// The speaker's button; a click opens the volume, the wheel turns it (#37).
+    pub sound: bool,
     /// The quick settings button; a click does what the battery's does.
     pub quick: QuickButton,
     /// What a click on the battery opens.
@@ -599,6 +601,7 @@ impl Default for TaskbarCfg {
             search: true,
             mic: true,
             network: true,
+            sound: true,
             quick: QuickButton::Auto,
             battery: BatteryOpens::Island,
             language: true,

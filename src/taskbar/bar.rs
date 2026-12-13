@@ -110,6 +110,9 @@ const GLYPH_WIFI_1: char = '\u{E871}';
 const GLYPH_WIFI_2: char = '\u{E872}';
 const GLYPH_WIFI_3: char = '\u{E873}';
 const GLYPH_WIRED: char = '\u{E839}';
+/// The speaker with no, one, two and three waves.
+const GLYPH_SOUND: [char; 4] = ['\u{E992}', '\u{E993}', '\u{E994}', '\u{E995}'];
+const GLYPH_SOUND_MUTED: char = '\u{E74F}';
 /// Quick settings: sliders.
 const GLYPH_QUICK: char = '\u{E9E9}';
 const MUTED: Rgba = Rgba(0xFF, 0x6B, 0x6B, 0xFF);
@@ -131,6 +134,8 @@ pub enum BarHit {
     Lang,
     /// The network; a click shows its speed.
     Net,
+    /// The speaker; a click opens the volume, the wheel turns it.
+    Sound,
     /// Quick settings, on a PC without a battery.
     Quick,
     Battery,
@@ -156,6 +161,31 @@ pub enum Net {
     Offline,
 }
 
+/// The speaker, as its button shows it: only what its glyph can tell
+/// apart, so the dock redraws when that changes and not on every step.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Sound {
+    pub muted: bool,
+    /// 0 (silent) to 3.
+    pub waves: u8,
+}
+
+impl Sound {
+    pub fn of(level: f32, muted: bool) -> Sound {
+        let waves = match level {
+            l if l < 0.01 => 0,
+            l if l < 0.34 => 1,
+            l if l < 0.67 => 2,
+            _ => 3,
+        };
+        Sound { muted, waves }
+    }
+
+    fn glyph(self) -> char {
+        if self.muted { GLYPH_SOUND_MUTED } else { GLYPH_SOUND[usize::from(self.waves.min(3))] }
+    }
+}
+
 /// Everything a dock shows, built by the host for each draw.
 pub struct BarScene {
     /// (time, date), when the dock has a clock.
@@ -176,6 +206,8 @@ pub struct BarScene {
     pub battery: Option<(u8, bool)>,
     /// `None` when its button is off.
     pub net: Option<Net>,
+    /// `None` without a speaker, or when its button is off.
+    pub sound: Option<Sound>,
     /// The quick settings button, in the battery's place on a PC.
     pub quick: bool,
     /// Every app, pinned ones first. Those that don't fit go under "more".
@@ -628,6 +660,7 @@ impl Bar {
             mic: scene.mic.is_some(),
             lang: scene.lang.is_some(),
             net: scene.net.is_some(),
+            sound: scene.sound.is_some(),
             quick: scene.quick,
             battery: scene.battery.is_some(),
             clock: scene.clock.is_some(),
@@ -808,6 +841,7 @@ fn hits_of(p: &DockParts) -> Vec<(RectF, BarHit)> {
     v.extend(p.tray.iter().enumerate().map(|(i, r)| (*r, BarHit::Tray(i))));
     v.extend(p.mic.map(|r| (r, BarHit::Mic)));
     v.extend(p.net.map(|r| (r, BarHit::Net)));
+    v.extend(p.sound.map(|r| (r, BarHit::Sound)));
     v.extend(p.quick.map(|r| (r, BarHit::Quick)));
     v.extend(p.lang.map(|r| (r, BarHit::Lang)));
     v.extend(p.battery.map(|r| (r, BarHit::Battery)));
@@ -915,6 +949,9 @@ fn paint(p: &mut Painter, parts: &DockParts, body: RectF, scene: &BarScene, look
     if let (Some(cell), Some(n)) = (parts.net, scene.net) {
         let (glyph, color) = net_look(n, theme);
         p.icon(glyph, cell, MIC_ICON, color);
+    }
+    if let (Some(cell), Some(s)) = (parts.sound, scene.sound) {
+        p.icon(s.glyph(), cell, MIC_ICON, theme.text);
     }
     if let Some(cell) = parts.quick.filter(|_| scene.quick) {
         p.icon(GLYPH_QUICK, cell, MIC_ICON, theme.text);
@@ -1132,6 +1169,19 @@ mod tests {
     }
 
     #[test]
+    fn the_speaker_shows_the_level_in_waves_and_a_cross_when_muted() {
+        let at = |level, muted| Sound::of(level, muted).glyph();
+        assert_eq!(at(0.5, true), GLYPH_SOUND_MUTED);
+        assert_eq!(at(0.0, false), GLYPH_SOUND[0]);
+        assert_eq!(at(0.2, false), GLYPH_SOUND[1]);
+        assert_eq!(at(0.5, false), GLYPH_SOUND[2]);
+        assert_eq!(at(1.0, false), GLYPH_SOUND[3]);
+        // A level the glyph can't show doesn't count as a change.
+        assert_eq!(Sound::of(0.50, false), Sound::of(0.52, false));
+        assert_ne!(Sound::of(0.50, false), Sound::of(0.50, true));
+    }
+
+    #[test]
     fn a_two_line_highlight_is_never_shorter_than_its_text() {
         // A thin dock (32): the two lines (32) still fit, with a little room.
         assert_eq!(two_line_across(32.0, 40.0), 2.0 * LINE_H + 2.0);
@@ -1336,7 +1386,7 @@ mod tests {
             active,
             flashing: false,
         };
-        let contents = Contents { no_start: false, search: true, tasks: 8, tray: 0, chevron: true, mic: true, lang: true, net: true, quick: false, battery: true, clock: true, desktop: true };
+        let contents = Contents { no_start: false, search: true, tasks: 8, tray: 0, chevron: true, mic: true, lang: true, net: true, sound: false, quick: false, battery: true, clock: true, desktop: true };
         let w = layout_dock(THICK, 1200.0, false, contents, BUTTON_W).len.ceil();
         let lens = lens(w);
         let thick = THICK + lens.swell();
@@ -1364,6 +1414,7 @@ mod tests {
                 start: true,
                 battery: Some((84, false)),
                 net: Some(Net::Wifi(Some(3))),
+                sound: Some(Sound::of(0.5, false)),
                 quick: false,
                 tasks,
                 tray: Vec::new(),

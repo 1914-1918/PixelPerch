@@ -654,6 +654,8 @@ Full width	全幅
 Full over maximised windows	最大化ウィンドウ上で全幅
 Network on the dock	ドックにネットワーク
 Wi-Fi or cable; a click shows how fast it is	Wi-Fi または有線。クリックで速度を表示します
+Sound on the dock	ドックのサウンド
+Its level; a click opens the volume, the wheel over it turns it	音量を表示。クリックで音量を開き、上でホイールを回すと変わります
 Quick settings	クイック設定
 Wired	有線
 Not connected	接続されていません
