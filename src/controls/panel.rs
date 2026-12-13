@@ -125,12 +125,16 @@ fn bt_rows(st: &ControlsState, pending: Option<&str>) -> Vec<DetailRow> {
         .iter()
         .enumerate()
         .map(|(i, d)| {
+            // The connected device's battery, when it says.
+            let battery = st.bt_connected.as_ref().filter(|(name, _)| d.connected && *name == d.name).and_then(|(_, pct)| *pct);
             let sub = if pending == Some(d.address.as_str()) {
-                tr("Working on it…")
+                tr("Working on it…").to_string()
+            } else if let Some(pct) = battery {
+                format!("{} \u{00B7} {pct}%", tr("Connected"))
             } else if d.connected {
-                tr("Connected")
+                tr("Connected").to_string()
             } else {
-                tr("Paired")
+                tr("Paired").to_string()
             };
             let glyph = if d.audio { '\u{E7F6}' } else { '\u{E702}' };
             let (control, action) = if d.audio {
@@ -138,7 +142,7 @@ fn bt_rows(st: &ControlsState, pending: Option<&str>) -> Vec<DetailRow> {
             } else {
                 (RowControl::None, None)
             };
-            row(glyph, &d.name, Some(sub.into()), d.connected, control, action)
+            row(glyph, &d.name, Some(sub), d.connected, control, action)
         })
         .collect()
 }
@@ -1283,6 +1287,19 @@ mod tests {
         assert_eq!(rows[1].control, RowControl::Button("Connect"));
         assert_eq!(rows[1].sub.as_deref(), Some("Working on it…"));
         assert_eq!(rows[1].action, Some(CtlAction::WifiRow(1)));
+    }
+
+    #[test]
+    fn a_connected_bluetooth_device_shows_its_battery_beside_connected() {
+        use super::super::bluetooth::BtDevice;
+        let dev = |name: &str, connected| BtDevice { address: name.into(), name: name.into(), connected, audio: true };
+        let st = ControlsState { bt_devices: vec![dev("Buds", true), dev("Speaker", false)], bt_connected: Some(("Buds".into(), Some(80))), ..state() };
+        let rows = detail_rows(DetailKind::Bluetooth, &st, None);
+        assert_eq!(rows[0].sub.as_deref(), Some("Connected \u{00B7} 80%"));
+        assert_eq!(rows[1].sub.as_deref(), Some("Paired"));
+        // Not known yet: just connected.
+        let unknown = ControlsState { bt_connected: Some(("Buds".into(), None)), ..st };
+        assert_eq!(detail_rows(DetailKind::Bluetooth, &unknown, None)[0].sub.as_deref(), Some("Connected"));
     }
 
     #[test]
