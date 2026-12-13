@@ -214,6 +214,8 @@ pub struct Bar {
     pub lens: Lens,
     /// What was last drawn, to draw again as the icons grow.
     scene: Option<BarScene>,
+    /// The part the highlight is on, to keep it there as the parts move.
+    hovered: Option<BarHit>,
     /// The strip the dock has along its edge (physical px).
     pub area: RectI,
     /// The strip Windows holds for this dock as an app bar, if any.
@@ -376,6 +378,7 @@ impl Bar {
             visual,
             parts: DockParts::default(),
             hits: Vec::new(),
+            hovered: None,
             lens: Lens::default(),
             scene: None,
             area,
@@ -603,6 +606,9 @@ impl Bar {
     pub fn draw_lens(&mut self, dev: &RenderDevice, text: &TextCache, theme: &Theme) {
         self.lay_out();
         self.repaint(dev, text, theme);
+        // The icons moved as they grew: the highlight goes with its own,
+        // never staying on the spot it was first put (a fast pointer).
+        self.show_hover(self.hovered, theme);
     }
 
     /// Puts the dock and its parts where the scene and the lens want them.
@@ -682,6 +688,7 @@ impl Bar {
 
     /// Glides the glass highlight to the part under the pointer (or fades it).
     pub fn show_hover(&mut self, part: Option<BarHit>, theme: &Theme) {
+        self.hovered = part;
         let s = self.monitor.scale;
         let vertical = self.side.is_vertical();
         // It glides straight to the size its icon is growing to.
