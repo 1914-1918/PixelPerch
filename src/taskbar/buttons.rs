@@ -217,12 +217,14 @@ fn end_program(pid: u32) {
 /// Where to look for an app's icon, best first: its pin, its app id, its
 /// program. For our own windows the program comes first: its embedded icon
 /// is always current, unlike the package's logo.
-fn icon_order(pin: Option<String>, entry: Option<String>, exe: &str, own_exe: &str) -> Vec<String> {
+fn icon_order(pin: Option<String>, entry: Option<String>, exe: &str, own_exe: &str, window: Option<String>) -> Vec<String> {
     let ours = !exe.is_empty() && exe.eq_ignore_ascii_case(own_exe);
-    let mut v: Vec<String> = Vec::with_capacity(3);
+    let mut v: Vec<String> = Vec::with_capacity(4);
     if ours {
         v.push(exe.to_string());
     }
+    // A program with no icon inside: its window's own comes first (#49).
+    v.extend(window.filter(|_| !ours));
     v.extend(pin);
     v.extend(entry);
     if !ours {
@@ -395,7 +397,10 @@ impl Host {
     fn icon_sources(&self, g: &Group) -> Vec<String> {
         let own = std::env::current_exe().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default();
         match self.first_window(g) {
-            Some(w) => icon_order(self.pin_entry(g), Some(pins::entry_for_window(w)), &w.exe, &own),
+            Some(w) => {
+                let window = (!icons::has_icon(&w.exe)).then(|| icons::window_source(w.hwnd));
+                icon_order(self.pin_entry(g), Some(pins::entry_for_window(w)), &w.exe, &own, window)
+            }
             None => self.pin_entry(g).into_iter().collect(),
         }
     }
@@ -951,11 +956,19 @@ mod tests {
         let pkg = r"shell:AppsFolder\PixelPerch!App".to_string();
         // Someone else's app: pin, then its app id, then its program.
         assert_eq!(
-            icon_order(Some("pin".into()), Some(pkg.clone()), r"C:\x.exe", own),
+            icon_order(Some("pin".into()), Some(pkg.clone()), r"C:\x.exe", own, None),
             ["pin".to_string(), pkg.clone(), r"C:\x.exe".to_string()]
         );
         // Ours (any letter case): the program first.
-        assert_eq!(icon_order(None, Some(pkg), r"e:\APP\PixelPerch.exe", own)[0], r"e:\APP\PixelPerch.exe");
+        assert_eq!(icon_order(None, Some(pkg), r"e:\APP\PixelPerch.exe", own, None)[0], r"e:\APP\PixelPerch.exe");
+    }
+
+    #[test]
+    fn an_app_whose_program_has_no_icon_shows_its_windows_own() {
+        // Avalonia apps set their icon on the window only (#49).
+        let own = r"E:\app\pixelperch.exe";
+        let v = icon_order(Some("pin".into()), Some("entry".into()), r"C:\game.exe", own, Some("window:7".into()));
+        assert_eq!(v, ["window:7", "pin", "entry", r"C:\game.exe"]);
     }
 
     #[test]

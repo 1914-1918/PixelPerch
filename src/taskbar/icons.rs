@@ -1,9 +1,11 @@
 //! App icons for the dock, from the shell (the same icons Windows' own
 //! taskbar and Start show), cached per app.
 
+use std::cell::RefCell;
 use std::collections::HashMap;
+use std::time::{Duration, Instant};
 
-use windows::Win32::Foundation::SIZE;
+use windows::Win32::Foundation::{E_FAIL, HWND, LPARAM, SIZE, WPARAM};
 use windows::Win32::Graphics::Direct2D::ID2D1Bitmap1;
 use windows::Win32::Graphics::Gdi::{DeleteObject, HPALETTE};
 use windows::Win32::Graphics::Imaging::{
@@ -12,12 +14,71 @@ use windows::Win32::Graphics::Imaging::{
 };
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
-use windows::Win32::UI::Shell::{IShellItem, IShellItemImageFactory, SHCreateItemFromParsingName, SIGDN_NORMALDISPLAY, SIIGBF, SIIGBF_ICONONLY, SIIGBF_THUMBNAILONLY};
-use windows::Win32::UI::WindowsAndMessaging::{DestroyIcon, HICON, IMAGE_ICON, LR_DEFAULTCOLOR, LoadImageW};
+use windows::Win32::UI::Shell::{ExtractIconExW, IShellItem, IShellItemImageFactory, SHCreateItemFromParsingName, SIGDN_NORMALDISPLAY, SIIGBF, SIIGBF_ICONONLY, SIIGBF_THUMBNAILONLY};
+use windows::Win32::UI::WindowsAndMessaging::{
+    DestroyIcon, GCLP_HICON, GCLP_HICONSM, GetClassLongPtrW, HICON, IMAGE_ICON, LR_DEFAULTCOLOR, LoadImageW, SMTO_ABORTIFHUNG, SendMessageTimeoutW, WM_GETICON,
+};
 use windows::core::{HSTRING, Interface, PCWSTR, Result};
 
 use crate::render::device::RenderDevice;
-use crate::render::image::upload_pbgra;
+use crate::render::image::{icon_bitmap, upload_pbgra};
+
+/// How a running window's own icon is named among an app's icon sources.
+const WINDOW_PREFIX: &str = "window:";
+/// How long a window gets to hand over its icon.
+const WINDOW_ASK_MS: u32 = 50;
+/// A window with no icon yet (an app sets it a moment after it opens) is
+/// asked again this often, this many times.
+const WINDOW_RETRY_MS: u64 = 2000;
+const WINDOW_TRIES: u32 = 10;
+/// WM_GETICON's sizes: the big one, the small one, the one Windows makes.
+const ICON_SIZES: [usize; 3] = [1, 0, 2];
+
+/// The icon source that is window `hwnd`'s own icon.
+pub fn window_source(hwnd: isize) -> String {
+    format!("{WINDOW_PREFIX}{hwnd}")
+}
+
+/// The window an icon source names, if it names one.
+fn window_of(source: &str) -> Option<isize> {
+    source.strip_prefix(WINDOW_PREFIX)?.parse().ok()
+}
+
+thread_local! {
+    /// Whether each program has an icon inside it, as found.
+    static HAS_ICON: RefCell<HashMap<String, bool>> = RefCell::new(HashMap::new());
+}
+
+/// Whether the program `exe` has an icon of its own inside it. Without
+/// one the shell shows Windows' plain program icon, and the app's icon is
+/// only on its windows (Avalonia apps, #49). Unknown programs count as
+/// having one.
+pub fn has_icon(exe: &str) -> bool {
+    if exe.is_empty() {
+        return true;
+    }
+    HAS_ICON.with_borrow_mut(|m| *m.entry(exe.to_ascii_lowercase()).or_insert_with(|| unsafe { ExtractIconExW(&HSTRING::from(exe), -1, None, None, 0) } > 0))
+}
+
+/// The icon window `hwnd` shows in its title bar and Alt+Tab, at most `px`.
+fn window_icon(dev: &RenderDevice, hwnd: isize, px: i32) -> Result<ID2D1Bitmap1> {
+    let h = HWND(hwnd as *mut _);
+    let ask = |size: usize| {
+        let mut icon = 0usize;
+        let sent = unsafe { SendMessageTimeoutW(h, WM_GETICON, WPARAM(size), LPARAM(0), SMTO_ABORTIFHUNG, WINDOW_ASK_MS, Some(&mut icon)) };
+        (sent.0 != 0 && icon != 0).then_some(icon)
+    };
+    let class = |which| Some(unsafe { GetClassLongPtrW(h, which) }).filter(|&i| i != 0);
+    let icon = ICON_SIZES.into_iter().find_map(ask).or_else(|| class(GCLP_HICON)).or_else(|| class(GCLP_HICONSM)).ok_or_else(|| windows::core::Error::from_hresult(E_FAIL))?;
+    // The icon stays the window's.
+    icon_bitmap(dev, HICON(icon as *mut _), px.max(1) as u32)
+}
+
+/// Whether an app whose window had no icon is due to be asked again, after
+/// `tries` and `since` the last.
+fn retry_due(tries: u32, since: Duration) -> bool {
+    tries < WINDOW_TRIES && since >= Duration::from_millis(WINDOW_RETRY_MS)
+}
 
 /// The icon of a pin entry, program or `shell:AppsFolder\<id>`, at least
 /// `px` square.
@@ -129,6 +190,28 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_window_source_names_its_window() {
+        assert_eq!(window_of(&window_source(0x1234)), Some(0x1234));
+        assert_eq!(window_of(r"C:\x.exe"), None);
+        assert_eq!(window_of("window:x"), None);
+    }
+
+    #[test]
+    fn a_program_with_no_icon_inside_is_told_apart() {
+        let sys = std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into());
+        assert!(has_icon(&format!(r"{sys}\explorer.exe")));
+        assert!(!has_icon(&format!(r"{sys}\System32\kernel32.dll")));
+        assert!(has_icon(""), "unknown: left to the shell");
+    }
+
+    #[test]
+    fn a_missing_window_icon_is_asked_again_for_a_while() {
+        assert!(retry_due(0, Duration::from_millis(WINDOW_RETRY_MS)));
+        assert!(!retry_due(0, Duration::from_millis(WINDOW_RETRY_MS - 1)));
+        assert!(!retry_due(WINDOW_TRIES, Duration::from_secs(60)), "then it gives up");
+    }
+
+    #[test]
     fn icons_use_the_stock_size_nearest_their_slot() {
         // A 20 DIP slot: 20 px at 100%, 24 px (not 25) at 125%, 32 at 150%.
         assert_eq!((native_icon_px(20.0, 1.0), native_icon_px(20.0, 1.25), native_icon_px(20.0, 1.5)), (20, 24, 32));
@@ -219,21 +302,43 @@ pub fn shell_name(source: &str) -> Option<String> {
 #[derive(Default)]
 pub struct IconCache {
     map: HashMap<(String, i32), Option<ID2D1Bitmap1>>,
+    /// Apps whose window had no icon yet: when it was last asked, and how
+    /// often before.
+    waiting: HashMap<(String, i32), (Instant, u32)>,
 }
 
 impl IconCache {
     /// The icon for `key`, from the first of `sources` that has one.
     pub fn get(&mut self, dev: &RenderDevice, key: &str, sources: &[String], px: i32) -> Option<ID2D1Bitmap1> {
-        if let Some(v) = self.map.get(&(key.to_string(), px)) {
-            return v.clone();
+        let k = (key.to_string(), px);
+        if let Some(v) = self.map.get(&k) {
+            let again = self.waiting.get(&k).is_some_and(|&(at, tries)| retry_due(tries, at.elapsed()));
+            if !again {
+                return v.clone();
+            }
         }
-        let bmp = sources.iter().filter(|s| !s.is_empty()).find_map(|s| shell_icon(dev, s, px).ok());
-        self.map.insert((key.to_string(), px), bmp.clone());
+        let mut no_window_icon = false;
+        let bmp = sources.iter().filter(|s| !s.is_empty()).find_map(|s| match window_of(s) {
+            Some(h) => {
+                let icon = window_icon(dev, h, px).ok();
+                no_window_icon = icon.is_none();
+                icon
+            }
+            None => shell_icon(dev, s, px).ok(),
+        });
+        if no_window_icon {
+            let tries = self.waiting.get(&k).map_or(0, |&(_, t)| t + 1);
+            self.waiting.insert(k.clone(), (Instant::now(), tries));
+        } else {
+            self.waiting.remove(&k);
+        }
+        self.map.insert(k, bmp.clone());
         bmp
     }
 
     /// Forgets every icon (the device or the pins changed).
     pub fn clear(&mut self) {
         self.map.clear();
+        self.waiting.clear();
     }
 }
