@@ -6,6 +6,12 @@
 //! non-tool window. Windows group by app: their AppUserModelID, else
 //! their program; a window that matches a pin joins that pin's group.
 
+use std::time::{Duration, Instant};
+
+/// How long an app keeps its place on the dock after its last window goes:
+/// a window hidden for a moment comes back where it was.
+pub const KEEP_PLACE: Duration = Duration::from_secs(5);
+
 /// Classes that never get a button: Windows' shell and our own windows.
 pub const IGNORED_CLASSES: [&str; 10] = [
     "Shell_TrayWnd",
@@ -134,6 +140,11 @@ pub struct TaskList {
     /// The order the person gave unpinned apps (group keys); the rest
     /// follow as they arrive.
     order: Vec<String>,
+    /// Unpinned apps in the order they first showed: an app keeps its
+    /// place while it has a window, whichever of them closes.
+    arrived: Vec<String>,
+    /// Apps whose last window went, and when; they keep their place a moment.
+    gone: Vec<(String, Instant)>,
     groups: Vec<Group>,
 }
 
@@ -149,13 +160,39 @@ impl TaskList {
 
     /// Adds or updates a window; whether anything changed.
     pub fn upsert(&mut self, w: TaskWindow) -> bool {
-        match self.windows.iter_mut().find(|x| x.hwnd == w.hwnd) {
-            Some(old) if *old == w => return false,
-            Some(old) => *old = w,
+        match self.windows.iter().position(|x| x.hwnd == w.hwnd) {
+            Some(i) if self.windows[i] == w => return false,
+            Some(i) => {
+                let (old, new) = (window_key(&self.windows[i]), window_key(&w));
+                self.windows[i] = w;
+                self.rename(&old, &new);
+            }
             None => self.windows.push(w),
         }
         self.rebuild();
         true
+    }
+
+    /// An app's id came (or changed) after its window did: its place goes
+    /// with it, unless another window still goes by the old one.
+    fn rename(&mut self, old: &str, new: &str) {
+        if old == new || self.windows.iter().any(|w| window_key(w) == old) {
+            return;
+        }
+        for list in [&mut self.order, &mut self.arrived] {
+            if !list.iter().any(|k| k == new)
+                && let Some(k) = list.iter_mut().find(|k| *k == old)
+            {
+                *k = new.to_string();
+            }
+        }
+    }
+
+    /// Forgets the places of apps gone longer than `KEEP_PLACE` by `now`.
+    pub fn forget_gone(&mut self, now: Instant) {
+        let (gone, kept): (Vec<_>, Vec<_>) = self.gone.drain(..).partition(|(_, at)| now.duration_since(*at) > KEEP_PLACE);
+        self.gone = kept;
+        self.arrived.retain(|k| !gone.iter().any(|(g, _)| g == k));
     }
 
     pub fn remove(&mut self, hwnd: isize) -> bool {
@@ -253,10 +290,29 @@ impl TaskList {
                 None => groups.push(Group { key, pin: None, windows: vec![w.hwnd], flashing: false }),
             }
         }
-        let place = |g: &Group| self.order.iter().position(|k| *k == g.key).unwrap_or(usize::MAX);
-        groups.sort_by_key(|g| g.pin.map_or((1, place(g)), |p| (0, p)));
+        self.note_arrivals(&groups);
+        let place = |list: &[String], g: &Group| list.iter().position(|k| *k == g.key).unwrap_or(usize::MAX);
+        groups.sort_by_key(|g| g.pin.map_or((1, place(&self.order, g), place(&self.arrived, g)), |p| (0, p, 0)));
         self.groups = groups;
         self.mark_flashing();
+    }
+
+    /// Keeps `arrived` up to date with the unpinned apps in `groups`.
+    fn note_arrivals(&mut self, groups: &[Group]) {
+        let now = Instant::now();
+        self.forget_gone(now);
+        let here = |k: &String| groups.iter().any(|g| g.pin.is_none() && g.key == *k);
+        self.gone.retain(|(k, _)| !here(k));
+        for k in &self.arrived {
+            if !here(k) && !self.gone.iter().any(|(g, _)| g == k) {
+                self.gone.push((k.clone(), now));
+            }
+        }
+        for g in groups.iter().filter(|g| g.pin.is_none()) {
+            if !self.arrived.contains(&g.key) {
+                self.arrived.push(g.key.clone());
+            }
+        }
     }
 
     fn mark_flashing(&mut self) {
@@ -352,6 +408,50 @@ mod tests {
 
     fn pin_exe(exe: &str) -> PinKeys {
         PinKeys { aumid: None, exe: Some(exe.into()) }
+    }
+
+    fn keys(t: &TaskList) -> Vec<String> {
+        t.groups().iter().map(|g| g.key.clone()).collect()
+    }
+
+    #[test]
+    fn an_app_keeps_its_place_when_its_first_window_closes() {
+        let mut t = TaskList::new();
+        t.upsert(w(1, "code.exe", None));
+        t.upsert(w(2, "opera.exe", None));
+        t.upsert(w(3, "code.exe", None));
+        t.remove(1);
+        assert_eq!(keys(&t), ["code.exe", "opera.exe"]);
+    }
+
+    #[test]
+    fn an_app_keeps_its_place_when_its_id_comes_later() {
+        let mut t = TaskList::new();
+        t.upsert(w(1, "code.exe", None));
+        t.upsert(w(2, "opera.exe", None));
+        t.upsert(w(1, "code.exe", Some("Microsoft.VSCode")));
+        assert_eq!(keys(&t), ["microsoft.vscode", "opera.exe"]);
+    }
+
+    #[test]
+    fn a_window_hidden_for_a_moment_comes_back_to_its_place() {
+        let mut t = TaskList::new();
+        t.upsert(w(1, "code.exe", None));
+        t.upsert(w(2, "opera.exe", None));
+        t.remove(1);
+        t.upsert(w(1, "code.exe", None));
+        assert_eq!(keys(&t), ["code.exe", "opera.exe"]);
+    }
+
+    #[test]
+    fn an_app_opened_again_later_goes_last() {
+        let mut t = TaskList::new();
+        t.upsert(w(1, "code.exe", None));
+        t.upsert(w(2, "opera.exe", None));
+        t.remove(1);
+        t.forget_gone(Instant::now() + KEEP_PLACE + Duration::from_millis(1));
+        t.upsert(w(3, "code.exe", None));
+        assert_eq!(keys(&t), ["opera.exe", "code.exe"]);
     }
 
     #[test]
