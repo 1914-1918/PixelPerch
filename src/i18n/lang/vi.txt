@@ -691,3 +691,5 @@ Turn off an app's banners in Windows to see it only here	Tắt biểu ngữ củ
 Search on the dock	Tìm kiếm trên thanh dock
 Opens Windows' search	Mở tìm kiếm của Windows
 Support PixelPerch	Ủng hộ PixelPerch
+Start on the dock	Start trên dock
+Off: the Windows key still opens Start	Tắt: phím Windows vẫn mở Start

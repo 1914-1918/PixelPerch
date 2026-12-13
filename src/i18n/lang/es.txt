@@ -691,3 +691,5 @@ Which assistants the AI tab shows	Qué asistentes muestra la pestaña IA
 Pop up when Windows' banners are off	Mostrar aunque los banners de Windows estén desactivados
 Turn off an app's banners in Windows to see it only here	Desactiva los banners de una app en Windows para verla solo aquí
 Support PixelPerch	Apoyar PixelPerch
+Start on the dock	Inicio en el dock
+Off: the Windows key still opens Start	Desactivado: la tecla Windows sigue abriendo Inicio

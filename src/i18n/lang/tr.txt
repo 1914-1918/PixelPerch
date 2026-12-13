@@ -691,3 +691,5 @@ Turn off an app's banners in Windows to see it only here	Yalnızca burada görme
 Search on the dock	Görev çubuğunda arama
 Opens Windows' search	Windows aramasını açar
 Support PixelPerch	PixelPerch'ü destekle
+Start on the dock	Dock'ta Başlat
+Off: the Windows key still opens Start	Kapalı: Windows tuşu Başlat'ı yine açar

@@ -691,3 +691,5 @@ Which assistants the AI tab shows	Какие ассистенты показыв
 Pop up when Windows' banners are off	Показывать, даже если баннеры Windows выключены
 Turn off an app's banners in Windows to see it only here	Выключите баннеры приложения в Windows, чтобы видеть его только здесь
 Support PixelPerch	Поддержать PixelPerch
+Start on the dock	«Пуск» на доке
+Off: the Windows key still opens Start	Выкл.: клавиша Windows по-прежнему открывает «Пуск»

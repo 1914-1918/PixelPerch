@@ -555,6 +555,8 @@ pub struct TaskbarCfg {
     pub language: bool,
     /// The Start button's colours.
     pub start_logo: StartLogo,
+    /// The Start button on the dock; off, the Windows key still opens Start (#40).
+    pub start: bool,
     /// Fitted to its contents, or the screen's whole width (#21).
     pub width: BarWidth,
     /// The time and date on the dock too (the notch shows them when idle).
@@ -601,6 +603,7 @@ impl Default for TaskbarCfg {
             battery: BatteryOpens::Island,
             language: true,
             start_logo: StartLogo::Accent,
+            start: true,
             width: BarWidth::Fit,
             clock: false,
             wheel_volume: false,

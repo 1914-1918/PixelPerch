@@ -743,6 +743,7 @@ impl Host {
             mic: self.mic_button(),
             lang: self.lang.clone(),
             start_logo: self.cfg.start_logo,
+            start: self.cfg.start,
             battery: self.battery,
             net: self.cfg.network.then_some(self.net),
             quick: self.cfg.quick.shows(self.battery.is_some()),
