@@ -175,9 +175,19 @@ pub fn merge_new_pins(dock: &[String], windows: &[String], seen: &[String], same
 }
 
 /// Which of Windows' pins (their entries, `None` where unreadable) is the
-/// same app as `entry`.
+/// same app as `entry`: the same entry, else the only one of the same app.
+/// With several (browser profiles, two shortcuts to one program) none is
+/// taken, rather than perhaps the wrong one.
 pub fn windows_pin_of(windows: &[Option<String>], entry: &str, same: impl Fn(&str, &str) -> bool) -> Option<usize> {
-    windows.iter().position(|w| w.as_deref().is_some_and(|w| same(w, entry)))
+    let is = |w: &Option<String>, f: &dyn Fn(&str) -> bool| w.as_deref().is_some_and(f);
+    if let Some(k) = windows.iter().position(|w| is(w, &|w| w.eq_ignore_ascii_case(entry))) {
+        return Some(k);
+    }
+    let alike: Vec<usize> = windows.iter().enumerate().filter(|(_, w)| is(w, &|w| same(w, entry))).map(|(k, _)| k).collect();
+    match alike[..] {
+        [k] => Some(k),
+        _ => None,
+    }
 }
 
 /// Takes the app off Windows' own taskbar too, so Start stops offering
@@ -407,6 +417,11 @@ mod tests {
         let same = |a: &str, b: &str| a.eq_ignore_ascii_case(b);
         assert_eq!(windows_pin_of(&windows, "b.exe", same), Some(2));
         assert_eq!(windows_pin_of(&windows, "c.exe", same), None, "not pinned in Windows: nothing to do");
+        // Two shortcuts to one browser: only the exact one, never a guess.
+        let profiles = [Some("p1.lnk".to_string()), Some("p2.lnk".to_string())];
+        let browser = |_: &str, _: &str| true;
+        assert_eq!(windows_pin_of(&profiles, "P2.lnk", browser), Some(1));
+        assert_eq!(windows_pin_of(&profiles, "other.lnk", browser), None);
     }
 
     #[test]

@@ -49,14 +49,16 @@ pub struct Display {
     ddc: Vec<Ddc>,
     /// The screen the slider changes; only that one (#36).
     chosen: Option<Screen>,
-    /// How many monitors there were when last looked for.
-    monitors: usize,
+    /// The monitors there were when last looked for (raw handles).
+    monitors: Vec<isize>,
+    /// When the chosen screen last failed to answer and was looked for again.
+    looked: Option<std::time::Instant>,
 }
 
 impl Display {
     pub fn new() -> Display {
         let wmi = connect().ok();
-        let mut d = Display { wmi, built_in: false, ddc: Vec::new(), chosen: None, monitors: 0 };
+        let mut d = Display { wmi, built_in: false, ddc: Vec::new(), chosen: None, monitors: Vec::new(), looked: None };
         d.find_screens();
         d
     }
@@ -67,18 +69,30 @@ impl Display {
     fn find_screens(&mut self) {
         self.built_in = self.wmi.as_ref().is_some_and(|s| wmi_brightness(s).is_ok());
         self.ddc = ddc_screens();
-        self.monitors = monitor_count();
+        self.monitors = monitor_ids();
         let all = self.screens();
         if self.chosen.is_none_or(|c| !all.contains(&c)) {
             self.chosen = all.first().copied();
         }
     }
 
-    /// A monitor was plugged in or out: look again.
+    /// A monitor was plugged in, out or swapped: look again.
     pub fn follow_monitors(&mut self) {
-        if monitor_count() != self.monitors {
+        if monitor_ids() != self.monitors {
             self.find_screens();
         }
+    }
+
+    /// The chosen screen didn't answer (its handle can go stale over sleep):
+    /// looks for the screens again, at most every half minute, and reads
+    /// the brightness again.
+    pub fn look_again(&mut self) -> Option<f32> {
+        if self.looked.is_some_and(|t| t.elapsed() < std::time::Duration::from_secs(LOOK_AGAIN_SECS)) {
+            return None;
+        }
+        self.looked = Some(std::time::Instant::now());
+        self.find_screens();
+        self.brightness()
     }
 
     pub fn screens(&self) -> Vec<Screen> {
@@ -206,9 +220,12 @@ fn monitors() -> Vec<HMONITOR> {
     mons
 }
 
-fn monitor_count() -> usize {
-    monitors().len()
+fn monitor_ids() -> Vec<isize> {
+    monitors().into_iter().map(|h| h.0 as isize).collect()
 }
+
+/// The least time between two looks for a screen that stopped answering.
+const LOOK_AGAIN_SECS: u64 = 30;
 
 /// Every external monitor that answers a brightness question; the rest
 /// (the built-in panel among them) are let go at once.

@@ -1236,6 +1236,9 @@ impl Host {
             }
             WM_MOUSEMOVE => {
                 let (x, y) = point(lp);
+                // Whatever the pointer is over, its leaving is heard (a part
+                // also asks for the hover; this leaves that be).
+                track_leave(self.bars[i].hwnd, TME_LEAVE);
                 self.move_lens(i, Some(if self.side.is_vertical() { y } else { x }));
                 if wp.0 & MK_LBUTTON.0 as usize == 0 {
                     self.press = None;

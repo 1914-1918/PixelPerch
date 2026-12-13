@@ -126,10 +126,17 @@ fn paired() -> Vec<(String, String, bool)> {
     out
 }
 
-/// The first connected paired device (address, name), from Windows'
-/// record: it answers at once.
+/// The connected paired device the tile names (address, name), from
+/// Windows' record: it answers at once.
 pub fn connected() -> Option<(String, String)> {
-    paired().into_iter().find(|d| d.2).map(|(address, name, _)| (address, name))
+    pick_connected(&devices()).map(|d| (d.address.clone(), d.name.clone()))
+}
+
+/// Headphones or a speaker before a mouse or keyboard: theirs is the
+/// battery worth showing.
+pub fn pick_connected(list: &[BtDevice]) -> Option<&BtDevice> {
+    let on = || list.iter().filter(|d| d.connected);
+    on().find(|d| d.audio).or_else(|| on().next())
 }
 
 /// Windows' device property for the battery a hands-free device reports.
@@ -227,6 +234,15 @@ mod tests {
         // Yes/no only: names are the user's.
         let battery = dev.as_ref().and_then(|(a, _)| battery_of(a));
         println!("connected: {}, battery known: {}, {} ms", dev.is_some(), battery.is_some(), at.elapsed().as_millis());
+    }
+
+    #[test]
+    fn the_tile_prefers_connected_headphones_to_a_mouse() {
+        let dev = |name: &str, connected, audio| BtDevice { address: String::new(), name: name.into(), connected, audio };
+        let list = [dev("Mouse", true, false), dev("Buds", true, true), dev("Speaker", false, true)];
+        assert_eq!(pick_connected(&list).map(|d| d.name.as_str()), Some("Buds"));
+        assert_eq!(pick_connected(&list[..1]).map(|d| d.name.as_str()), Some("Mouse"));
+        assert_eq!(pick_connected(&list[2..]), None);
     }
 
     #[test]
