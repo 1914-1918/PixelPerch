@@ -687,7 +687,7 @@ impl Bar {
             mic: scene.mic.is_some(),
             lang: scene.lang.is_some(),
             net: scene.net.is_some(),
-            net_speed: scene.net.is_some() && scene.net_rates.is_some(),
+            net_speed: scene.net_rates.is_some(),
             sound: scene.sound.is_some(),
             quick: scene.quick,
             battery: scene.battery.is_some(),
@@ -981,11 +981,12 @@ fn paint(p: &mut Painter, parts: &DockParts, body: RectF, scene: &BarScene, look
     if let (Some(cell), Some(l)) = (parts.lang, &scene.lang) {
         language(p, cell, theme, l, side.is_vertical());
     }
-    if let (Some(cell), Some(n)) = (parts.net, scene.net) {
-        let (glyph, color) = net_look(n, theme);
-        match scene.net_rates {
-            Some(rates) => net_speed(p, cell, glyph, color, rates, theme, side.is_vertical()),
-            None => p.icon(glyph, cell, MIC_ICON, color),
+    if let Some(cell) = parts.net {
+        let icon = scene.net.map(|n| net_look(n, theme));
+        match (icon, scene.net_rates) {
+            (_, Some(rates)) => net_speed(p, cell, icon, rates, theme, side.is_vertical()),
+            (Some((glyph, color)), None) => p.icon(glyph, cell, MIC_ICON, color),
+            (None, None) => {}
         }
     }
     if let (Some(cell), Some(s)) = (parts.sound, scene.sound) {
@@ -1085,10 +1086,12 @@ fn battery_spots(cell: RectF, text_w: f32) -> (RectF, f32) {
     (RectF { x, w: BATTERY_ICON, ..cell }, x + BATTERY_ICON + BATTERY_GAP)
 }
 
-/// The network icon and the start of its speed, centred together.
-fn speed_spots(cell: RectF, text_w: f32) -> (RectF, f32) {
-    let x = cell.x + (cell.w - MIC_ICON - SPEED_GAP - text_w) / 2.0;
-    (RectF { x, w: MIC_ICON, ..cell }, x + MIC_ICON + SPEED_GAP)
+/// The network icon (if it shows) and the start of its speed, centred
+/// together.
+fn speed_spots(cell: RectF, icon: bool, text_w: f32) -> (RectF, f32) {
+    let icon_w = if icon { MIC_ICON + SPEED_GAP } else { 0.0 };
+    let x = cell.x + (cell.w - icon_w - text_w) / 2.0;
+    (RectF { x, w: MIC_ICON, ..cell }, x + icon_w)
 }
 
 /// The icon size chosen, made smaller where the dock is too thin for it:
@@ -1187,20 +1190,23 @@ fn language(p: &mut Painter, cell: RectF, theme: &Theme, l: &super::lang::LangLa
     p.text(&l.region, RectF { y: mid, h: LINE_H, ..cell }, &sub);
 }
 
-/// The network's icon with its speed down and up beside it (under it
-/// down a side).
-fn net_speed(p: &mut Painter, cell: RectF, glyph: char, color: Rgba, rates: (f64, f64), theme: &Theme, vertical: bool) {
+/// The network's speed down and up, beside its icon (under it down a side),
+/// or alone when the icon is off.
+fn net_speed(p: &mut Painter, cell: RectF, icon: Option<(char, Rgba)>, rates: (f64, f64), theme: &Theme, vertical: bool) {
     let (down, up) = super::net::speed_lines(rates);
-    let (icon, rest, align) = if vertical {
-        (RectF { h: TRAY_W, ..cell }, RectF { y: cell.y + TRAY_W, h: cell.h - TRAY_W, ..cell }, Align::Center)
+    let (spot, rest, align) = if vertical {
+        let top = if icon.is_some() { TRAY_W } else { 0.0 };
+        (RectF { h: TRAY_W, ..cell }, RectF { y: cell.y + top, h: cell.h - top, ..cell }, Align::Center)
     } else {
         // Icon and lines centred together, the arrows lined up.
         let st = TextStyle { size: SPEED_TEXT, ..TextStyle::default() };
         let text_w = p.text_width(&down, &st).max(p.text_width(&up, &st)).ceil();
-        let (icon, x) = speed_spots(cell, text_w);
-        (icon, RectF { x, w: text_w + 1.0, ..cell }, Align::Left)
+        let (spot, x) = speed_spots(cell, icon.is_some(), text_w);
+        (spot, RectF { x, w: text_w + 1.0, ..cell }, Align::Left)
     };
-    p.icon(glyph, icon, MIC_ICON, color);
+    if let Some((glyph, color)) = icon {
+        p.icon(glyph, spot, MIC_ICON, color);
+    }
     let st = TextStyle { size: SPEED_TEXT, color: theme.text, align, ..TextStyle::default() };
     let (mid, line) = (rest.y + rest.h / 2.0, SPEED_TEXT + 3.0);
     p.text(&down, RectF { y: mid - line, h: line, ..rest }, &st);
@@ -1393,11 +1399,19 @@ mod tests {
         let cell = RectF { x: 200.0, y: 0.0, w: TRAY_W + SPEED_LEN, h: 48.0 };
         // "↓ 2K", "↓ 640K", "↓ 99.9M".
         for text_w in [22.0, 32.0, SPEED_TEXT_MAX] {
-            let (icon, text) = speed_spots(cell, text_w);
+            let (icon, text) = speed_spots(cell, true, text_w);
             let (before, after) = (icon.x - cell.x, cell.x + cell.w - text - text_w);
             assert!((before - after).abs() < 0.01, "{text_w}: {before} {after}");
             assert!(before >= WIDE_INSET + 4.0, "{text_w}: room inside the highlight, {before}");
             assert_eq!(text - (icon.x + icon.w), SPEED_GAP);
+        }
+        // Without the icon the lines alone sit in the middle.
+        use super::super::layout::SPEED_ALONE_LEN;
+        let cell = RectF { w: SPEED_ALONE_LEN, ..cell };
+        for text_w in [22.0, SPEED_TEXT_MAX] {
+            let (_, text) = speed_spots(cell, false, text_w);
+            let (before, after) = (text - cell.x, cell.x + cell.w - text - text_w);
+            assert!((before - after).abs() < 0.01 && before >= WIDE_INSET + 3.0, "{text_w}: {before} {after}");
         }
     }
 

@@ -28,6 +28,8 @@ pub const LANG_LEN_V: f32 = 36.0;
 /// always shows.
 pub const SPEED_LEN: f32 = 46.0;
 pub const SPEED_LEN_V: f32 = 34.0;
+/// The speed on its own, with the network icon turned off.
+pub const SPEED_ALONE_LEN: f32 = 52.0;
 /// The strip that shows the desktop, at the very end.
 pub const DESKTOP_W: f32 = 16.0;
 
@@ -75,8 +77,9 @@ pub struct Contents {
     pub chevron: bool,
     pub mic: bool,
     pub lang: bool,
+    /// The network's icon.
     pub net: bool,
-    /// The network's speed always shows, beside its icon.
+    /// The network's speed always shows: beside its icon, or alone.
     pub net_speed: bool,
     pub sound: bool,
     pub quick: bool,
@@ -99,7 +102,14 @@ pub fn layout_dock(thick: f32, max_len: f32, vertical: bool, contents: Contents,
     let divider_len = if tray > 0 || chevron || mic || lang || net || sound || quick || battery || clock || desktop { DIVIDER } else { 0.0 };
     let desktop_len = if desktop { DESKTOP_W } else { 0.0 };
     let mic_len = if mic { TRAY_W } else { 0.0 };
-    let net_len = TRAY_W + if !net_speed { 0.0 } else if vertical { SPEED_LEN_V } else { SPEED_LEN };
+    let net_len = match (net, net_speed, vertical) {
+        (_, false, _) => TRAY_W,
+        (true, true, false) => TRAY_W + SPEED_LEN,
+        (true, true, true) => TRAY_W + SPEED_LEN_V,
+        (false, true, false) => SPEED_ALONE_LEN,
+        (false, true, true) => SPEED_LEN_V,
+    };
+    let net = net || net_speed;
     let icons_len = if net { net_len } else { 0.0 } + TRAY_W * (usize::from(sound) + usize::from(quick)) as f32;
     let lang_len = match (lang, vertical) {
         (false, _) => 0.0,
@@ -295,9 +305,12 @@ mod tests {
         assert_eq!(on.net.map(|n| n.x + n.w), on.battery.map(|b| b.x));
         let v = layout_dock(48.0, 900.0, true, Contents { net: true, net_speed: true, ..ENDS }, BUTTON_W).net.unwrap();
         assert_eq!((v.w, v.h), (48.0, TRAY_W + SPEED_LEN_V), "down a side, the speed goes under the icon");
-        // Without the network button there is no speed to show.
-        let none = layout_dock(48.0, 1536.0, false, Contents { net_speed: true, ..ENDS }, BUTTON_W);
-        assert_eq!((none.net, none.len), (None, layout_dock(48.0, 1536.0, false, ENDS, BUTTON_W).len));
+        // Without the network icon the speed shows alone.
+        let alone = layout_dock(48.0, 1536.0, false, Contents { net_speed: true, ..ENDS }, BUTTON_W);
+        assert_eq!(alone.net.unwrap().w, SPEED_ALONE_LEN);
+        assert_eq!(alone.len, off.len - TRAY_W + SPEED_ALONE_LEN);
+        let v = layout_dock(48.0, 900.0, true, Contents { net_speed: true, ..ENDS }, BUTTON_W).net.unwrap();
+        assert_eq!(v.h, SPEED_LEN_V);
     }
 
     #[test]
