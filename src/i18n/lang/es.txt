@@ -631,6 +631,8 @@ Open network	Red abierta
 Clear sky	Despejado
 Thin line while music plays	Línea fina mientras suena música
 The closed island stays a thin line; hover it to see the music	La isla cerrada sigue siendo una línea fina; pasa el puntero para ver la música
+Song title on the closed island	Título de la canción en la isla cerrada
+Wider while music plays, with the title and artist beside the cover	Más ancha mientras suena música, con el título y el artista junto a la portada
 Windows go under the dock	Las ventanas pasan bajo el dock
 With Auto-hide off: maximised windows fill the screen	Con Ocultar automáticamente desactivado: las ventanas maximizadas ocupan toda la pantalla
 Line on Show desktop	Línea en Mostrar escritorio

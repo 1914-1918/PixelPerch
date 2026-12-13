@@ -631,6 +631,8 @@ Open network	Offenes Netzwerk
 Clear sky	Klar
 Thin line while music plays	Dünne Linie, während Musik läuft
 The closed island stays a thin line; hover it to see the music	Die geschlossene Insel bleibt eine dünne Linie; zeigen Sie darauf, um die Musik zu sehen
+Song title on the closed island	Songtitel auf der geschlossenen Insel
+Wider while music plays, with the title and artist beside the cover	Breiter, solange Musik läuft, mit Titel und Interpret neben dem Cover
 Windows go under the dock	Fenster reichen unter das Dock
 With Auto-hide off: maximised windows fill the screen	Ohne automatisches Ausblenden: maximierte Fenster füllen den ganzen Bildschirm
 Line on Show desktop	Linie bei Desktop anzeigen

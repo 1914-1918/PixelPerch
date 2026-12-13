@@ -474,6 +474,8 @@ That link gives a web page, not a calendar: copy the secret (iCal) address.	Liê
 That picture couldn't be written	Không thể ghi ảnh đó
 That time is over	Thời điểm đó đã qua
 The closed island stays a thin line; hover it to see the music	Island khi đóng chỉ là một đường mỏng; di chuột vào để xem nhạc
+Song title on the closed island	Tên bài hát trên đảo khi đóng
+Wider while music plays, with the title and artist beside the cover	Rộng hơn khi phát nhạc, có tên bài và nghệ sĩ cạnh ảnh bìa
 The dock sits in the middle of this edge	Dock nằm ở giữa cạnh này
 The last ones show here	Những mục gần nhất hiện ở đây
 The link didn't answer: check the internet connection, or copy it again.	Liên kết không phản hồi: hãy kiểm tra kết nối internet, hoặc sao chép lại.

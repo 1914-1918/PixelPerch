@@ -643,7 +643,13 @@ impl Panel for MusicPanel {
         if !s.playing {
             return None;
         }
-        Some(Live { art: self.art.clone(), color: self.art_accent.unwrap_or(Rgba(0xFF, 0xFF, 0xFF, 0xFF)), playing: true })
+        Some(Live {
+            art: self.art.clone(),
+            color: self.art_accent.unwrap_or(Rgba(0xFF, 0xFF, 0xFF, 0xFF)),
+            playing: true,
+            title: s.title.clone(),
+            artist: s.artist.clone(),
+        })
     }
 }
 

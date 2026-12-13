@@ -631,6 +631,8 @@ Open network	オープン ネットワーク
 Clear sky	快晴
 Thin line while music plays	音楽再生中も細い線
 The closed island stays a thin line; hover it to see the music	閉じたアイランドは細い線のままです。ポインターを合わせると音楽が表示されます
+Song title on the closed island	閉じたアイランドに曲名を表示
+Wider while music plays, with the title and artist beside the cover	音楽の再生中は幅を広げ、ジャケットの横に曲名とアーティストを表示
 Windows go under the dock	ウィンドウをドックの下まで広げる
 With Auto-hide off: maximised windows fill the screen	自動的に隠すがオフのとき: 最大化したウィンドウが画面全体に広がります
 Line on Show desktop	デスクトップの表示の線

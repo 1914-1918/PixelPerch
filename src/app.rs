@@ -215,6 +215,27 @@ fn shape_of(island: &crate::config::IslandCfg, size: SizeClass, scale: f32) -> (
     (corner_radius(island, size, scale), edge, crate::layout::shoulder_dip(island, size) * scale)
 }
 
+/// Between the cover and the moving bars: where the song's title goes.
+fn live_title_area(full: RectF) -> RectF {
+    const GAP: f32 = 9.0;
+    let x = full.x + LIVE_PAD + LIVE_ART + GAP;
+    let end = full.x + full.w - LIVE_PAD - 4.0 - LIVE_BARS_W - GAP;
+    RectF { x, w: (end - x).max(0.0), ..full }
+}
+
+/// The song's title over its artist, each cut short with "…".
+fn draw_live_title(p: &mut Painter, area: RectF, l: &crate::panels::Live, theme: &crate::config::Theme) {
+    let mid = area.y + area.h / 2.0;
+    let title = TextStyle { size: 12.0, weight: 600, color: theme.text, ..TextStyle::default() };
+    if l.artist.is_empty() {
+        p.text(&l.title, RectF { y: mid - 8.0, h: 16.0, ..area }, &title);
+        return;
+    }
+    p.text(&l.title, RectF { y: mid - 15.0, h: 15.0, ..area }, &title);
+    let artist = TextStyle { size: 11.0, color: theme.subtext, ..TextStyle::default() };
+    p.text(&l.artist, RectF { y: mid, h: 14.0, ..area }, &artist);
+}
+
 /// The closed island with nothing going on: the time, the day (or what is
 /// left of a running timer), and a dot for unread notifications.
 fn draw_idle(p: &mut Painter, area: RectF, theme: &crate::config::Theme, dot: Option<crate::panels::StripIndicator>, countdown: Option<String>) {
@@ -721,7 +742,7 @@ impl App {
     fn rest_size(&self) -> SizeClass {
         let live = self.panels.iter().any(|p| p.live().is_some());
         let island = &self.cfg.current.island;
-        rest_size(self.presence, live, island.idle, island.music_line)
+        rest_size(self.presence, live, island.idle, island.music_line, island.music_title)
     }
 
     /// Whether music started or ended while closed, for another size.
@@ -870,18 +891,21 @@ impl App {
                         popup::draw(p, full, k);
                     }
                 }
-                SizeClass::Collapsed if live.is_some() => {
+                SizeClass::Collapsed | SizeClass::Music if live.is_some() => {
                     if let Some(l) = &live {
                         let r = RectF { x: full.x + LIVE_PAD, y: (full.h - LIVE_ART) / 2.0, w: LIVE_ART, h: LIVE_ART };
                         match &l.art {
                             Some(bmp) => p.image(bmp, r, 7.0),
                             None => p.icon('\u{E8D6}', r, 13.0, l.color),
                         }
+                        if size == SizeClass::Music {
+                            draw_live_title(p, live_title_area(full), l, &theme);
+                        }
                     }
                 }
                 // A popup on its way out has nothing left to show.
                 SizeClass::Level | SizeClass::Popup => {}
-                SizeClass::Collapsed => {
+                SizeClass::Collapsed | SizeClass::Music => {
                     let indicators: Vec<_> = panels.iter().filter_map(|p| p.strip_indicator()).collect();
                     let mut x = full.x + full.w - 14.0 - 16.0 * indicators.len() as f32;
                     for ind in indicators {
@@ -919,11 +943,11 @@ impl App {
     /// Equaliser bars on the closed pill while something plays.
     fn update_bars(&mut self) {
         let live = self.panels.iter().find_map(|p| p.live());
-        let show = self.size == SizeClass::Collapsed && !self.paused && self.presence != Presence::Hidden;
+        let show = matches!(self.size, SizeClass::Collapsed | SizeClass::Music) && !self.paused && self.presence != Presence::Hidden;
         let place = match (show, live) {
             (true, Some(l)) => {
-                let (w, h) = island_size_dip(&self.cfg.current.island, SizeClass::Collapsed);
-                let sh = crate::layout::shoulder_dip(&self.cfg.current.island, SizeClass::Collapsed);
+                let (w, h) = island_size_dip(&self.cfg.current.island, self.size);
+                let sh = crate::layout::shoulder_dip(&self.cfg.current.island, self.size);
                 let s = self.monitor.scale;
                 Some(((w - sh - LIVE_PAD - 4.0 - LIVE_BARS_W) * s, (h - LIVE_BARS_H) / 2.0 * s, LIVE_BARS_H * s, s, l.color))
             }
@@ -2123,6 +2147,15 @@ fn music_colour(live: Option<crate::config::Rgba>, on: bool, size: SizeClass) ->
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_song_title_goes_between_the_cover_and_the_bars() {
+        let full = RectF { x: 12.0, y: 0.0, w: 326.0, h: 34.0 };
+        let t = live_title_area(full);
+        assert!(t.x >= full.x + LIVE_PAD + LIVE_ART, "after the cover");
+        assert!(t.x + t.w <= full.x + full.w - LIVE_PAD - LIVE_BARS_W, "before the bars");
+        assert!(t.w > 200.0, "room for a title");
+    }
 
     #[test]
     fn a_long_clock_shrinks_to_fit_then_lets_the_day_go() {

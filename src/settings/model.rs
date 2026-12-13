@@ -188,6 +188,11 @@ pub fn pages() -> Vec<Page> {
                     k!("The closed island stays a thin line; hover it to see the music"),
                     toggle("island", "music_line", |c| c.island.music_line),
                 ),
+                row(
+                    k!("Song title on the closed island"),
+                    k!("Wider while music plays, with the title and artist beside the cover"),
+                    toggle("island", "music_title", |c| c.island.music_title),
+                ),
                 row(k!("Language"), k!("Of the words in the island, the dock and Settings"), Control::Language),
             ],
         },
@@ -636,7 +641,7 @@ mod tests {
 
     #[test]
     fn rows_are_grouped_into_cards() {
-        assert_eq!(cards_of("General"), [0..3, 3..8, 8..10, 10..11]);
+        assert_eq!(cards_of("General"), [0..3, 3..8, 8..11, 11..12]);
         // The theme cards stand alone; sizes and corners each have their own card.
         assert_eq!(cards_of("Appearance"), [0..1, 1..3, 3..7, 7..10]);
         let behaviour = cards_of("Behaviour");

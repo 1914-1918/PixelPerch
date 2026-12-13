@@ -631,6 +631,8 @@ Open network	开放网络
 Clear sky	晴
 Thin line while music plays	播放音乐时保持细线
 The closed island stays a thin line; hover it to see the music	收起的灵动岛保持为细线；悬停即可查看音乐
+Song title on the closed island	收起的灵动岛上显示歌名
+Wider while music plays, with the title and artist beside the cover	播放音乐时变宽，在封面旁显示歌名和歌手
 Windows go under the dock	窗口延伸到程序坞下方
 With Auto-hide off: maximised windows fill the screen	关闭自动隐藏时：最大化的窗口占满整个屏幕
 Line on Show desktop	显示桌面上的线条

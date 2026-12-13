@@ -151,6 +151,9 @@ pub struct IslandCfg {
     pub solid: bool,
     /// The closed island stays a thin line while music plays too.
     pub music_line: bool,
+    /// While music plays, the closed island is wider and shows the song's
+    /// title and artist between the cover and the bars (#47).
+    pub music_title: bool,
     /// Windows keeps a strip at the top free for the island, so maximised
     /// and snapped windows stop below it (#28).
     pub reserve: bool,
@@ -176,6 +179,7 @@ impl Default for IslandCfg {
             slim_h: 6.0,
             solid: false,
             music_line: false,
+            music_title: false,
             reserve: false,
         }
     }

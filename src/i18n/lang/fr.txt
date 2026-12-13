@@ -631,6 +631,8 @@ Open network	Réseau ouvert
 Clear sky	Ciel dégagé
 Thin line while music plays	Ligne fine pendant la musique
 The closed island stays a thin line; hover it to see the music	L'îlot fermé reste une ligne fine ; survolez-le pour voir la musique
+Song title on the closed island	Titre du morceau sur l'île fermée
+Wider while music plays, with the title and artist beside the cover	Plus large pendant la musique, avec le titre et l'artiste à côté de la pochette
 Windows go under the dock	Les fenêtres passent sous le dock
 With Auto-hide off: maximised windows fill the screen	Masquage auto désactivé : les fenêtres agrandies occupent tout l'écran
 Line on Show desktop	Ligne sur Afficher le Bureau
