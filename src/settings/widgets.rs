@@ -250,24 +250,25 @@ fn chip_as(p: &mut Painter, ptr: &Pointer, r: RectF, name: &str, sub: Option<&st
     let words = RectF { x: r.x + 12.0, w: r.w - 24.0, ..r };
     let short = RectF { w: words.w - check, ..words };
     let st = TextStyle { size: 12.5, weight: if marked { 600 } else { 400 }, color: if marked { WHITE } else { faint(0xDC) }, ..TextStyle::default() };
-    let last = match sub {
+    match sub {
         Some(sub) => {
-            p.text(name, RectF { y: r.y + r.h / 2.0 - 16.0, h: 17.0, ..words }, &st);
+            p.text(name, RectF { y: r.y + r.h / 2.0 - 16.0, h: 17.0, ..short }, &st);
             let small = TextStyle { size: 11.0, color: faint(0x96), ..TextStyle::default() };
             let line = RectF { y: r.y + r.h / 2.0 + 1.0, h: 15.0, ..short };
             p.text(sub, line, &small);
-            line
         }
-        None => {
-            p.text(name, short, &st);
-            short
-        }
-    };
+        None => p.text(name, short, &st),
+    }
     if tick
         && let Some(t) = tone
     {
-        p.icon('\u{E73E}', RectF { x: r.x + r.w - 30.0, w: 22.0, ..last }, 12.0, t);
+        p.icon('\u{E73E}', tick_cell(r), 12.0, t);
     }
+}
+
+/// Where a chosen card's check mark goes: at its end, halfway down.
+fn tick_cell(r: RectF) -> RectF {
+    RectF { x: r.x + r.w - 30.0, w: 22.0, ..r }
 }
 
 /// A small round × in `r` that lights up under the pointer.
@@ -284,6 +285,14 @@ mod tests {
     use super::*;
 
     const R: RectF = RectF { x: 10.0, y: 10.0, w: 40.0, h: 20.0 };
+
+    #[test]
+    fn a_chosen_cards_tick_sits_halfway_down_at_its_end() {
+        let card = RectF { x: 0.0, y: 100.0, w: 240.0, h: 48.0 };
+        let t = tick_cell(card);
+        assert_eq!(t.y + t.h / 2.0, card.y + card.h / 2.0);
+        assert!(t.x + t.w <= card.x + card.w);
+    }
 
     #[test]
     fn a_control_lights_under_the_pointer_and_dims_while_pressed() {
