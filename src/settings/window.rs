@@ -61,7 +61,7 @@ const SUBTITLE_Y: f32 = 64.0;
 /// Where the page's cards start to show (they scroll under the title).
 const TOP: f32 = 104.0;
 /// Pages get no wider than this, however wide the window.
-const CONTENT_MAX_W: f32 = 820.0;
+const CONTENT_MAX_W: f32 = 1400.0;
 /// Between two cards.
 const CARD_GAP: f32 = 18.0;
 /// Room left under the last card when scrolled to the end.

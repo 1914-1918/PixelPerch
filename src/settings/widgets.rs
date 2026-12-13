@@ -77,7 +77,8 @@ pub fn card(p: &mut Painter, r: RectF) {
 pub fn card_lit(p: &mut Painter, r: RectF, look: Look) {
     match look {
         Look::Hover => p.round_rect(r, R_CARD, faint(0x06)),
-        Look::Pressed => p.round_rect(r, R_CARD, Rgba(0, 0, 0, 0x12)),
+        // Pressed sits between idle and hover, never darker: no blink on a click.
+        Look::Pressed => p.round_rect(r, R_CARD, faint(0x03)),
         Look::Idle => {}
     }
 }
@@ -188,7 +189,7 @@ fn knob(track: RectF, on: f32, look: Look) -> (RectF, f32) {
     (RectF { x: mid(left, right, on), y: cy - kr, w: 2.0 * kr + stretch, h: 2.0 * kr }, kr)
 }
 
-const SEG_H: f32 = 30.0;
+const SEG_H: f32 = 34.0;
 /// Between the control's edge and its segments.
 const SEG_PAD: f32 = 3.0;
 /// Room on each side of a segment's words.
@@ -226,7 +227,8 @@ pub fn segments(p: &mut Painter, ptr: &Pointer, x: f32, cy: f32, labels: &[&str]
         } else if look != Look::Idle {
             p.round_rect(s, R_INNER, lit(0x00, look));
         }
-        p.text(label, s, &seg_style(on));
+        // A little above the middle, so the chosen one's bar clears its words.
+        p.text(label, RectF { y: s.y - SEG_LIFT, ..s }, &seg_style(on));
         out.push(s);
         sx += w;
     }
@@ -242,13 +244,15 @@ fn raised(p: &mut Painter, s: RectF, look: Look) {
         Look::Pressed => 0x0C,
     };
     p.round_rect(s, R_INNER, faint(fill));
-    let bar = RectF { x: s.x + (s.w - SEG_BAR_W) / 2.0, y: s.y + s.h - SEG_BAR_H, w: SEG_BAR_W, h: SEG_BAR_H };
+    let bar = RectF { x: s.x + (s.w - SEG_BAR_W) / 2.0, y: s.y + s.h - SEG_BAR_H - 1.0, w: SEG_BAR_W, h: SEG_BAR_H };
     p.round_rect(bar, SEG_BAR_H / 2.0, p.theme.accent);
 }
 
 /// The accent bar under a chosen segment.
 const SEG_BAR_W: f32 = 16.0;
 const SEG_BAR_H: f32 = 3.0;
+/// How far a segment's words sit above its middle.
+const SEG_LIFT: f32 = 2.0;
 
 /// Radius of a slider's thumb, and of the dot in it.
 const THUMB_R: f32 = 10.0;
