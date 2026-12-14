@@ -15,12 +15,11 @@ pub struct SessionState {
 /// elapsed time x rate while playing, never past the end or before the
 /// last reported position.
 pub fn estimate_position(s: &MediaSnapshot, now_ms: u64) -> u64 {
-    let mut pos = s.position_ms as f64;
+    let mut pos = s.position_ms;
     if s.playing && s.rate.is_finite() && s.rate > 0.0 {
         let elapsed = now_ms.saturating_sub(s.updated_at_ms) as f64;
-        pos += elapsed * s.rate;
+        pos = pos.saturating_add((elapsed * s.rate) as u64);
     }
-    let pos = pos as u64;
     if s.duration_ms > 0 { pos.min(s.duration_ms) } else { pos }
 }
 
@@ -195,5 +194,13 @@ mod tests {
             assert_eq!(estimate_position(&track, 50), 4200);
             assert_eq!(estimate_position(&track, 1050), 4200);
         }
+    }
+
+    #[test]
+    fn large_stream_positions_keep_their_low_bits_and_saturate() {
+        let pos = (1u64 << 53) + 1;
+        assert_eq!(estimate_position(&snap(false, pos, 0, 0, 1.0), 5), pos);
+        assert_eq!(estimate_position(&snap(true, pos, 0, 0, 0.5), 3), pos + 1);
+        assert_eq!(estimate_position(&snap(true, u64::MAX - 1, 0, 0, 2.0), 3), u64::MAX);
     }
 }
