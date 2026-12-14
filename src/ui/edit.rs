@@ -120,6 +120,9 @@ impl Text {
     /// `joins`: part of the step before. Text past the limit is left out.
     fn replace(&mut self, gone: Range<usize>, with: &str, joins: bool) {
         let room = MAX_TEXT.saturating_sub(self.text.chars().count() - self.text[gone.clone()].chars().count());
+        if room == 0 && !with.is_empty() {
+            return;
+        }
         let with: String = with.chars().take(room).collect();
         if gone.is_empty() && with.is_empty() {
             return;
@@ -289,5 +292,18 @@ mod tests {
         assert!(t.undo());
         assert_eq!(t.as_str(), "");
         assert!(!t.undo());
+    }
+
+    #[test]
+    fn short_replacements_can_recover_a_long_note_without_losing_other_text() {
+        let mut t = Text::new(&"a".repeat(MAX_TEXT + 1));
+        t.go_to(0, false);
+        t.go_to(1, true);
+        t.insert("b");
+        assert_eq!(t.selected(), "a");
+        t.go_to(2, true);
+        t.insert("b");
+        assert!(t.as_str().starts_with("ba"));
+        assert_eq!(t.as_str().len(), MAX_TEXT);
     }
 }
