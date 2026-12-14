@@ -443,4 +443,16 @@ mod tests {
         assert_eq!(page("分辨率"), Target::Page("ms-settings:display"));
         assert_eq!(page("时区"), Target::Page("ms-settings:dateandtime"));
     }
+
+    #[test]
+    fn an_exact_app_match_stays_ahead_of_a_local_settings_alias() {
+        let r = rank_in(&[app("Koyu Mod")], &[], "  KOYU MOD ", Lang::Tr);
+        assert!(matches!(r[0].target, Target::App(_)));
+        assert_eq!(r[1].target, Target::Page("ms-settings:colors"));
+        assert_eq!(r.last().unwrap().target, Target::Web("KOYU MOD".into()));
+        assert_eq!(local_page(Lang::En, "koyu mod"), None);
+        assert_eq!(local_page(Lang::Tr, "koyu"), None);
+        assert_eq!(local_page(Lang::Tr, "SAAT DİLİMİ"), Some("Date and time"));
+        assert_eq!(local_page(Lang::Fr, "fond d'écran"), Some("Background"));
+    }
 }
