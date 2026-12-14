@@ -201,7 +201,7 @@ Into another format	In ein anderes Format
 Island	Insel
 Island in the music's colour	Insel in der Farbe der Musik
 It couldn't be put in that folder: {}	Konnte nicht in diesen Ordner gelegt werden: {}
-It couldn't be saved	Konnte nicht gespeichert werden
+It couldn't be saved	Der Screenshot konnte nicht gespeichert werden
 It couldn't be started: {}	Konnte nicht gestartet werden: {}
 It is in {}	Befindet sich in {}
 It starts with Windows, for this account only.	Startet mit Windows, nur für dieses Konto.
@@ -285,7 +285,7 @@ No networks found	Keine Netzwerke gefunden
 No output device	Kein Ausgabegerät
 No paired devices	Keine gekoppelten Geräte
 No place by that name	Kein Ort mit diesem Namen
-No screenshot	Kein Screenshot
+No screenshot	Screenshot fehlgeschlagen
 No sound device	Kein Audiogerät
 No wireless displays found	Keine Drahtlosanzeigen gefunden
 None. Use the bell-off button on a notification to mute its app.	Keine. Klicken Sie bei einer Benachrichtigung auf die durchgestrichene Glocke, um die App stummzuschalten.
@@ -474,7 +474,7 @@ That link gives a web page, not a calendar: copy the secret (iCal) address.	Dies
 That picture couldn't be written	Das Bild konnte nicht geschrieben werden
 That time is over	Diese Zeit ist vorbei
 The dock sits in the middle of this edge	Das Dock sitzt mittig an diesem Rand
-The last ones show here	Die letzten erscheinen hier
+The last ones show here	Hier erscheinen Ihre letzten Screenshots
 The link didn't answer: check the internet connection, or copy it again.	Der Link antwortet nicht: Prüfen Sie die Internetverbindung oder kopieren Sie ihn erneut.
 The notch already shows the time when nothing is playing	Die Notch zeigt bereits die Uhrzeit, wenn nichts läuft
 The picture service didn't answer	Der Bilderdienst antwortet nicht
