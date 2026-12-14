@@ -32,7 +32,7 @@ use crate::monitors::{self, MonitorInfo};
 
 use crate::music::panel::MusicPanel;
 use crate::panels::{Ctx, Panel, PanelId, panel_order};
-use crate::popups::sources::{self, AudioWatch, BluetoothWatch};
+use crate::popups::sources::{self, AudioWatch, BluetoothWatch, WifiWatch};
 use crate::popups::volume_keys::{self, VolumeKeys};
 use crate::setup::identity::Outcome;
 use crate::popups::{self as popup, PopupKind, PopupQueue};
@@ -181,6 +181,8 @@ pub struct App {
     waiting: Vec<PopupKind>,
     audio: Option<AudioWatch>,
     bluetooth: Option<BluetoothWatch>,
+    /// Wi-Fi networks joined and left, while their popup is on (#74).
+    wifi: Option<WifiWatch>,
     /// Holds the volume keys so only the notch shows the volume popup.
     volume_keys: Option<VolumeKeys>,
     /// Opened from the dock: stays open until this tick (ms) or until the
@@ -472,6 +474,7 @@ impl App {
             waiting: Vec::new(),
             audio: None,
             bluetooth: None,
+            wifi: None,
             volume_keys: None,
             held_until: None,
             brightness: None,
@@ -543,7 +546,7 @@ impl App {
                 sources::unregister_brightness(h);
             }
         }
-        if p.bluetooth {
+        if p.bluetooth || p.bluetooth_gone {
             if self.bluetooth.is_none() {
                 self.bluetooth = BluetoothWatch::new(self.tx.clone())
                     .inspect_err(|e| log::debug(&format!("bluetooth watch failed: {e}")))
@@ -551,6 +554,13 @@ impl App {
             }
         } else {
             self.bluetooth = None;
+        }
+        if p.wifi {
+            if self.wifi.is_none() {
+                self.wifi = WifiWatch::new(self.tx.clone()).inspect_err(|e| log::debug(&format!("wifi watch failed: {e}"))).ok();
+            }
+        } else {
+            self.wifi = None;
         }
         if p.volume {
             if self.volume_keys.is_none() {
@@ -1354,6 +1364,12 @@ impl App {
             AppEvent::BluetoothConnected { name, battery } if self.cfg.current.popups.bluetooth => {
                 self.push_popup(PopupKind::Bluetooth { name, battery });
             }
+            AppEvent::BluetoothDisconnected { name } if self.cfg.current.popups.bluetooth_gone => {
+                self.push_popup(PopupKind::BluetoothGone { name });
+            }
+            AppEvent::WifiChanged { name, connected } if self.cfg.current.popups.wifi => {
+                self.push_popup(PopupKind::Wifi { name, connected });
+            }
             AppEvent::Media(_)
             | AppEvent::Lyrics { .. }
             | AppEvent::Weather { .. }
@@ -1374,6 +1390,8 @@ impl App {
             | AppEvent::CapsLock(_)
             | AppEvent::Brightness(_)
             | AppEvent::BluetoothConnected { .. }
+            | AppEvent::BluetoothDisconnected { .. }
+            | AppEvent::WifiChanged { .. }
             | AppEvent::TrayChanged => {}
         }
     }

@@ -707,3 +707,6 @@ Todo	Yapılacaklar
 {} done	{} tamamlandı
 Clock while music plays	Müzik çalarken saat
 On the closed island, between the cover and the bars	Kapalı adada, kapak ile çubukların arasında
+Disconnected	Bağlantı kesildi
+When a network connects or disconnects	Bir ağa bağlanıldığında veya bağlantı kesildiğinde
+Bluetooth devices disconnecting	Bluetooth cihazlarının bağlantısı kesildiğinde

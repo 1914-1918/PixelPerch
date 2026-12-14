@@ -707,3 +707,6 @@ Todo	Задачи
 {} done	Выполнено: {}
 Clock while music plays	Часы во время музыки
 On the closed island, between the cover and the bars	На закрытом острове, между обложкой и полосками
+Disconnected	Отключено
+When a network connects or disconnects	Когда сеть подключается или отключается
+Bluetooth devices disconnecting	Отключение устройств Bluetooth

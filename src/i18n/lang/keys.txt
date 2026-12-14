@@ -43,6 +43,7 @@ Black
 Bluetooth
 Bluetooth and devices
 Bluetooth devices
+Bluetooth devices disconnecting
 Bluetooth is off
 Bottom
 Brightness
@@ -123,6 +124,7 @@ Delete it?
 Delete settings and history too
 Desktop PCs only
 Disconnect
+Disconnected
 Display
 Down and up beside the icon, every second
 Drag all
@@ -611,6 +613,7 @@ What drops down from the island
 What the closed island shows
 What you copy, kept for later
 Whatever you start shows up here
+When a network connects or disconnects
 When nothing is playing
 When several apps have music, the island shows this one
 Where PixelPerch goes
