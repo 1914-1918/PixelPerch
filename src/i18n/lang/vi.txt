@@ -164,7 +164,7 @@ General	Chung
 Get LibreOffice	Tải LibreOffice
 Getting today's pictures…	Đang lấy ảnh hôm nay…
 Ghibli	Ghibli
-GitHub couldn't be asked	Không thể hỏi GitHub
+GitHub couldn't be asked	Không thể kết nối với GitHub
 Glass	Kính
 Google Calendar, Outlook or Todoist, by their secret link	Google Calendar, Outlook hoặc Todoist, qua liên kết bí mật của chúng
 Graphite	Than chì
@@ -325,7 +325,7 @@ Office couldn't be started	Không thể khởi động Office
 Office couldn't convert that file	Office không thể chuyển đổi tệp đó
 Office took too long	Office mất quá nhiều thời gian
 On	Bật
-On GitHub, every 10 minutes; they are installed when you say so	Trên GitHub, mỗi 10 phút; chỉ cài đặt khi bạn đồng ý
+On GitHub, every 10 minutes; they are installed when you say so	Kiểm tra trên GitHub mỗi 10 phút. Chỉ cài đặt khi bạn đồng ý
 On the island, 10 minutes before each one starts	Trên island, 10 phút trước khi mỗi sự kiện bắt đầu
 On the left, under “Settings for my calendars”, pick a calendar.	Ở bên trái, dưới “Cài đặt cho lịch của tôi” (“Settings for my calendars”), hãy chọn một lịch.
 One moment	Chờ một chút
@@ -505,7 +505,7 @@ This file can't be read: {}	Không đọc được tệp này: {}
 This file couldn't be converted	Không thể chuyển đổi tệp này
 This file isn't whole ({} names)	Tệp này không đầy đủ ({} tên)
 This is PixelPerch {}	Đây là PixelPerch {}
-This is the newest	Đây là bản mới nhất
+This is the newest	Bạn đang dùng phiên bản mới nhất
 This needs Microsoft Office or LibreOffice	Cần có Microsoft Office hoặc LibreOffice
 Thunderstorm	Dông
 Time's up	Hết giờ
