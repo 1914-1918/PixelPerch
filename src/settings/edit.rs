@@ -71,13 +71,19 @@ fn value_end(lines: &[String], i: usize) -> usize {
     let mut depth = 0i32;
     for (j, l) in lines.iter().enumerate().skip(i) {
         let v = if j == i { l.split_once('=').map_or("", |x| x.1) } else { l.as_str() };
-        let mut in_str = false;
+        let mut quote = None;
         for c in v.chars() {
+            if let Some(q) = quote {
+                if c == q {
+                    quote = None;
+                }
+                continue;
+            }
             match c {
-                '"' => in_str = !in_str,
-                '#' if !in_str => break,
-                '[' if !in_str => depth += 1,
-                ']' if !in_str => depth -= 1,
+                '"' | '\'' => quote = Some(c),
+                '#' => break,
+                '[' => depth += 1,
+                ']' => depth -= 1,
                 _ => {}
             }
         }
@@ -203,5 +209,11 @@ mod tests {
         let t = "['music']\n\"lyrics\" = false\n'player' = 'auto'\n";
         let t = set_value(t, "music", "lyrics", "true");
         assert_eq!(set_value(&t, "music", "player", "'new'"), "['music']\nlyrics = true\nplayer = 'new'\n");
+    }
+
+    #[test]
+    fn literal_paths_do_not_end_an_array_early() {
+        let t = "paths = [\n  'D:\\music]#demo',\n  'other',\n]\nkeep = true\n";
+        assert_eq!(set_value(t, "", "paths", "[]"), "paths = []\nkeep = true\n");
     }
 }
