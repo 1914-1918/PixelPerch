@@ -691,12 +691,12 @@ Looking for apps on this PC…	Buscando apps en este PC…
 No AI apps found on this PC.	No se encontraron apps de IA en este PC.
 Nothing to do	Nada pendiente
 Or copy a website's link or a program's path, then press Paste link.	O copia el enlace de un sitio web o la ruta de un programa y pulsa Pegar vínculo.
-Player to follow	Reproductor a seguir
+Player to follow	Reproductor preferido
 The AI tab is full: hide one to add another.	La pestaña IA está llena: oculta uno para añadir otro.
 The clipboard has no link or program path.	El portapapeles no tiene un enlace ni la ruta de un programa.
-The one playing	El que suena
+The one playing	En reproducción
 Website	Sitio web
-When several apps have music, the island shows this one	Cuando varias apps tienen música, la isla muestra esta
+When several apps have music, the island shows this one	Si varias apps reproducen música, la isla muestra el reproductor elegido
 Which assistants the AI tab shows	Qué asistentes muestra la pestaña IA
 Pop up when Windows' banners are off	Mostrar aunque los banners de Windows estén desactivados
 Turn off an app's banners in Windows to see it only here	Desactiva los banners de una app en Windows para verla solo aquí
