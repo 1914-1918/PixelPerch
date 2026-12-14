@@ -14,7 +14,7 @@ pub fn set_value(text: &str, table: &str, key: &str, value: &str) -> String {
     } else {
         lines.iter().position(|l| {
             let head = l.split('#').next().unwrap_or("").trim();
-            head.strip_prefix('[').and_then(|s| s.strip_suffix(']')).is_some_and(|s| s.trim() == table)
+            head.strip_prefix('[').and_then(|s| s.strip_suffix(']')).is_some_and(|s| name(s) == table)
         }).map(|i| i + 1)
     };
     let Some(start) = start else {
@@ -51,13 +51,19 @@ pub fn set_value(text: &str, table: &str, key: &str, value: &str) -> String {
     out
 }
 
+// Settings writes simple names, which TOML also allows in quotes.
+fn name(s: &str) -> &str {
+    let s = s.trim();
+    ['"', '\''].into_iter().find_map(|q| s.strip_prefix(q)?.strip_suffix(q)).unwrap_or(s)
+}
+
 /// The key a `key = value` line sets, if it is one.
 fn key_of(line: &str) -> Option<&str> {
     let t = line.trim_start();
     if t.starts_with('#') || t.starts_with('[') {
         return None;
     }
-    Some(t.split_once('=')?.0.trim())
+    Some(name(t.split_once('=')?.0))
 }
 
 /// The last line of the value starting on line `i` (multi-line arrays).
@@ -190,5 +196,12 @@ mod tests {
     fn a_spaced_header_stays_as_written() {
         let t = "[  island\t]  # layout\r\n  dodge = true\r\n";
         assert_eq!(set_value(t, "island", "dodge", "false"), "[  island\t]  # layout\r\n  dodge = false\r\n");
+    }
+
+    #[test]
+    fn quoted_keys_and_table_names_can_be_changed() {
+        let t = "['music']\n\"lyrics\" = false\n'player' = 'auto'\n";
+        let t = set_value(t, "music", "lyrics", "true");
+        assert_eq!(set_value(&t, "music", "player", "'new'"), "['music']\nlyrics = true\nplayer = 'new'\n");
     }
 }
