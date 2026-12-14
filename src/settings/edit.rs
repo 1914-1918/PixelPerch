@@ -13,7 +13,7 @@ pub fn set_value(text: &str, table: &str, key: &str, value: &str) -> String {
         Some(0)
     } else {
         let h = format!("[{table}]");
-        lines.iter().position(|l| l.trim() == h).map(|i| i + 1)
+        lines.iter().position(|l| l.split('#').next().unwrap_or("").trim() == h).map(|i| i + 1)
     };
     let Some(start) = start else {
         let mut out = text.to_string();
@@ -170,5 +170,11 @@ mod tests {
     fn toml_strings_are_escaped() {
         assert_eq!(toml_string(r#"a"b\c"#), r#""a\"b\\c""#);
         assert_eq!(toml_array(&["music".into(), "taskmgr".into()]), "[\"music\", \"taskmgr\"]");
+    }
+
+    #[test]
+    fn a_comment_does_not_cause_a_duplicate_table() {
+        let t = "[music] # player = auto\nlyrics = false\n";
+        assert_eq!(set_value(t, "music", "lyrics", "true"), "[music] # player = auto\nlyrics = true\n");
     }
 }
