@@ -17,7 +17,14 @@ const DURATION_SLACK_MS: u64 = 3_000;
 /// allowed). Lines without a valid stamp, like "[ar:...]", are ignored.
 pub fn parse_lrc(s: &str) -> Vec<LyricLine> {
     let mut out = Vec::new();
+    let mut offset = 0i32;
     for raw in s.strip_prefix('\u{feff}').unwrap_or(s).lines() {
+        if let Some(value) = raw.trim().strip_prefix("[offset:").and_then(|s| s.strip_suffix(']')) {
+            if let Ok(ms) = value.trim().parse() {
+                offset = ms;
+            }
+            continue;
+        }
         let mut rest = raw;
         let mut stamps = Vec::new();
         while let Some(after) = rest.trim_start().strip_prefix('[') {
@@ -32,6 +39,12 @@ pub fn parse_lrc(s: &str) -> Vec<LyricLine> {
         out.extend(stamps.into_iter().map(|at_ms| LyricLine { at_ms, text: text.to_string() }));
     }
     out.sort_by_key(|l| l.at_ms);
+    // Positive LRC offsets bring the text forward. Sort before clamping at zero.
+    if offset != 0 {
+        for line in &mut out {
+            line.at_ms = (i64::from(line.at_ms) - i64::from(offset)).clamp(0, i64::from(u32::MAX)) as u32;
+        }
+    }
     out
 }
 
@@ -243,6 +256,14 @@ mod tests {
             assert_eq!(parse_stamp(bad), None, "{bad}");
         }
         assert_eq!(parse_stamp("1:02.3456"), Some(62_345));
+    }
+
+    #[test]
+    fn an_offset_applies_to_the_whole_track_even_after_the_first_verse() {
+        assert_eq!(parse_lrc("[00:01]one\n[offset:+250]\n[00:02]two"), [l(750, "one"), l(1750, "two")]);
+        assert_eq!(parse_lrc("[offset:-500]\n[00:01]one"), [l(1500, "one")]);
+        assert_eq!(parse_lrc("[offset:bad]\n[00:01]one"), [l(1000, "one")]);
+        assert_eq!(parse_lrc("[offset:1500]\n[00:01]one"), [l(0, "one")]);
     }
 }
 
