@@ -237,8 +237,8 @@ Looking… Windows may ask for your location first	Đang tìm… Windows có th�
 Lyrics and colours while something plays	Lời bài hát và màu sắc khi đang phát nhạc
 Magnifier	Kính lúp
 Main screen	Màn hình chính
-Make it…	Tạo…
-Make them… (one PDF for all)	Tạo chúng… (một PDF cho tất cả)
+Make it…	Chuyển sang…
+Make them… (one PDF for all)	Chuyển sang… (gộp thành một tệp PDF)
 Measuring…	Đang đo…
 Memory	Bộ nhớ
 Microphone	Micrô
@@ -275,7 +275,7 @@ New note	Ghi chú mới
 New notifications drop down from the island	Thông báo mới trượt xuống từ island
 New notifications from your apps show up here	Thông báo mới từ ứng dụng của bạn sẽ hiện ở đây
 New wallpaper every day	Hình nền mới mỗi ngày
-Next to the original, which is unchanged	Cạnh bản gốc, bản gốc không bị thay đổi
+Next to the original, which is unchanged	Lưu cạnh tệp gốc và giữ nguyên tệp gốc
 Next: {}	Tiếp theo: {}
 Night light	Ánh sáng ban đêm
 Night light can't be changed on this Windows build	Không thể đổi Ánh sáng ban đêm trên bản dựng Windows này
@@ -493,7 +493,7 @@ Theme, shape and size of the island	Chủ đề, hình dạng và kích thước
 Themes	Chủ đề
 Then go to another folder or app and drag them out again	Sau đó chuyển sang thư mục hoặc ứng dụng khác và kéo chúng ra lại
 There is no room for the pictures	Không đủ chỗ cho các ảnh
-There is no room to work in	Không đủ chỗ để làm việc
+There is no room to work in	Không thể tạo thư mục tạm
 There is no update	Không có bản cập nhật
 There is no wallpaper of your own to go back to	Không có hình nền riêng của bạn để quay lại
 These never pop up	Những mục này không bao giờ hiện lên
