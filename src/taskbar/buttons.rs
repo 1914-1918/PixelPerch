@@ -217,20 +217,32 @@ fn end_program(pid: u32) {
 /// Where to look for an app's icon, best first: its pin, its app id, its
 /// program. For our own windows the program comes first: its embedded icon
 /// is always current, unlike the package's logo.
-fn icon_order(pin: Option<String>, entry: Option<String>, exe: &str, own_exe: &str, window: Option<String>) -> Vec<String> {
+fn icon_order(pin: Option<String>, entry: Option<String>, exe: &str, own_exe: &str, window: Option<String>, custom: Option<String>) -> Vec<String> {
     let ours = !exe.is_empty() && exe.eq_ignore_ascii_case(own_exe);
-    let mut v: Vec<String> = Vec::with_capacity(4);
+    let mut v: Vec<String> = Vec::with_capacity(5);
     if ours {
         v.push(exe.to_string());
     }
     // A program with no icon inside: its window's own comes first (#49).
     v.extend(window.filter(|_| !ours));
     v.extend(pin);
+    // An icon the app set on its window: after the pin, as Windows' taskbar
+    // keeps a pinned app's icon (#63).
+    v.extend(custom.filter(|_| !ours));
     v.extend(entry);
     if !ours {
         v.push(exe.to_string());
     }
     v
+}
+
+/// Whether an app's button shows its window's own icon: when its program
+/// has none inside (#49), or when the app set another one on its window
+/// (picked in its settings, or a web app's, #63). An app that names itself
+/// with an app id (a packaged app, a browser) keeps the icon Windows shows
+/// for that id, as Windows' taskbar does.
+fn uses_window_icon(program_has_icon: bool, named: bool, custom: bool) -> bool {
+    !program_has_icon || (custom && !named)
 }
 
 /// What opens a running window's app: a packaged app or a browser's web app
@@ -408,8 +420,12 @@ impl Host {
         let own = std::env::current_exe().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default();
         match self.first_window(g) {
             Some(w) => {
-                let window = (!icons::has_icon(&w.exe)).then(|| icons::window_source(w.hwnd));
-                icon_order(self.pin_entry(g), Some(pins::entry_for_window(w)), &w.exe, &own, window)
+                let has_icon = icons::has_icon(&w.exe);
+                let named = w.aumid.as_deref().is_some_and(|id| !tasks::is_web_app(id));
+                let custom = if has_icon && !named { icons::custom_window_icon(w.hwnd, &w.exe) } else { None };
+                let window = (!has_icon).then(|| icons::window_source(w.hwnd));
+                let custom = custom.filter(|_| uses_window_icon(has_icon, named, true)).map(|icon| icons::custom_source(w.hwnd, icon));
+                icon_order(self.pin_entry(g), Some(pins::entry_for_window(w)), &w.exe, &own, window, custom)
             }
             None => self.pin_entry(g).into_iter().collect(),
         }
@@ -970,18 +986,37 @@ mod tests {
         let pkg = r"shell:AppsFolder\PixelPerch!App".to_string();
         // Someone else's app: pin, then its app id, then its program.
         assert_eq!(
-            icon_order(Some("pin".into()), Some(pkg.clone()), r"C:\x.exe", own, None),
+            icon_order(Some("pin".into()), Some(pkg.clone()), r"C:\x.exe", own, None, None),
             ["pin".to_string(), pkg.clone(), r"C:\x.exe".to_string()]
         );
         // Ours (any letter case): the program first.
-        assert_eq!(icon_order(None, Some(pkg), r"e:\APP\PixelPerch.exe", own, None)[0], r"e:\APP\PixelPerch.exe");
+        assert_eq!(icon_order(None, Some(pkg), r"e:\APP\PixelPerch.exe", own, None, None)[0], r"e:\APP\PixelPerch.exe");
+    }
+
+    #[test]
+    fn a_window_icon_is_used_when_the_program_has_none_or_the_app_picked_its_own() {
+        // (program has an icon, app names itself with an id, window's icon differs)
+        assert!(uses_window_icon(false, false, false), "Avalonia apps (#49)");
+        assert!(uses_window_icon(true, false, true), "a custom or web app icon (#63)");
+        assert!(!uses_window_icon(true, false, false), "the program's own is sharper");
+        assert!(!uses_window_icon(true, true, true), "packaged apps and browsers keep their id's icon");
+    }
+
+    #[test]
+    fn a_custom_window_icon_comes_after_the_pin_and_before_the_program() {
+        // As Windows' taskbar: a pinned app keeps its pin's icon (#63).
+        let own = r"E:\app\pixelperch.exe";
+        let v = icon_order(Some("pin".into()), Some("entry".into()), r"C:\files.exe", own, None, Some("window:7:9".into()));
+        assert_eq!(v, ["pin", "window:7:9", "entry", r"C:\files.exe"]);
+        let v = icon_order(None, Some("entry".into()), r"C:\files.exe", own, None, Some("window:7:9".into()));
+        assert_eq!(v[0], "window:7:9");
     }
 
     #[test]
     fn an_app_whose_program_has_no_icon_shows_its_windows_own() {
         // Avalonia apps set their icon on the window only (#49).
         let own = r"E:\app\pixelperch.exe";
-        let v = icon_order(Some("pin".into()), Some("entry".into()), r"C:\game.exe", own, Some("window:7".into()));
+        let v = icon_order(Some("pin".into()), Some("entry".into()), r"C:\game.exe", own, Some("window:7".into()), None);
         assert_eq!(v, ["window:7", "pin", "entry", r"C:\game.exe"]);
     }
 
