@@ -123,7 +123,7 @@ Desktop PCs only	Yalnızca masaüstü bilgisayarlar
 Disconnect	Bağlantıyı kes
 Display	Ekran
 Drag all	Tümünü sürükle
-Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Bir alanı sürükleyerek seçin veya bir pencereye tıklayın  ·  Enter her şeyi alır  ·  Esc
+Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Alan seçin veya pencereye tıklayın  ·  Enter tüm ekranı yakalar  ·  Esc
 Drive {}	Sürücü {}
 Drives	Sürücüler
 Drizzle	Çisenti
@@ -302,7 +302,7 @@ No networks found	Ağ bulunamadı
 No output device	Çıkış cihazı yok
 No paired devices	Eşleştirilmiş cihaz yok
 No place by that name	Bu adda bir yer yok
-No screenshot	Ekran görüntüsü yok
+No screenshot	Ekran görüntüsü alınamadı
 No sound device	Ses cihazı yok
 No wireless displays found	Kablosuz ekran bulunamadı
 None. Use the bell-off button on a notification to mute its app.	Yok. Bir uygulamayı sessize almak için bildirimindeki üstü çizili zil düğmesini kullanın.
@@ -500,7 +500,7 @@ The closed island stays a thin line; hover it to see the music	Kapalı ada ince 
 Song title on the closed island	Kapalı adada şarkı adı
 Wider while music plays, with the title and artist beside the cover	Müzik çalarken daha geniş; kapağın yanında şarkı adı ve sanatçı
 The dock sits in the middle of this edge	Dock bu kenarın ortasında durur
-The last ones show here	Son kullanılanlar burada görünür
+The last ones show here	Son ekran görüntüleri burada görünür
 The link didn't answer: check the internet connection, or copy it again.	Bağlantı yanıt vermedi: internet bağlantısını denetleyin veya yeniden kopyalayın.
 The notch already shows the time when nothing is playing	Hiçbir şey çalmıyorken çentik zaten saati gösterir
 The picture service didn't answer	Resim hizmeti yanıt vermedi
