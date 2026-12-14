@@ -133,6 +133,15 @@ fn local_page(lang: Lang, query: &str) -> Option<&'static str> {
         q = q.replace("i\u{307}", "i");
     }
     match (lang, q.as_str()) {
+        (Lang::Ko, "프로그램 제거") => Some("Installed apps"),
+        (Lang::Ko, "해상도") => Some("Display"),
+        (Lang::Ko, "다크 모드") => Some("Colors"),
+        (Lang::Ko, "바탕 화면 배경") => Some("Background"),
+        (Lang::Ko, "오디오 출력") => Some("Sound"),
+        (Lang::Ko, "무선 네트워크") => Some("Wi-Fi"),
+        (Lang::Ko, "배터리 절약") => Some("Power and battery"),
+        (Lang::Ko, "글자 크기") => Some("Text size"),
+        (Lang::Ko, "시간대") => Some("Date and time"),
         (Lang::Ja, "アンインストール") => Some("Installed apps"),
         (Lang::Ja, "解像度") => Some("Display"),
         (Lang::Ja, "ダークモード") => Some("Colors"),
@@ -374,5 +383,13 @@ mod tests {
         assert_eq!(page("アンインストール"), Target::Page("ms-settings:appsfeatures"));
         assert_eq!(page("解像度"), Target::Page("ms-settings:display"));
         assert_eq!(page("タイムゾーン"), Target::Page("ms-settings:dateandtime"));
+    }
+
+    #[test]
+    fn ko_phrases_open_the_expected_settings_pages() {
+        let page = |q| rank_in(&[], &[], q, Lang::Ko)[0].target.clone();
+        assert_eq!(page("프로그램 제거"), Target::Page("ms-settings:appsfeatures"));
+        assert_eq!(page("해상도"), Target::Page("ms-settings:display"));
+        assert_eq!(page("시간대"), Target::Page("ms-settings:dateandtime"));
     }
 }
