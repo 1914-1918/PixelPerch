@@ -37,6 +37,9 @@ fn is_date(text: &str) -> bool {
 
 /// The answer as written in the result row: no needless zeros.
 pub fn shown(v: f64) -> String {
+    if v != 0.0 && v.abs() < 1e-10 {
+        return format!("{v:e}");
+    }
     // Scaling first can add a fractional part to an exact integer.
     let text = format!("{v:.10}");
     let text = text.trim_end_matches('0').trim_end_matches('.');
@@ -272,5 +275,13 @@ mod tests {
         for s in ["2e3", "3e + 2", "2e- + 1", "1e999+2", "2e3e4+1"] {
             assert_eq!(eval(s), None, "{s}");
         }
+    }
+
+    #[test]
+    fn tiny_results_can_be_copied_back_into_a_sum() {
+        assert_eq!(shown(1e-12), "1e-12");
+        assert_eq!(shown(-1e-12), "-1e-12");
+        assert_eq!(eval(&format!("{}*1e12", shown(1e-12))), Some(1.0));
+        assert_eq!(shown(1e-10), "0.0000000001");
     }
 }
