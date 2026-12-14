@@ -64,7 +64,9 @@ impl Text {
     /// Pasted text: line ends as ours, and nothing that can't be seen.
     pub fn insert(&mut self, s: &str) {
         let s: String = s.replace("\r\n", "\n").replace('\r', "\n").chars().filter(|c| matches!(c, '\n' | '\t') || !c.is_control()).collect();
-        self.replace(self.selection(), &s, false);
+        if !s.is_empty() {
+            self.replace(self.selection(), &s, false);
+        }
     }
 
     /// Takes the selection away, or the character (or word) before the caret.
@@ -262,5 +264,16 @@ mod tests {
         let mut t = Text::new(s);
         t.go_to(3, false);
         assert_eq!(t.caret(), 1);
+    }
+
+    #[test]
+    fn empty_or_filtered_clipboard_data_does_not_cut_the_selection() {
+        let mut t = Text::new("tea 🍵");
+        t.select_all();
+        for s in ["", "\u{0}\u{7}\u{1b}"] {
+            t.insert(s);
+            assert_eq!(t.selected(), "tea 🍵");
+            assert!(!t.undo());
+        }
     }
 }
