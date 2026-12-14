@@ -146,22 +146,19 @@ pub fn is_protected(image: &str) -> bool {
 
 /// Engine instance name -> its engine type (`..._engtype_3D` -> `3D`).
 fn engine_type(instance: &str) -> Option<&str> {
-    instance.rsplit_once("_engtype_").map(|(_, t)| t)
+    instance.rsplit_once("_engtype_").map(|(_, t)| t).filter(|t| !t.trim().is_empty())
 }
 
 /// GPU % as Task Manager shows it: utilisation summed per engine type,
 /// then the busiest type. None when there are no engine counters.
 pub fn gpu_percent(instances: &[(String, f64)]) -> Option<f32> {
-    if instances.is_empty() {
-        return None;
-    }
     let mut per_type: HashMap<&str, f64> = HashMap::new();
     for (name, v) in instances {
         if let Some(t) = engine_type(name) {
             *per_type.entry(t).or_default() += v;
         }
     }
-    let busiest = per_type.values().copied().fold(0.0, f64::max);
+    let busiest = per_type.values().copied().reduce(f64::max)?;
     Some(busiest.min(100.0) as f32)
 }
 
@@ -289,5 +286,11 @@ mod tests {
         ];
         assert!(!luid_busy(&inst, 0xD5A1));
         assert!(luid_busy(&inst, 0x11ABC));
+    }
+
+    #[test]
+    fn missing_engine_names_do_not_report_zero_usage() {
+        assert_eq!(gpu_percent(&[("_Total".into(), 18.0), ("x_engtype_".into(), 5.0)]), None);
+        assert_eq!(gpu_percent(&[("x_engtype_3D".into(), 0.0)]), Some(0.0));
     }
 }
