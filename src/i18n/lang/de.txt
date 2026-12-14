@@ -684,19 +684,19 @@ Add your own	Eigene hinzufügen
 Apps show up here once they play something.	Apps erscheinen hier, sobald sie etwas abspielen.
 Assistants	Assistenten
 Automatic	Automatisch
-Click one to show or hide it in the AI tab	Klicken Sie auf einen, um ihn im KI-Tab ein- oder auszublenden
+Click one to show or hide it in the AI tab	Klicken Sie auf einen Assistenten, um ihn im KI-Tab ein- oder auszublenden
 Click to add	Zum Hinzufügen klicken
-It is in the AI tab already.	Er ist schon im KI-Tab.
+It is in the AI tab already.	Dieser Assistent ist schon im KI-Tab.
 Looking for apps on this PC…	Suche Apps auf diesem PC…
 No AI apps found on this PC.	Keine KI-Apps auf diesem PC gefunden.
 Nothing to do	Nichts zu tun
 Or copy a website's link or a program's path, then press Paste link.	Oder kopieren Sie den Link einer Website oder den Pfad eines Programms und klicken Sie dann auf „Link einfügen“.
-Player to follow	Player, dem gefolgt wird
-The AI tab is full: hide one to add another.	Der KI-Tab ist voll: Blenden Sie einen aus, um einen weiteren hinzuzufügen.
+Player to follow	Bevorzugter Player
+The AI tab is full: hide one to add another.	Der KI-Tab ist voll. Blenden Sie zuerst einen Assistenten aus.
 The clipboard has no link or program path.	Die Zwischenablage enthält keinen Link und keinen Programmpfad.
-The one playing	Der gerade spielt
+The one playing	Aktiver Player
 Website	Website
-When several apps have music, the island shows this one	Wenn mehrere Apps Musik haben, zeigt die Insel diese
+When several apps have music, the island shows this one	Wenn mehrere Apps Musik abspielen, zeigt die Insel diesen Player an
 Which assistants the AI tab shows	Welche Assistenten der KI-Tab zeigt
 Pop up when Windows' banners are off	Pop-ups auch ohne Windows-Banner
 Turn off an app's banners in Windows to see it only here	Deaktivieren Sie die Banner der App in Windows, um ihre Hinweise nur in der Insel zu sehen

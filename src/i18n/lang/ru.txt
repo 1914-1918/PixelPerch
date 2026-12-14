@@ -684,19 +684,19 @@ Add your own	Добавить свои
 Apps show up here once they play something.	Приложения появятся здесь, когда что-то воспроизведут.
 Assistants	Ассистенты
 Automatic	Автоматически
-Click one to show or hide it in the AI tab	Нажмите, чтобы показать или скрыть его во вкладке ИИ
+Click one to show or hide it in the AI tab	Нажмите на ассистента, чтобы показать или скрыть его на вкладке ИИ
 Click to add	Нажмите, чтобы добавить
-It is in the AI tab already.	Он уже есть во вкладке ИИ.
+It is in the AI tab already.	Этот ассистент уже на вкладке ИИ.
 Looking for apps on this PC…	Поиск приложений на этом ПК…
 No AI apps found on this PC.	ИИ-приложения на этом ПК не найдены.
 Nothing to do	Задач нет
 Or copy a website's link or a program's path, then press Paste link.	Или скопируйте ссылку на сайт или путь к программе и нажмите «Вставить ссылку».
-Player to follow	Какой плеер показывать
-The AI tab is full: hide one to add another.	Вкладка ИИ заполнена: скройте один, чтобы добавить другой.
+Player to follow	Предпочитаемый плеер
+The AI tab is full: hide one to add another.	Вкладка ИИ заполнена. Чтобы добавить ассистента, скройте другого.
 The clipboard has no link or program path.	В буфере обмена нет ссылки или пути к программе.
-The one playing	Тот, что играет
+The one playing	Активный плеер
 Website	Сайт
-When several apps have music, the island shows this one	Когда музыка есть в нескольких приложениях, остров показывает это
+When several apps have music, the island shows this one	Если музыку воспроизводят несколько приложений, на острове виден выбранный плеер
 Which assistants the AI tab shows	Какие ассистенты показывает вкладка ИИ
 Pop up when Windows' banners are off	Показывать уведомления и без баннеров Windows
 Turn off an app's banners in Windows to see it only here	Отключите баннеры приложения в Windows, чтобы видеть уведомления только на острове
