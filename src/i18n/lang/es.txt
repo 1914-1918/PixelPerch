@@ -302,7 +302,7 @@ Not supported on this Windows build	No compatible con esta compilación de Windo
 Not there now	Ya no está ahí
 Notch	Muesca
 Notes	Notas
-Nothing came out of that file	No salió nada de ese archivo
+Nothing came out of that file	La conversión no generó ningún archivo
 Nothing copied yet	Aún no has copiado nada
 Nothing counted here yet	Aún no hay nada contado aquí
 Nothing on this day	Nada este día
@@ -488,7 +488,7 @@ Theme, shape and size of the island	Tema, forma y tamaño de la isla
 Themes	Temas
 Then go to another folder or app and drag them out again	Luego ve a otra carpeta o aplicación y arrástralos fuera
 There is no room for the pictures	No hay espacio para las imágenes
-There is no room to work in	No hay espacio para trabajar
+There is no room to work in	No se pudo crear la carpeta temporal
 There is no update	No hay actualizaciones
 There is no wallpaper of your own to go back to	No hay ningún fondo de pantalla tuyo al que volver
 These never pop up	Estas nunca aparecen
