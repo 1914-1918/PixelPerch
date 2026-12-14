@@ -691,12 +691,12 @@ Looking for apps on this PC…	Поиск приложений на этом П�
 No AI apps found on this PC.	ИИ-приложения на этом ПК не найдены.
 Nothing to do	Задач нет
 Or copy a website's link or a program's path, then press Paste link.	Или скопируйте ссылку на сайт или путь к программе и нажмите «Вставить ссылку».
-Player to follow	Какой плеер показывать
+Player to follow	Предпочитаемый плеер
 The AI tab is full: hide one to add another.	Вкладка ИИ заполнена: скройте один, чтобы добавить другой.
 The clipboard has no link or program path.	В буфере обмена нет ссылки или пути к программе.
-The one playing	Тот, что играет
+The one playing	Активный плеер
 Website	Сайт
-When several apps have music, the island shows this one	Когда музыка есть в нескольких приложениях, остров показывает это
+When several apps have music, the island shows this one	Если музыку воспроизводят несколько приложений, на острове виден выбранный плеер
 Which assistants the AI tab shows	Какие ассистенты показывает вкладка ИИ
 Pop up when Windows' banners are off	Показывать, даже если баннеры Windows выключены
 Turn off an app's banners in Windows to see it only here	Выключите баннеры приложения в Windows, чтобы видеть его только здесь
