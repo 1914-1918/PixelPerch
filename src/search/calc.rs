@@ -51,6 +51,10 @@ struct Sum {
     worked: bool,
 }
 
+fn finite(v: f64) -> Option<f64> {
+    v.is_finite().then_some(v)
+}
+
 impl Sum {
     fn skip_spaces(&mut self) {
         while self.chars.get(self.at).is_some_and(|c| c.is_whitespace()) {
@@ -78,7 +82,7 @@ impl Sum {
         let mut v = self.term()?;
         while let Some(op) = self.eat(&['+', '-']) {
             let r = self.term()?;
-            v = if op == '+' { v + r } else { v - r };
+            v = finite(if op == '+' { v + r } else { v - r })?;
             self.worked = true;
         }
         Some(v)
@@ -88,14 +92,14 @@ impl Sum {
         let mut v = self.unary()?;
         while let Some(op) = self.eat(&['*', 'x', 'X', '×', '/', '÷']) {
             let r = self.unary()?;
-            v = if matches!(op, '/' | '÷') {
+            v = finite(if matches!(op, '/' | '÷') {
                 if r == 0.0 {
                     return None;
                 }
                 v / r
             } else {
                 v * r
-            };
+            })?;
             self.worked = true;
         }
         Some(v)
@@ -116,7 +120,7 @@ impl Sum {
             return Some(base);
         }
         self.worked = true;
-        Some(base.powf(self.unary()?))
+        finite(base.powf(self.unary()?))
     }
 
     fn percent(&mut self) -> Option<f64> {
@@ -139,7 +143,7 @@ impl Sum {
         while self.peek().is_some_and(|c| c.is_ascii_digit() || c == '.') {
             self.at += 1;
         }
-        self.chars[start..self.at].iter().collect::<String>().parse().ok()
+        finite(self.chars[start..self.at].iter().collect::<String>().parse().ok()?)
     }
 }
 
@@ -222,5 +226,13 @@ mod tests {
         for input in ["(1/0)^0", "1/(2÷0)", "1/(-0)", "(0/0)^0"] {
             assert_eq!(eval(input), None, "{input}");
         }
+    }
+
+    #[test]
+    fn invalid_powers_and_overflow_do_not_disappear_in_later_steps() {
+        for input in ["((-1)^0.5)^0", "1/(10^999)", "1/(10^200 * 10^200)", "1/(10^308 + 10^308)"] {
+            assert_eq!(eval(input), None, "{input}");
+        }
+        assert_eq!(eval(&format!("1/{}", "9".repeat(400))), None);
     }
 }
