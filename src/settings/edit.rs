@@ -28,8 +28,18 @@ pub fn set_value(text: &str, table: &str, key: &str, value: &str) -> String {
         out.push_str(&format!("[{table}]{nl}{entry}{nl}"));
         return out;
     };
-    let end = lines[start..].iter().position(|l| is_header(l)).map_or(lines.len(), |i| start + i);
-    let found = (start..end).find(|&i| key_of(&lines[i]) == Some(key));
+    let mut end = start;
+    let mut found = None;
+    while end < lines.len() && !is_header(&lines[end]) {
+        if let Some(k) = key_of(&lines[end]) {
+            if k == key {
+                found = Some(end);
+                break;
+            }
+            end = value_end(&lines, end);
+        }
+        end += 1;
+    }
     match found {
         Some(i) => {
             let last = value_end(&lines, i);
@@ -224,5 +234,11 @@ mod tests {
     fn escaped_quotes_and_backslashes_do_not_change_bracket_depth() {
         let t = "items = [\n  \"a\\\"]\",\n  \"tail\\\\\", # ]\n]\nkeep = 1\n";
         assert_eq!(set_value(t, "", "items", "[]"), "items = []\nkeep = 1\n");
+    }
+
+    #[test]
+    fn nested_array_rows_are_not_table_headers() {
+        let t = "[a]\nrows = [\n  [1, 2],\n  [3, 4],\n]\nx = 2\n[b]\nx = 7\n";
+        assert_eq!(set_value(t, "a", "x", "5"), t.replacen("x = 2", "x = 5", 1));
     }
 }
