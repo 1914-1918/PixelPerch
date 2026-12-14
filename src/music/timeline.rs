@@ -44,7 +44,7 @@ pub fn pick_session(list: &[SessionState], current: Option<&str>) -> Option<usiz
         list.iter()
             .enumerate()
             .filter(|(_, s)| !playing_only || s.playing)
-            .max_by_key(|(_, s)| s.last_active_ms)
+            .max_by_key(|(_, s)| (s.last_active_ms, current == Some(s.id.as_str())))
             .map(|(i, _)| i)
     };
     most_recent(true)
@@ -202,5 +202,15 @@ mod tests {
         assert_eq!(estimate_position(&snap(false, pos, 0, 0, 1.0), 5), pos);
         assert_eq!(estimate_position(&snap(true, pos, 0, 0, 0.5), 3), pos + 1);
         assert_eq!(estimate_position(&snap(true, u64::MAX - 1, 0, 0, 2.0), 3), u64::MAX);
+    }
+
+    #[test]
+    fn the_current_player_wins_a_tie_regardless_of_enumeration_order() {
+        let mut players = [s("music", true, 80), s("browser", true, 80)];
+        assert_eq!(pick_session(&players, Some("music")), Some(0));
+        players.reverse();
+        assert_eq!(pick_session(&players, Some("music")), Some(1));
+        players[0].last_active_ms += 1;
+        assert_eq!(pick_session(&players, Some("music")), Some(0));
     }
 }
