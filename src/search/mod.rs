@@ -133,6 +133,15 @@ fn local_page(lang: Lang, query: &str) -> Option<&'static str> {
         q = q.replace("i\u{307}", "i");
     }
     match (lang, q.as_str()) {
+        (Lang::Vi, "gỡ ứng dụng") => Some("Installed apps"),
+        (Lang::Vi, "độ phân giải") => Some("Display"),
+        (Lang::Vi, "chế độ tối") => Some("Colors"),
+        (Lang::Vi, "hình nền máy tính") => Some("Background"),
+        (Lang::Vi, "đầu ra âm thanh") => Some("Sound"),
+        (Lang::Vi, "mạng không dây") => Some("Wi-Fi"),
+        (Lang::Vi, "tiết kiệm pin") => Some("Power and battery"),
+        (Lang::Vi, "cỡ chữ") => Some("Text size"),
+        (Lang::Vi, "múi giờ") => Some("Date and time"),
         (Lang::Ru, "удалить программу") => Some("Installed apps"),
         (Lang::Ru, "разрешение экрана") => Some("Display"),
         (Lang::Ru, "тёмная тема") => Some("Colors"),
@@ -408,5 +417,13 @@ mod tests {
         assert_eq!(page("удалить программу"), Target::Page("ms-settings:appsfeatures"));
         assert_eq!(page("разрешение экрана"), Target::Page("ms-settings:display"));
         assert_eq!(page("часовой пояс"), Target::Page("ms-settings:dateandtime"));
+    }
+
+    #[test]
+    fn vi_phrases_open_the_expected_settings_pages() {
+        let page = |q| rank_in(&[], &[], q, Lang::Vi)[0].target.clone();
+        assert_eq!(page("gỡ ứng dụng"), Target::Page("ms-settings:appsfeatures"));
+        assert_eq!(page("độ phân giải"), Target::Page("ms-settings:display"));
+        assert_eq!(page("múi giờ"), Target::Page("ms-settings:dateandtime"));
     }
 }
