@@ -491,7 +491,7 @@ There is no room for the pictures	사진을 저장할 공간이 없습니다
 There is no room to work in	작업할 공간이 없습니다
 There is no update	업데이트가 없습니다
 There is no wallpaper of your own to go back to	되돌릴 기존 배경 화면이 없습니다
-These never pop up	팝업으로 표시되지 않는 앱
+These never pop up	이 앱의 알림은 아일랜드에 팝업으로 표시되지 않습니다
 Thin line	얇은 선
 Thin line thickness	얇은 선 두께
 This file can't be made into that format	이 파일은 해당 형식으로 변환할 수 없습니다
@@ -698,8 +698,8 @@ The one playing	재생 중인 것
 Website	웹사이트
 When several apps have music, the island shows this one	여러 앱에 음악이 있을 때 아일랜드가 이것을 표시합니다
 Which assistants the AI tab shows	AI 탭에 표시할 어시스턴트
-Pop up when Windows' banners are off	Windows 배너가 꺼져 있어도 팝업
-Turn off an app's banners in Windows to see it only here	앱의 배너를 Windows에서 끄면 여기에서만 표시됩니다
+Pop up when Windows' banners are off	Windows 알림 배너를 꺼도 팝업 표시
+Turn off an app's banners in Windows to see it only here	아일랜드에서만 알림을 보려면 Windows에서 해당 앱의 알림 배너를 끄세요
 Support PixelPerch	PixelPerch 후원하기
 Start on the dock	독에 시작 단추
 Off: the Windows key still opens Start	끄기: Windows 키로 계속 시작을 열 수 있습니다
