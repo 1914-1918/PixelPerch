@@ -205,7 +205,7 @@ It couldn't be saved	No se pudo guardar la captura
 It couldn't be started: {}	No se pudo iniciar: {}
 It is in {}	Está en {}
 It starts with Windows, for this account only.	Se inicia con Windows, solo en esta cuenta.
-It stays on your PC. Off in Settings, Tabs.	Se queda en tu PC. Desactívalo en Configuración, Pestañas.
+It stays on your PC. Off in Settings, Tabs.	Los datos se guardan en tu PC. Desactiva el registro en Configuración › Pestañas.
 Items to keep	Elementos que guardar
 Its settings and history are gone too.	Su configuración y su historial también se han eliminado.
 Its settings are kept for the next time.	Su configuración se guarda para la próxima vez.
@@ -304,7 +304,7 @@ Notch	Muesca
 Notes	Notas
 Nothing came out of that file	La conversión no generó ningún archivo
 Nothing copied yet	Aún no has copiado nada
-Nothing counted here yet	Aún no hay nada contado aquí
+Nothing counted here yet	Aún no se ha registrado tiempo de pantalla
 Nothing on this day	Nada este día
 Nothing playing	No suena nada
 Notification access is off	El acceso a notificaciones está desactivado
@@ -318,7 +318,7 @@ Notifications: set up	Notificaciones: configuradas
 Ocean	Océano
 Of the words in the island, the dock and Settings	De los textos de la isla, el dock y Configuración
 Off	Desactivado
-Off: nothing is counted. It never leaves your PC.	Desactivado: no se cuenta nada. Nunca sale de tu PC.
+Off: nothing is counted. It never leaves your PC.	Si desactivas la pestaña, no se registra el tiempo de pantalla. Los datos se quedan en tu PC.
 Office couldn't be started	No se pudo iniciar Office
 Office couldn't convert that file	Office no pudo convertir ese archivo
 Office took too long	Office tardó demasiado
@@ -491,7 +491,7 @@ There is no room for the pictures	No hay espacio para las imágenes
 There is no room to work in	No se pudo crear la carpeta temporal
 There is no update	No hay actualizaciones
 There is no wallpaper of your own to go back to	No hay ningún fondo de pantalla tuyo al que volver
-These never pop up	Estas nunca aparecen
+These never pop up	Las notificaciones de estas apps no se despliegan en la isla
 Thin line	Línea fina
 Thin line thickness	Grosor de la línea fina
 This file can't be made into that format	Este archivo no se puede convertir a ese formato
@@ -698,8 +698,8 @@ The one playing	El que suena
 Website	Sitio web
 When several apps have music, the island shows this one	Cuando varias apps tienen música, la isla muestra esta
 Which assistants the AI tab shows	Qué asistentes muestra la pestaña IA
-Pop up when Windows' banners are off	Mostrar aunque los banners de Windows estén desactivados
-Turn off an app's banners in Windows to see it only here	Desactiva los banners de una app en Windows para verla solo aquí
+Pop up when Windows' banners are off	Mostrar avisos aunque Windows no muestre banners
+Turn off an app's banners in Windows to see it only here	Desactiva los banners de la app en Windows para ver sus avisos solo en la isla
 Support PixelPerch	Apoyar PixelPerch
 Start on the dock	Inicio en el dock
 Off: the Windows key still opens Start	Desactivado: la tecla Windows sigue abriendo Inicio

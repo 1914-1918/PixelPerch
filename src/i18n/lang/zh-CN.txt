@@ -205,7 +205,7 @@ It couldn't be saved	无法保存截图
 It couldn't be started: {}	无法启动：{}
 It is in {}	位于 {}
 It starts with Windows, for this account only.	仅对此帐户随 Windows 启动。
-It stays on your PC. Off in Settings, Tabs.	数据只保存在你的电脑上。可在“设置 › 标签页”中关闭。
+It stays on your PC. Off in Settings, Tabs.	数据仅保存在本机。可在“设置 › 标签页”中关闭统计。
 Items to keep	保留项目数
 Its settings and history are gone too.	其设置和历史记录也已删除。
 Its settings are kept for the next time.	其设置已保留，供下次使用。
@@ -304,7 +304,7 @@ Notch	刘海
 Notes	笔记
 Nothing came out of that file	转换后未生成文件
 Nothing copied yet	尚未复制任何内容
-Nothing counted here yet	这里尚未统计任何内容
+Nothing counted here yet	尚未记录屏幕使用时间
 Nothing on this day	这一天没有日程
 Nothing playing	未在播放
 Notification access is off	通知访问权限已关闭
@@ -318,7 +318,7 @@ Notifications: set up	通知：已设置
 Ocean	海洋
 Of the words in the island, the dock and Settings	灵动岛、程序坞和设置中的文字
 Off	关
-Off: nothing is counted. It never leaves your PC.	关：不统计任何内容。数据绝不会离开你的电脑。
+Off: nothing is counted. It never leaves your PC.	关闭此标签页后将停止统计屏幕使用时间。数据仅保存在本机。
 Office couldn't be started	无法启动 Office
 Office couldn't convert that file	Office 无法转换该文件
 Office took too long	Office 耗时过长
@@ -491,7 +491,7 @@ There is no room for the pictures	没有空间存放图片
 There is no room to work in	无法创建临时文件夹
 There is no update	没有可用更新
 There is no wallpaper of your own to go back to	没有可恢复的你自己的壁纸
-These never pop up	这些应用的通知永不弹出
+These never pop up	这些应用的通知不会在灵动岛弹出
 Thin line	细线
 Thin line thickness	细线粗细
 This file can't be made into that format	此文件无法转换为该格式
@@ -698,8 +698,8 @@ The one playing	正在播放的那个
 Website	网站
 When several apps have music, the island shows this one	多个应用都有音乐时，岛显示这一个
 Which assistants the AI tab shows	AI 标签页显示哪些助手
-Pop up when Windows' banners are off	即使 Windows 横幅已关闭也弹出
-Turn off an app's banners in Windows to see it only here	在 Windows 中关闭某个应用的横幅，即可只在这里看到它
+Pop up when Windows' banners are off	关闭 Windows 通知横幅后仍弹出提醒
+Turn off an app's banners in Windows to see it only here	在 Windows 中关闭该应用的通知横幅，即可只在灵动岛查看提醒
 Support PixelPerch	支持 PixelPerch
 Start on the dock	在程序坞上显示“开始”
 Off: the Windows key still opens Start	关闭：仍可用 Windows 键打开“开始”

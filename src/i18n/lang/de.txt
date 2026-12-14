@@ -205,7 +205,7 @@ It couldn't be saved	Der Screenshot konnte nicht gespeichert werden
 It couldn't be started: {}	Konnte nicht gestartet werden: {}
 It is in {}	Befindet sich in {}
 It starts with Windows, for this account only.	Startet mit Windows, nur für dieses Konto.
-It stays on your PC. Off in Settings, Tabs.	Bleibt auf Ihrem PC. Abschaltbar unter Einstellungen, Tabs.
+It stays on your PC. Off in Settings, Tabs.	Daten bleiben auf Ihrem PC. Abschalten unter Einstellungen › Tabs.
 Items to keep	Elemente behalten
 Its settings and history are gone too.	Einstellungen und Verlauf wurden ebenfalls entfernt.
 Its settings are kept for the next time.	Die Einstellungen bleiben für das nächste Mal erhalten.
@@ -304,7 +304,7 @@ Notch	Notch
 Notes	Notizen
 Nothing came out of that file	Die Konvertierung hat keine Datei erzeugt
 Nothing copied yet	Noch nichts kopiert
-Nothing counted here yet	Hier wurde noch nichts gezählt
+Nothing counted here yet	Noch keine Bildschirmzeit erfasst
 Nothing on this day	Nichts an diesem Tag
 Nothing playing	Keine Wiedergabe
 Notification access is off	Benachrichtigungszugriff ist aus
@@ -318,7 +318,7 @@ Notifications: set up	Benachrichtigungen: eingerichtet
 Ocean	Ozean
 Of the words in the island, the dock and Settings	Der Texte in Insel, Dock und Einstellungen
 Off	Aus
-Off: nothing is counted. It never leaves your PC.	Aus: Es wird nichts gezählt. Nichts verlässt Ihren PC.
+Off: nothing is counted. It never leaves your PC.	Bei ausgeschaltetem Tab wird keine Bildschirmzeit erfasst. Die Daten bleiben auf Ihrem PC.
 Office couldn't be started	Office konnte nicht gestartet werden
 Office couldn't convert that file	Office konnte die Datei nicht konvertieren
 Office took too long	Office hat zu lange gebraucht
@@ -491,7 +491,7 @@ There is no room for the pictures	Kein Platz für die Bilder
 There is no room to work in	Temporärer Ordner konnte nicht erstellt werden
 There is no update	Kein Update vorhanden
 There is no wallpaper of your own to go back to	Kein eigener Hintergrund zum Wiederherstellen
-These never pop up	Diese erscheinen nie
+These never pop up	Für diese Apps erscheinen keine Pop-ups in der Insel
 Thin line	Dünne Linie
 Thin line thickness	Dicke der Linie
 This file can't be made into that format	Diese Datei kann nicht in dieses Format umgewandelt werden
@@ -698,8 +698,8 @@ The one playing	Der gerade spielt
 Website	Website
 When several apps have music, the island shows this one	Wenn mehrere Apps Musik haben, zeigt die Insel diese
 Which assistants the AI tab shows	Welche Assistenten der KI-Tab zeigt
-Pop up when Windows' banners are off	Auch bei ausgeschalteten Windows-Bannern einblenden
-Turn off an app's banners in Windows to see it only here	Schalten Sie die Banner einer App in Windows aus, um sie nur hier zu sehen
+Pop up when Windows' banners are off	Pop-ups auch ohne Windows-Banner
+Turn off an app's banners in Windows to see it only here	Deaktivieren Sie die Banner der App in Windows, um ihre Hinweise nur in der Insel zu sehen
 Support PixelPerch	PixelPerch unterstützen
 Start on the dock	Start auf dem Dock
 Off: the Windows key still opens Start	Aus: Die Windows-Taste öffnet Start weiterhin
