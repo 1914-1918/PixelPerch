@@ -201,7 +201,7 @@ Into another format	В другой формат
 Island	Остров
 Island in the music's colour	Остров в цвет музыки
 It couldn't be put in that folder: {}	Не удалось поместить в эту папку: {}
-It couldn't be saved	Не удалось сохранить
+It couldn't be saved	Не удалось сохранить снимок экрана
 It couldn't be started: {}	Не удалось запустить: {}
 It is in {}	Расположение: {}
 It starts with Windows, for this account only.	Запускается вместе с Windows, только для этой учетной записи.
@@ -285,7 +285,7 @@ No networks found	Сети не найдены
 No output device	Нет устройства вывода
 No paired devices	Нет сопряженных устройств
 No place by that name	Место с таким названием не найдено
-No screenshot	Нет снимка экрана
+No screenshot	Не удалось сделать снимок
 No sound device	Нет звукового устройства
 No wireless displays found	Беспроводные дисплеи не найдены
 None. Use the bell-off button on a notification to mute its app.	Нет. Чтобы заглушить приложение, нажмите кнопку с перечеркнутым колокольчиком в его уведомлении.
@@ -474,7 +474,7 @@ That link gives a web page, not a calendar: copy the secret (iCal) address.	Эт
 That picture couldn't be written	Не удалось записать изображение
 That time is over	Это время уже прошло
 The dock sits in the middle of this edge	Док располагается посередине этого края
-The last ones show here	Здесь показываются последние
+The last ones show here	Здесь появятся последние снимки экрана
 The link didn't answer: check the internet connection, or copy it again.	Ссылка не отвечает: проверьте подключение к Интернету или скопируйте ее снова.
 The notch already shows the time when nothing is playing	Вырез и так показывает время, когда ничего не играет
 The picture service didn't answer	Сервис изображений не ответил
