@@ -115,4 +115,15 @@ mod tests {
         b.update(&[changed]);
         assert_eq!(b.count(&["mail".into()]), 0);
     }
+
+    #[test]
+    fn opening_a_group_only_clears_notifications_for_its_own_ids() {
+        let mut b = Badges::default();
+        let group = ["client".into(), "client!mail".into()];
+        b.update(&[note(1, "client"), note(2, "Client!Mail"), note(3, "other")]);
+        assert_eq!(b.count(&group), 2);
+        b.saw(&group);
+        assert_eq!(b.count(&group), 0);
+        assert_eq!(b.count(&["other".into()]), 1);
+    }
 }
