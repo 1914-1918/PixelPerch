@@ -691,12 +691,12 @@ Looking for apps on this PC…	この PC のアプリを探しています…
 No AI apps found on this PC.	この PC に AI アプリは見つかりませんでした。
 Nothing to do	やることはありません
 Or copy a website's link or a program's path, then press Paste link.	または Web サイトのリンクかプログラムのパスをコピーして「リンクを貼り付け」を押してください。
-Player to follow	追従するプレーヤー
+Player to follow	優先するプレーヤー
 The AI tab is full: hide one to add another.	AI タブがいっぱいです。追加するには 1 つを非表示にしてください。
 The clipboard has no link or program path.	クリップボードにリンクやプログラムのパスがありません。
-The one playing	再生中のもの
+The one playing	再生中のアプリ
 Website	Web サイト
-When several apps have music, the island shows this one	複数のアプリで音楽があるとき、アイランドはこれを表示します
+When several apps have music, the island shows this one	複数のアプリで音楽を再生しているときに、アイランドに表示するプレーヤーを選びます
 Which assistants the AI tab shows	AI タブに表示するアシスタント
 Pop up when Windows' banners are off	Windows のバナーがオフでもポップアップ
 Turn off an app's banners in Windows to see it only here	アプリのバナーを Windows でオフにすると、ここだけに表示されます
