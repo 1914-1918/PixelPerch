@@ -134,7 +134,7 @@ pub fn clean_terms(title: &str, artist: &str) -> (String, String) {
         t = left.trim().to_string();
     }
     let mut a = artist.trim().trim_end_matches(" - Topic").to_string();
-    if a.to_ascii_lowercase().ends_with("vevo") {
+    if a.len() > 4 && a.to_ascii_lowercase().ends_with("vevo") {
         a.truncate(a.len() - 4);
         a = a.trim().to_string();
     }
@@ -289,6 +289,13 @@ mod tests {
         let (song, artist) = clean_terms("Ada — June - Live (Official Audio)", "channel");
         assert_eq!(artist, "Ada");
         assert_eq!(song, "June - Live");
+    }
+
+    #[test]
+    fn a_suffix_without_an_artist_does_not_make_the_query_empty() {
+        assert_eq!(clean_terms("Song [HD]", "VEVO"), ("Song".into(), "VEVO".into()));
+        assert_eq!(clean_terms("Song", "AdaVeVo"), ("Song".into(), "Ada".into()));
+        assert_eq!(clean_terms("Song", "Ada - Topic"), ("Song".into(), "Ada".into()));
     }
 }
 
