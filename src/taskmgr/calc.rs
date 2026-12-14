@@ -167,10 +167,16 @@ pub fn gpu_percent(instances: &[(String, f64)]) -> Option<f32> {
 
 /// Whether any engine on the adapter with this LUID low part is doing work.
 pub fn luid_busy(instances: &[(String, f64)], luid_low: u32) -> bool {
-    let tag = format!("_0x{luid_low:08x}_");
-    instances
-        .iter()
-        .any(|(name, v)| *v > 0.0 && name.to_ascii_lowercase().contains(&tag))
+    instances.iter().any(|(name, v)| *v > 0.0 && adapter(name).is_some_and(|(_, low)| low == luid_low))
+}
+
+fn adapter(name: &str) -> Option<(u32, u32)> {
+    let hex = |s: &str| {
+        let digits = s.strip_prefix("0x").or_else(|| s.strip_prefix("0X"))?;
+        u32::from_str_radix(digits, 16).ok()
+    };
+    let mut fields = name.split_once("_luid_")?.1.split('_');
+    Some((hex(fields.next()?)?, hex(fields.next()?)?))
 }
 
 #[cfg(test)]
@@ -304,5 +310,13 @@ mod tests {
             assert_eq!(gpu_percent(&[(name.clone(), bad)]), None);
             assert_eq!(gpu_percent(&[(name.clone(), bad), (name.clone(), 24.0)]), Some(24.0));
         }
+    }
+
+    #[test]
+    fn the_high_half_of_an_adapter_id_is_not_its_low_half() {
+        let inst = [("pid_1_luid_0x000000AB_0x00000012_phys_0_eng_0_engtype_3D".into(), 5.0)];
+        assert!(!luid_busy(&inst, 0xab));
+        assert!(luid_busy(&inst, 0x12));
+        assert!(luid_busy(&[("pid_1_luid_0x0_0Xab_phys_0_eng_0_engtype_3D".into(), 1.0)], 0xab));
     }
 }
