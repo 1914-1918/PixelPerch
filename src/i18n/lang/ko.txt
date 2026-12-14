@@ -691,12 +691,12 @@ Looking for apps on this PC…	이 PC에서 앱을 찾는 중…
 No AI apps found on this PC.	이 PC에서 AI 앱을 찾지 못했습니다.
 Nothing to do	할 일이 없습니다
 Or copy a website's link or a program's path, then press Paste link.	또는 웹사이트 링크나 프로그램 경로를 복사한 다음 링크 붙여넣기를 누르세요.
-Player to follow	따라갈 플레이어
+Player to follow	우선 표시할 플레이어
 The AI tab is full: hide one to add another.	AI 탭이 가득 찼습니다. 추가하려면 하나를 숨기세요.
 The clipboard has no link or program path.	클립보드에 링크나 프로그램 경로가 없습니다.
-The one playing	재생 중인 것
+The one playing	재생 중인 앱
 Website	웹사이트
-When several apps have music, the island shows this one	여러 앱에 음악이 있을 때 아일랜드가 이것을 표시합니다
+When several apps have music, the island shows this one	여러 앱에서 음악을 재생할 때 아일랜드에 표시할 플레이어를 선택합니다
 Which assistants the AI tab shows	AI 탭에 표시할 어시스턴트
 Pop up when Windows' banners are off	Windows 배너가 꺼져 있어도 팝업
 Turn off an app's banners in Windows to see it only here	앱의 배너를 Windows에서 끄면 여기에서만 표시됩니다
