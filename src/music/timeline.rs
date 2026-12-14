@@ -224,4 +224,14 @@ mod tests {
         assert_eq!(pick_session(&list, None), Some(1));
         assert_eq!(pick_session(&[], Some("browser")), None);
     }
+
+    #[test]
+    fn a_seek_just_beyond_the_jitter_window_moves_immediately() {
+        let last = 10_000;
+        let edge = last - BACK_JITTER_MS;
+        assert_eq!(steady_position(Some(last), edge, true), last);
+        assert_eq!(steady_position(Some(last), edge - 1, true), edge - 1);
+        assert_eq!(steady_position(Some(last), edge, false), edge);
+        assert_eq!(steady_position(Some(last), last + 1, true), last + 1);
+    }
 }
