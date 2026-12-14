@@ -37,8 +37,15 @@ pub fn parse_lrc(s: &str) -> Vec<LyricLine> {
 
 fn parse_stamp(t: &str) -> Option<u32> {
     let (mm, rest) = t.split_once(':')?;
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+    if !digits(mm.trim()) || rest.ends_with('.') {
+        return None;
+    }
     let mm: u32 = mm.trim().parse().ok()?;
     let (ss, frac) = rest.split_once('.').unwrap_or((rest, ""));
+    if !digits(ss) {
+        return None;
+    }
     let ss: u32 = ss.parse().ok()?;
     if ss >= 60 || !frac.chars().all(|c| c.is_ascii_digit()) {
         return None;
@@ -228,6 +235,14 @@ mod tests {
     fn repeated_stamps_with_spaces_share_the_same_text() {
         let lines = parse_lrc("[00:07] \t[00:03] Chorus\n[00:09] [Outro]");
         assert_eq!(lines, [l(3000, "Chorus"), l(7000, "Chorus"), l(9000, "[Outro]")]);
+    }
+
+    #[test]
+    fn only_digits_make_up_a_timestamp() {
+        for bad in ["+1:02", "01:+2", "1:02.", "1:2.3x", "01:60", "01:12.３"] {
+            assert_eq!(parse_stamp(bad), None, "{bad}");
+        }
+        assert_eq!(parse_stamp("1:02.3456"), Some(62_345));
     }
 }
 
