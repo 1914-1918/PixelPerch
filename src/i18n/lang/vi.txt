@@ -200,7 +200,7 @@ Installing…	Đang cài đặt…
 Into Word it needs Office or LibreOffice	Để chuyển sang Word cần có Office hoặc LibreOffice
 Into another format	Sang định dạng khác
 Island	Island
-Island in the music's colour	Island theo màu của bản nhạc
+Island in the music's colour	Đổi màu island theo nhạc
 It couldn't be put in that folder: {}	Không thể đặt vào thư mục đó: {}
 It couldn't be saved	Không thể lưu
 It couldn't be started: {}	Không thể khởi động: {}
@@ -434,7 +434,7 @@ Side	Cạnh
 Sign-in options	Tùy chọn đăng nhập
 Size	Kích thước
 Snow	Tuyết
-Solid when closed	Đặc khi đóng
+Solid when closed	Không trong suốt khi đóng
 Some files are still in use: {}	Một số tệp vẫn đang được sử dụng: {}
 Sound	Âm thanh
 Sound output	Đầu ra âm thanh
@@ -572,7 +572,7 @@ Windows Security	Bảo mật Windows
 Windows Update	Windows Update
 Windows asks for your permission once	Windows chỉ xin phép bạn một lần
 Windows asks once; PixelPerch then restarts	Windows hỏi một lần; sau đó PixelPerch khởi động lại
-Windows behind don't show through; music colours still do	Cửa sổ phía sau không lộ qua; màu của nhạc vẫn lộ qua
+Windows behind don't show through; music colours still do	Ẩn các cửa sổ phía sau nhưng vẫn giữ màu theo nhạc
 Windows can't read that picture	Windows không đọc được ảnh đó
 Windows couldn't join {}	Windows không thể kết nối với {}
 Windows couldn't list Wi-Fi networks	Windows không thể liệt kê các mạng Wi-Fi
