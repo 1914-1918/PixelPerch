@@ -234,4 +234,17 @@ mod tests {
         assert_eq!(steady_position(Some(last), edge, false), edge);
         assert_eq!(steady_position(Some(last), last + 1, true), last + 1);
     }
+
+    #[test]
+    fn a_stale_thumbnail_cannot_replace_new_art_during_retries() {
+        let old = "previous";
+        let mut shown = Some("current");
+        for attempt in 0..ART_RETRIES {
+            assert!(art_retry_due(attempt));
+            shown = choose_art(Some(old), shown, Some(&old), false);
+            assert_eq!(shown, Some("current"));
+        }
+        assert_eq!(choose_art(None, shown, Some(&old), true), Some("current"));
+        assert_eq!(choose_art(Some("better"), shown, Some(&old), true), Some("better"));
+    }
 }
