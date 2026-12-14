@@ -341,7 +341,7 @@ Office couldn't be started	Office başlatılamadı
 Office couldn't convert that file	Office bu dosyayı dönüştüremedi
 Office took too long	Office çok uzun sürdü
 On	Açık
-On GitHub, every 10 minutes; they are installed when you say so	GitHub'da, 10 dakikada bir; siz söyleyince yüklenir
+On GitHub, every 10 minutes; they are installed when you say so	GitHub her 10 dakikada bir kontrol edilir. Güncellemeler onayınızla yüklenir
 On the island, 10 minutes before each one starts	Adada, her biri başlamadan 10 dakika önce
 On the left, under “Settings for my calendars”, pick a calendar.	Solda, “Takvimlerimin ayarları” altında bir takvim seçin.
 One moment	Bir saniye
@@ -505,7 +505,7 @@ The link didn't answer: check the internet connection, or copy it again.	Bağlan
 The notch already shows the time when nothing is playing	Hiçbir şey çalmıyorken çentik zaten saati gösterir
 The picture service didn't answer	Resim hizmeti yanıt vermedi
 The shelf is full	Raf dolu
-The update couldn't be put in place. Nothing has changed.	Güncelleme yerleştirilemedi. Hiçbir şey değişmedi.
+The update couldn't be put in place. Nothing has changed.	Güncelleme uygulanamadı. Hiçbir değişiklik yapılmadı.
 The update is being fetched again	Güncelleme yeniden indiriliyor
 The weather service didn't answer	Hava durumu hizmeti yanıt vermedi
 The window couldn't be opened.	Pencere açılamadı.
@@ -526,7 +526,7 @@ This file can't be read: {}	Bu dosya okunamıyor: {}
 This file couldn't be converted	Bu dosya dönüştürülemedi
 This file isn't whole ({} names)	Bu dosya eksik ({} ad)
 This is PixelPerch {}	Bu, PixelPerch {}
-This is the newest	Bu en yeni sürüm
+This is the newest	En yeni sürümü kullanıyorsunuz
 This needs Microsoft Office or LibreOffice	Bunun için Microsoft Office veya LibreOffice gerekir
 Thunderstorm	Gök gürültülü fırtına
 Time's up	Süre doldu
