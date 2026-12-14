@@ -491,7 +491,7 @@ There is no room for the pictures	没有空间存放图片
 There is no room to work in	没有可用的工作空间
 There is no update	没有可用更新
 There is no wallpaper of your own to go back to	没有可恢复的你自己的壁纸
-These never pop up	这些应用的通知永不弹出
+These never pop up	这些应用的通知不会在灵动岛弹出
 Thin line	细线
 Thin line thickness	细线粗细
 This file can't be made into that format	此文件无法转换为该格式
@@ -698,8 +698,8 @@ The one playing	正在播放的那个
 Website	网站
 When several apps have music, the island shows this one	多个应用都有音乐时，岛显示这一个
 Which assistants the AI tab shows	AI 标签页显示哪些助手
-Pop up when Windows' banners are off	即使 Windows 横幅已关闭也弹出
-Turn off an app's banners in Windows to see it only here	在 Windows 中关闭某个应用的横幅，即可只在这里看到它
+Pop up when Windows' banners are off	关闭 Windows 通知横幅后仍弹出提醒
+Turn off an app's banners in Windows to see it only here	在 Windows 中关闭该应用的通知横幅，即可只在灵动岛查看提醒
 Support PixelPerch	支持 PixelPerch
 Start on the dock	在程序坞上显示“开始”
 Off: the Windows key still opens Start	关闭：仍可用 Windows 键打开“开始”
