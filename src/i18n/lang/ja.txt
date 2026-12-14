@@ -491,7 +491,7 @@ There is no room for the pictures	画像を保存する空き容量がありま�
 There is no room to work in	作業用の空き容量がありません
 There is no update	更新はありません
 There is no wallpaper of your own to go back to	戻せる元の壁紙がありません
-These never pop up	これらの通知はポップアップしません
+These never pop up	これらのアプリの通知はアイランドにポップアップしません
 Thin line	細い線
 Thin line thickness	細い線の太さ
 This file can't be made into that format	このファイルはその形式に変換できません
@@ -698,8 +698,8 @@ The one playing	再生中のもの
 Website	Web サイト
 When several apps have music, the island shows this one	複数のアプリで音楽があるとき、アイランドはこれを表示します
 Which assistants the AI tab shows	AI タブに表示するアシスタント
-Pop up when Windows' banners are off	Windows のバナーがオフでもポップアップ
-Turn off an app's banners in Windows to see it only here	アプリのバナーを Windows でオフにすると、ここだけに表示されます
+Pop up when Windows' banners are off	Windows の通知バナーがオフでもポップアップを表示
+Turn off an app's banners in Windows to see it only here	通知をアイランドだけに表示するには、Windows でそのアプリの通知バナーをオフにします
 Support PixelPerch	PixelPerch を支援
 Start on the dock	ドックにスタート
 Off: the Windows key still opens Start	オフ: Windows キーでスタートは引き続き開きます
