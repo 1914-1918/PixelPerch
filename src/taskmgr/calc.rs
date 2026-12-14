@@ -149,16 +149,16 @@ fn engine_type(instance: &str) -> Option<&str> {
     instance.rsplit_once("_engtype_").map(|(_, t)| t).filter(|t| !t.trim().is_empty())
 }
 
-/// GPU % as Task Manager shows it: utilisation summed per engine type,
+/// GPU % as Task Manager shows it: utilisation summed per adapter and engine type,
 /// then the busiest type. None when there are no engine counters.
 pub fn gpu_percent(instances: &[(String, f64)]) -> Option<f32> {
-    let mut per_type: HashMap<&str, f64> = HashMap::new();
+    let mut per_type = HashMap::new();
     for (name, v) in instances {
         if !v.is_finite() || *v < 0.0 {
             continue;
         }
         if let Some(t) = engine_type(name) {
-            *per_type.entry(t).or_default() += v;
+            *per_type.entry((adapter(name), t)).or_insert(0.0) += v;
         }
     }
     let busiest = per_type.values().copied().reduce(f64::max)?;
@@ -330,5 +330,15 @@ mod tests {
             assert!(!luid_busy(&[(name.into(), value)], 1));
         }
         assert!(!luid_busy(&[("pid_2_luid_0x0_0x1_phys_0".into(), 12.0)], 1));
+    }
+
+    #[test]
+    fn two_graphics_cards_do_not_share_a_three_d_counter() {
+        let samples = [
+            ("pid_1_luid_0x0_0x1_phys_0_eng_0_engtype_3D".into(), 40.0),
+            ("pid_2_luid_0x0_0x2_phys_0_eng_0_engtype_3D".into(), 35.0),
+            ("pid_3_luid_0x0_0x1_phys_0_eng_0_engtype_3D".into(), 10.0),
+        ];
+        assert_eq!(gpu_percent(&samples), Some(50.0));
     }
 }
