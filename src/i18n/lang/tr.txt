@@ -99,9 +99,9 @@ Copied, and kept in the Tools tab	Kopyalandı ve Araçlar sekmesinde saklandı
 Copy	Kopyala
 Copy screenshots	Ekran görüntülerini kopyala
 Copy text, links, pictures or files and they show up here	Metin, bağlantı, resim veya dosya kopyalayın; burada görünürler
-Copy the ICS link, then press Paste link.	ICS bağlantısını kopyalayın, ardından Bağlantıyı yapıştır'a basın.
-Copy the link, then press Paste link.	Bağlantıyı kopyalayın, ardından Bağlantıyı yapıştır'a basın.
-Copy “Secret address in iCal format”, then press Paste link.	“iCal biçimindeki gizli adres” öğesini kopyalayın, ardından Bağlantıyı yapıştır'a basın.
+Copy the ICS link, then press Paste link.	ICS bağlantısını kopyalayıp “Bağlantıyı yapıştır” düğmesine basın.
+Copy the link, then press Paste link.	Bağlantıyı kopyalayıp “Bağlantıyı yapıştır” düğmesine basın.
+Copy “Secret address in iCal format”, then press Paste link.	“iCal biçimindeki gizli adres”i kopyalayıp “Bağlantıyı yapıştır” düğmesine basın.
 Couldn't be opened	Açılamadı
 Couldn't keep a copy of your own wallpaper, so nothing was changed	Kendi duvar kağıdınızın kopyası saklanamadı, bu yüzden hiçbir şey değiştirilmedi
 Couldn't save the picture	Resim kaydedilemedi
@@ -490,9 +490,9 @@ That file can't be read	Bu dosya okunamıyor
 That file has a password	Bu dosya parola korumalı
 That file has no name	Bu dosyanın adı yok
 That folder can't be written to	Bu klasöre yazılamıyor
-That isn't a calendar link: copy the link first, then press Paste link.	Bu bir takvim bağlantısı değil: önce bağlantıyı kopyalayın, ardından Bağlantıyı yapıştır'a basın.
+That isn't a calendar link: copy the link first, then press Paste link.	Takvim bağlantısı bulunamadı. Önce bağlantıyı kopyalayıp “Bağlantıyı yapıştır” düğmesine basın.
 That kind of file can't be converted	Bu tür dosyalar dönüştürülemez
-That link gives a web page, not a calendar: copy the secret (iCal) address.	Bu bağlantı takvim değil, web sayfası veriyor: gizli (iCal) adresi kopyalayın.
+That link gives a web page, not a calendar: copy the secret (iCal) address.	Bu bağlantı bir web sayfası açıyor. Takvimin gizli iCal adresini kopyalayın.
 That picture couldn't be written	Bu resim yazılamadı
 That time is over	Bu saat geçti
 The Windows logo in your accent colour, or in Windows' blue	Vurgu renginizde veya Windows mavisinde Windows logosu
