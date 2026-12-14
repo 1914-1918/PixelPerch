@@ -673,9 +673,9 @@ Volume, Wi-Fi and more in one click	音量、Wi-Fi などをワンクリック�
 Desktop PCs only	デスクトップ PC のみ
 Find an app	アプリを検索
 No app matches	一致するアプリはありません
-Apps not kept	保存しないアプリ
-Their copies stay out of the history	そのコピーは履歴に残りません
-None. Use the button on a clipboard item to skip its app.	なし。クリップボード項目のボタンでそのアプリを除外できます。
+Apps not kept	除外するアプリ
+Their copies stay out of the history	これらのアプリからコピーした内容は履歴に残りません。
+None. Use the button on a clipboard item to skip its app.	なし。クリップボードの項目にあるボタンで、コピー元のアプリを除外できます。
 Ready to paste; each one is saved in your Screenshots folder too	すぐに貼り付け可能。スクリーンショット フォルダーにも保存されます
 Without it, right-click the island for Settings and Quit	オフのときは、アイランドを右クリックして設定と終了
 AI apps on this PC, a website, or any program	この PC の AI アプリ、Web サイト、または任意のプログラム

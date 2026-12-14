@@ -673,9 +673,9 @@ Volume, Wi-Fi and more in one click	Lautstärke, WLAN und mehr mit einem Klick
 Desktop PCs only	Nur Desktop-PCs
 Find an app	Eine App finden
 No app matches	Keine App passt
-Apps not kept	Nicht gespeicherte Apps
-Their copies stay out of the history	Ihre Kopien bleiben aus dem Verlauf
-None. Use the button on a clipboard item to skip its app.	Keine. Mit der Taste an einem Eintrag der Zwischenablage wird seine App übersprungen.
+Apps not kept	Ausgeschlossene Apps
+Their copies stay out of the history	Kopiertes aus diesen Apps erscheint nicht im Verlauf.
+None. Use the button on a clipboard item to skip its app.	Keine. Klicken Sie zum Ausschließen einer App auf die Schaltfläche am jeweiligen Zwischenablageeintrag.
 Ready to paste; each one is saved in your Screenshots folder too	Bereit zum Einfügen; jeder wird auch in deinem Screenshots-Ordner gespeichert
 Without it, right-click the island for Settings and Quit	Ohne es: Rechtsklick auf die Insel für Einstellungen und Beenden
 AI apps on this PC, a website, or any program	KI-Apps auf diesem PC, eine Website oder ein beliebiges Programm

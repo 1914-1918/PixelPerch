@@ -673,9 +673,9 @@ Volume, Wi-Fi and more in one click	一键调整音量、Wi-Fi 等
 Desktop PCs only	仅台式电脑
 Find an app	查找应用
 No app matches	没有匹配的应用
-Apps not kept	不保留的应用
-Their copies stay out of the history	它们的复制内容不进入历史记录
-None. Use the button on a clipboard item to skip its app.	无。使用剪贴板项目上的按钮可跳过其应用。
+Apps not kept	已排除的应用
+Their copies stay out of the history	从这些应用复制的内容不会保存在历史记录中。
+None. Use the button on a clipboard item to skip its app.	暂无。点击剪贴板条目旁的按钮，即可排除复制该内容的来源应用。
 Ready to paste; each one is saved in your Screenshots folder too	可直接粘贴；每张也会保存在“屏幕截图”文件夹中
 Without it, right-click the island for Settings and Quit	关闭后，右键单击岛以打开设置和退出
 AI apps on this PC, a website, or any program	此电脑上的 AI 应用、网站或任何程序

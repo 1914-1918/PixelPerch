@@ -673,9 +673,9 @@ Volume, Wi-Fi and more in one click	Volume, Wi-Fi et plus en un clic
 Desktop PCs only	PC de bureau uniquement
 Find an app	Trouver une app
 No app matches	Aucune app ne correspond
-Apps not kept	Apps non conservées
-Their copies stay out of the history	Leurs copies restent hors de l'historique
-None. Use the button on a clipboard item to skip its app.	Aucune. Utilisez le bouton d'un élément du presse-papiers pour ignorer son app.
+Apps not kept	Applications exclues
+Their copies stay out of the history	Le contenu copié depuis ces applications ne figure pas dans l’historique.
+None. Use the button on a clipboard item to skip its app.	Aucune. Pour exclure une application, utilisez le bouton de l’un de ses éléments dans le presse-papiers.
 Ready to paste; each one is saved in your Screenshots folder too	Prêtes à coller ; chacune est aussi enregistrée dans votre dossier Captures d'écran
 Without it, right-click the island for Settings and Quit	Sans elle, clic droit sur l'île pour Paramètres et Quitter
 AI apps on this PC, a website, or any program	Apps d'IA sur ce PC, un site web ou n'importe quel programme

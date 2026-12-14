@@ -673,9 +673,9 @@ Volume, Wi-Fi and more in one click	Громкость, Wi-Fi и другое в
 Desktop PCs only	Только настольные ПК
 Find an app	Найти приложение
 No app matches	Нет подходящих приложений
-Apps not kept	Приложения без сохранения
-Their copies stay out of the history	Их копии не попадают в журнал
-None. Use the button on a clipboard item to skip its app.	Нет. Кнопка на элементе буфера обмена исключает его приложение.
+Apps not kept	Исключённые приложения
+Their copies stay out of the history	Содержимое, скопированное из этих приложений, не попадает в журнал.
+None. Use the button on a clipboard item to skip its app.	Нет. Чтобы исключить приложение, нажмите кнопку у скопированного из него элемента буфера обмена.
 Ready to paste; each one is saved in your Screenshots folder too	Готовы для вставки; каждый также сохраняется в папке «Снимки экрана»
 Without it, right-click the island for Settings and Quit	Без него щёлкните остров правой кнопкой для настроек и выхода
 AI apps on this PC, a website, or any program	ИИ-приложения на этом ПК, сайт или любая программа

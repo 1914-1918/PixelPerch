@@ -673,9 +673,9 @@ Volume, Wi-Fi and more in one click	Volume, Wi-Fi e mais em um clique
 Desktop PCs only	Só PCs de mesa
 Find an app	Encontrar um app
 No app matches	Nenhum app corresponde
-Apps not kept	Apps não guardados
-Their copies stay out of the history	Suas cópias ficam fora do histórico
-None. Use the button on a clipboard item to skip its app.	Nenhum. Use o botão de um item da área de transferência para ignorar o app dele.
+Apps not kept	Apps excluídos do histórico
+Their copies stay out of the history	O que você copiar desses apps não aparecerá no histórico.
+None. Use the button on a clipboard item to skip its app.	Nenhum. Para excluir um app do histórico, use o botão de um dos itens copiados dele na área de transferência.
 Ready to paste; each one is saved in your Screenshots folder too	Prontas para colar; cada uma também é salva na sua pasta Capturas de Tela
 Without it, right-click the island for Settings and Quit	Sem ele, clique com o botão direito na ilha para Configurações e Sair
 AI apps on this PC, a website, or any program	Apps de IA neste PC, um site ou qualquer programa
