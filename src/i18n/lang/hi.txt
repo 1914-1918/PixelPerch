@@ -426,7 +426,7 @@ Show notch	नॉच दिखाएँ
 Show notifications	सूचनाएँ दिखाएँ
 Show tray icon	ट्रे आइकन दिखाएँ
 Showers	बौछारें
-Shows when it's muted or in use; a click opens its settings	म्यूट या उपयोग में होने पर दिखता है; क्लिक करने पर इसकी सेटिंग्स खुलती हैं
+Shows when it's muted or in use; a click opens its settings	माइक्रोफ़ोन म्यूट या इस्तेमाल में होने पर दिखता है। इसकी सेटिंग्स खोलने के लिए क्लिक करें
 Shrink to a thin line so it never covers tabs	पतली लाइन में सिमट जाए ताकि टैब कभी न ढकें
 Side	किनारा
 Sign-in options	साइन-इन विकल्प
@@ -643,7 +643,7 @@ Volume with the wheel	व्हील से वॉल्यूम
 Scroll over the dock to turn the volume	वॉल्यूम बदलने के लिए डॉक पर स्क्रॉल करें
 End task	कार्य समाप्त करें
 Keyboard language	कीबोर्ड भाषा
-Shown when you have more than one; a click switches	एक से अधिक होने पर दिखती है; क्लिक से बदलती है
+Shown when you have more than one; a click switches	एक से ज़्यादा कीबोर्ड भाषाएँ होने पर दिखता है। भाषा बदलने के लिए क्लिक करें
 Start button	स्टार्ट बटन
 The Windows logo in your accent colour, or in Windows' blue	Windows लोगो आपके एक्सेंट रंग में या Windows के नीले रंग में
 Windows blue	Windows नीला
@@ -657,7 +657,7 @@ Fit	फ़िट
 Full width	पूरी चौड़ाई
 Full over maximised windows	बड़ी विंडो पर पूरी चौड़ाई
 Network on the dock	डॉक पर नेटवर्क
-Wi-Fi or cable; a click shows how fast it is	Wi-Fi या केबल; क्लिक करने पर उसकी स्पीड दिखती है
+Wi-Fi or cable; a click shows how fast it is	Wi-Fi या केबल कनेक्शन की गति देखने के लिए क्लिक करें
 Network speed always shown	नेटवर्क स्पीड हमेशा दिखाएँ
 Down and up beside the icon, every second	आइकन के पास डाउनलोड और अपलोड, हर सेकंड
 Sound on the dock	डॉक पर ध्वनि
