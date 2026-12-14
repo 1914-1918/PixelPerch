@@ -491,7 +491,7 @@ There is no room for the pictures	Недостаточно места для и�
 There is no room to work in	Недостаточно места для работы
 There is no update	Обновлений нет
 There is no wallpaper of your own to go back to	Нет ваших собственных обоев, чтобы вернуться к ним
-These never pop up	Эти никогда не всплывают
+These never pop up	Уведомления этих приложений не всплывают на острове
 Thin line	Тонкая линия
 Thin line thickness	Толщина тонкой линии
 This file can't be made into that format	Этот файл нельзя преобразовать в этот формат
@@ -698,8 +698,8 @@ The one playing	Тот, что играет
 Website	Сайт
 When several apps have music, the island shows this one	Когда музыка есть в нескольких приложениях, остров показывает это
 Which assistants the AI tab shows	Какие ассистенты показывает вкладка ИИ
-Pop up when Windows' banners are off	Показывать, даже если баннеры Windows выключены
-Turn off an app's banners in Windows to see it only here	Выключите баннеры приложения в Windows, чтобы видеть его только здесь
+Pop up when Windows' banners are off	Показывать уведомления и без баннеров Windows
+Turn off an app's banners in Windows to see it only here	Отключите баннеры приложения в Windows, чтобы видеть уведомления только на острове
 Support PixelPerch	Поддержать PixelPerch
 Start on the dock	«Пуск» на доке
 Off: the Windows key still opens Start	Выкл.: клавиша Windows по-прежнему открывает «Пуск»
