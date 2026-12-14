@@ -12,7 +12,7 @@ const MAX_SHOWN: usize = 99;
 #[derive(Default)]
 pub struct Badges {
     /// (notification, its app's id in lower case).
-    items: Vec<(u32, String)>,
+    items: HashMap<u32, String>,
     seen: HashMap<u32, String>,
 }
 
@@ -20,17 +20,16 @@ impl Badges {
     /// Windows' notifications changed.
     pub fn update(&mut self, all: &[NotifItem]) {
         self.items = all.iter().map(|n| (n.id, n.aumid.to_lowercase())).collect();
-        let live: HashMap<_, _> = self.items.iter().map(|(id, app)| (*id, app.as_str())).collect();
-        self.seen.retain(|id, app| live.get(id).copied() == Some(app.as_str()));
+        self.seen.retain(|id, app| self.items.get(id) == Some(app));
     }
 
     /// The app with these ids (lower case) is in front: all of its are seen.
     pub fn saw(&mut self, app_ids: &[String]) {
-        self.seen.extend(self.items.iter().filter(|(_, a)| app_ids.contains(a)).cloned());
+        self.seen.extend(self.items.iter().filter(|(_, a)| app_ids.contains(a)).map(|(id, a)| (*id, a.clone())));
     }
 
     pub fn count(&self, app_ids: &[String]) -> usize {
-        self.items.iter().filter(|(id, a)| self.seen.get(id) != Some(a) && app_ids.contains(a)).count()
+        self.items.iter().filter(|(id, a)| self.seen.get(*id) != Some(*a) && app_ids.contains(a)).count()
     }
 }
 
@@ -80,5 +79,12 @@ mod tests {
         b.saw(&["mail".into()]);
         b.update(&[note(7, "chat")]);
         assert_eq!(b.count(&["chat".into()]), 1);
+    }
+
+    #[test]
+    fn duplicate_records_and_aliases_do_not_inflate_badges() {
+        let mut b = Badges::default();
+        b.update(&[note(1, "Mail"), note(1, "MAIL"), note(2, "mail")]);
+        assert_eq!(b.count(&["mail".into(), "mail".into()]), 2);
     }
 }
