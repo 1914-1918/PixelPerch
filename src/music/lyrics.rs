@@ -138,12 +138,12 @@ pub fn clean_terms(title: &str, artist: &str) -> (String, String) {
         a.truncate(a.len() - 4);
         a = a.trim().to_string();
     }
-    for sep in [" - ", " \u{2013} ", " \u{2014} "] {
-        if let Some((l, r)) = t.split_once(sep) {
-            a = l.trim().to_string();
-            t = r.trim().to_string();
-            break;
-        }
+    if let Some((left, right)) = [" - ", " – ", " — "].iter()
+        .filter_map(|sep| t.split_once(sep))
+        .min_by_key(|(left, _)| left.len())
+    {
+        a = left.trim().to_string();
+        t = right.trim().to_string();
     }
     (t, a)
 }
@@ -282,6 +282,13 @@ mod tests {
         assert_eq!(strip_noise("Song (Birthday Mix) [HD]"), "Song (Birthday Mix)");
         assert_eq!(strip_noise("Song (Nightdrive) [4K MV]"), "Song (Nightdrive)");
         assert_eq!(strip_noise("Song [Official Visualizer]"), "Song");
+    }
+
+    #[test]
+    fn a_later_hyphen_in_a_track_name_does_not_replace_the_artist() {
+        let (song, artist) = clean_terms("Ada — June - Live (Official Audio)", "channel");
+        assert_eq!(artist, "Ada");
+        assert_eq!(song, "June - Live");
     }
 }
 
