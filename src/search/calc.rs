@@ -155,6 +155,15 @@ impl Sum {
         while self.peek().is_some_and(|c| c.is_ascii_digit() || c == '.') {
             self.at += 1;
         }
+        if matches!(self.peek(), Some('e' | 'E')) {
+            self.at += 1;
+            if matches!(self.peek(), Some('+' | '-')) {
+                self.at += 1;
+            }
+            while self.peek().is_some_and(|c| c.is_ascii_digit()) {
+                self.at += 1;
+            }
+        }
         finite(self.chars[start..self.at].iter().collect::<String>().parse().ok()?)
     }
 }
@@ -254,5 +263,14 @@ mod tests {
         assert_eq!(eval(&"1^".repeat(500)), None);
         assert_eq!(eval(&format!("{}1", "-".repeat(500))), None);
         assert_eq!(eval(&format!("{}1", "1+".repeat(500))), Some(501.0));
+    }
+
+    #[test]
+    fn exponents_are_part_of_the_number_and_still_need_a_sum() {
+        assert_eq!(eval("2.5e-3 * 1000"), Some(2.5));
+        assert_eq!(eval("1E+3/4"), Some(250.0));
+        for s in ["2e3", "3e + 2", "2e- + 1", "1e999+2", "2e3e4+1"] {
+            assert_eq!(eval(s), None, "{s}");
+        }
     }
 }
