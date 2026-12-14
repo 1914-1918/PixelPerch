@@ -2,7 +2,7 @@
 //! from the ones the notch already mirrors, until they go away in Windows
 //! or the app is brought to the front.
 
-use std::collections::HashSet;
+use std::collections::HashMap;
 
 use crate::notifications::store::NotifItem;
 
@@ -13,24 +13,24 @@ const MAX_SHOWN: usize = 99;
 pub struct Badges {
     /// (notification, its app's id in lower case).
     items: Vec<(u32, String)>,
-    seen: HashSet<u32>,
+    seen: HashMap<u32, String>,
 }
 
 impl Badges {
     /// Windows' notifications changed.
     pub fn update(&mut self, all: &[NotifItem]) {
         self.items = all.iter().map(|n| (n.id, n.aumid.to_lowercase())).collect();
-        let live: HashSet<u32> = all.iter().map(|n| n.id).collect();
-        self.seen.retain(|id| live.contains(id));
+        let live: HashMap<_, _> = self.items.iter().map(|(id, app)| (*id, app.as_str())).collect();
+        self.seen.retain(|id, app| live.get(id).copied() == Some(app.as_str()));
     }
 
     /// The app with these ids (lower case) is in front: all of its are seen.
     pub fn saw(&mut self, app_ids: &[String]) {
-        self.seen.extend(self.items.iter().filter(|(_, a)| app_ids.contains(a)).map(|(id, _)| *id));
+        self.seen.extend(self.items.iter().filter(|(_, a)| app_ids.contains(a)).cloned());
     }
 
     pub fn count(&self, app_ids: &[String]) -> usize {
-        self.items.iter().filter(|(id, a)| !self.seen.contains(id) && app_ids.contains(a)).count()
+        self.items.iter().filter(|(id, a)| self.seen.get(id) != Some(a) && app_ids.contains(a)).count()
     }
 }
 
@@ -71,5 +71,14 @@ mod tests {
         assert_eq!(label(0), None);
         assert_eq!(label(7).as_deref(), Some("7"));
         assert_eq!(label(250).as_deref(), Some("99+"));
+    }
+
+    #[test]
+    fn reused_windows_ids_do_not_hide_another_apps_notification() {
+        let mut b = Badges::default();
+        b.update(&[note(7, "mail")]);
+        b.saw(&["mail".into()]);
+        b.update(&[note(7, "chat")]);
+        assert_eq!(b.count(&["chat".into()]), 1);
     }
 }
