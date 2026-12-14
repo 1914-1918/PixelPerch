@@ -6,7 +6,7 @@ pub fn eval(text: &str) -> Option<f64> {
     if is_date(text) {
         return None;
     }
-    let mut s = Sum { chars: text.chars().collect(), at: 0, worked: false };
+    let mut s = Sum { chars: text.chars().collect(), at: 0, depth: 0, worked: false };
     let v = s.expr()?;
     s.skip_spaces();
     (s.at == s.chars.len() && s.worked && v.is_finite()).then_some(v)
@@ -47,6 +47,7 @@ pub fn shown(v: f64) -> String {
 struct Sum {
     chars: Vec<char>,
     at: usize,
+    depth: u8,
     /// There was something to work out: a bare number is no sum.
     worked: bool,
 }
@@ -56,6 +57,17 @@ fn finite(v: f64) -> Option<f64> {
 }
 
 impl Sum {
+    // Each nested expression uses the UI thread's stack.
+    fn nested(&mut self, read: fn(&mut Self) -> Option<f64>) -> Option<f64> {
+        if self.depth >= 32 {
+            return None;
+        }
+        self.depth += 1;
+        let result = read(self);
+        self.depth -= 1;
+        result
+    }
+
     fn skip_spaces(&mut self) {
         while self.chars.get(self.at).is_some_and(|c| c.is_whitespace()) {
             self.at += 1;
@@ -108,7 +120,7 @@ impl Sum {
     /// A minus in front is taken after the power, as calculators do: -2^2 is -4.
     fn unary(&mut self) -> Option<f64> {
         if self.eat(&['-']).is_some() {
-            return Some(-self.unary()?);
+            return Some(-self.nested(Self::unary)?);
         }
         self.power()
     }
@@ -120,7 +132,7 @@ impl Sum {
             return Some(base);
         }
         self.worked = true;
-        finite(base.powf(self.unary()?))
+        finite(base.powf(self.nested(Self::unary)?))
     }
 
     fn percent(&mut self) -> Option<f64> {
@@ -134,7 +146,7 @@ impl Sum {
 
     fn atom(&mut self) -> Option<f64> {
         if self.eat(&['(']).is_some() {
-            let v = self.expr()?;
+            let v = self.nested(Self::expr)?;
             self.eat(&[')'])?;
             return Some(v);
         }
@@ -234,5 +246,13 @@ mod tests {
             assert_eq!(eval(input), None, "{input}");
         }
         assert_eq!(eval(&format!("1/{}", "9".repeat(400))), None);
+    }
+
+    #[test]
+    fn deeply_nested_input_stops_but_long_flat_sums_still_work() {
+        assert_eq!(eval(&format!("{}1+1{}", "(".repeat(500), ")".repeat(500))), None);
+        assert_eq!(eval(&"1^".repeat(500)), None);
+        assert_eq!(eval(&format!("{}1", "-".repeat(500))), None);
+        assert_eq!(eval(&format!("{}1", "1+".repeat(500))), Some(501.0));
     }
 }
