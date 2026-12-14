@@ -40,15 +40,16 @@ pub fn steady_position(last_shown: Option<u64>, estimate: u64, playing: bool) ->
 /// Which session to show: a playing one (the most recently started), else
 /// the one Windows calls current, else the most recently active.
 pub fn pick_session(list: &[SessionState], current: Option<&str>) -> Option<usize> {
+    let is_current = |s: &SessionState| current.is_some_and(|id| id.eq_ignore_ascii_case(&s.id));
     let most_recent = |playing_only: bool| {
         list.iter()
             .enumerate()
             .filter(|(_, s)| !playing_only || s.playing)
-            .max_by_key(|(_, s)| (s.last_active_ms, current == Some(s.id.as_str())))
+            .max_by_key(|(_, s)| (s.last_active_ms, is_current(s)))
             .map(|(i, _)| i)
     };
     most_recent(true)
-        .or_else(|| current.and_then(|c| list.iter().position(|s| s.id == c)))
+        .or_else(|| list.iter().position(is_current))
         .or_else(|| most_recent(false))
 }
 
@@ -212,5 +213,12 @@ mod tests {
         assert_eq!(pick_session(&players, Some("music")), Some(1));
         players[0].last_active_ms += 1;
         assert_eq!(pick_session(&players, Some("music")), Some(0));
+    }
+
+    #[test]
+    fn a_case_change_does_not_lose_the_current_application() {
+        let list = [s("Tunes.EXE", false, 1), s("other", false, 2)];
+        assert_eq!(pick_session(&list, Some("tunes.exe")), Some(0));
+        assert_eq!(pick_session(&list, Some("closed")), Some(1));
     }
 }
