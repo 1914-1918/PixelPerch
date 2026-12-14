@@ -426,7 +426,7 @@ Show notch	노치 표시
 Show notifications	알림 표시
 Show tray icon	트레이 아이콘 표시
 Showers	소나기
-Shows when it's muted or in use; a click opens its settings	음소거 또는 사용 중일 때 표시되며, 클릭하면 설정이 열립니다
+Shows when it's muted or in use; a click opens its settings	마이크가 음소거 상태이거나 사용 중일 때 표시됩니다. 클릭하면 마이크 설정이 열립니다
 Shrink to a thin line so it never covers tabs	탭을 가리지 않도록 얇은 선으로 줄어듭니다
 Side	위치
 Sign-in options	로그인 옵션
@@ -643,7 +643,7 @@ Volume with the wheel	휠로 볼륨 조절
 Scroll over the dock to turn the volume	독 위에서 스크롤하여 볼륨을 조절합니다
 End task	작업 끝내기
 Keyboard language	키보드 언어
-Shown when you have more than one; a click switches	둘 이상일 때 표시되며, 클릭하면 전환됩니다
+Shown when you have more than one; a click switches	키보드 언어가 여러 개일 때 표시됩니다. 클릭하면 언어가 바뀝니다
 Start button	시작 단추
 The Windows logo in your accent colour, or in Windows' blue	Windows 로고를 강조 색 또는 Windows 파란색으로
 Windows blue	Windows 파란색
@@ -657,7 +657,7 @@ Fit	맞춤
 Full width	전체 너비
 Full over maximised windows	최대화된 창 위에서 전체 너비
 Network on the dock	독에 네트워크 표시
-Wi-Fi or cable; a click shows how fast it is	Wi-Fi 또는 유선, 클릭하면 속도를 보여 줍니다
+Wi-Fi or cable; a click shows how fast it is	Wi-Fi 또는 유선 연결을 표시합니다. 클릭하면 네트워크 속도가 표시됩니다
 Network speed always shown	네트워크 속도 항상 표시
 Down and up beside the icon, every second	아이콘 옆에 다운로드와 업로드를 매초 표시
 Sound on the dock	독에 소리 표시
