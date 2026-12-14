@@ -691,12 +691,12 @@ Looking for apps on this PC…	Recherche des apps sur ce PC…
 No AI apps found on this PC.	Aucune app d'IA trouvée sur ce PC.
 Nothing to do	Rien à faire
 Or copy a website's link or a program's path, then press Paste link.	Ou copiez le lien d'un site web ou le chemin d'un programme, puis appuyez sur Coller le lien.
-Player to follow	Lecteur à suivre
+Player to follow	Lecteur préféré
 The AI tab is full: hide one to add another.	L'onglet IA est plein : masquez-en un pour en ajouter un autre.
 The clipboard has no link or program path.	Le presse-papiers ne contient ni lien ni chemin de programme.
-The one playing	Celui qui joue
+The one playing	Lecteur actif
 Website	Site web
-When several apps have music, the island shows this one	Quand plusieurs apps ont de la musique, l'île montre celle-ci
+When several apps have music, the island shows this one	Si plusieurs applications diffusent de la musique, l’îlot affiche le lecteur choisi
 Which assistants the AI tab shows	Les assistants que montre l'onglet IA
 Pop up when Windows' banners are off	Afficher même si les bannières de Windows sont désactivées
 Turn off an app's banners in Windows to see it only here	Désactivez les bannières d'une app dans Windows pour la voir seulement ici
