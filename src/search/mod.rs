@@ -133,6 +133,15 @@ fn local_page(lang: Lang, query: &str) -> Option<&'static str> {
         q = q.replace("i\u{307}", "i");
     }
     match (lang, q.as_str()) {
+        (Lang::PtBr, "desinstalar programa") => Some("Installed apps"),
+        (Lang::PtBr, "resolução") => Some("Display"),
+        (Lang::PtBr, "modo escuro") => Some("Colors"),
+        (Lang::PtBr, "papel de parede") => Some("Background"),
+        (Lang::PtBr, "saída de áudio") => Some("Sound"),
+        (Lang::PtBr, "rede sem fio") => Some("Wi-Fi"),
+        (Lang::PtBr, "economia de bateria") => Some("Power and battery"),
+        (Lang::PtBr, "tamanho da fonte") => Some("Text size"),
+        (Lang::PtBr, "fuso horário") => Some("Date and time"),
         (Lang::Es, "desinstalar programa") => Some("Installed apps"),
         (Lang::Es, "resolución") => Some("Display"),
         (Lang::Es, "modo oscuro") => Some("Colors"),
@@ -323,5 +332,13 @@ mod tests {
         assert_eq!(page("desinstalar programa"), Target::Page("ms-settings:appsfeatures"));
         assert_eq!(page("resolución"), Target::Page("ms-settings:display"));
         assert_eq!(page("zona horaria"), Target::Page("ms-settings:dateandtime"));
+    }
+
+    #[test]
+    fn ptbr_phrases_open_the_expected_settings_pages() {
+        let page = |q| rank_in(&[], &[], q, Lang::PtBr)[0].target.clone();
+        assert_eq!(page("desinstalar programa"), Target::Page("ms-settings:appsfeatures"));
+        assert_eq!(page("resolução"), Target::Page("ms-settings:display"));
+        assert_eq!(page("fuso horário"), Target::Page("ms-settings:dateandtime"));
     }
 }
