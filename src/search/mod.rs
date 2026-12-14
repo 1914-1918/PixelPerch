@@ -133,6 +133,15 @@ fn local_page(lang: Lang, query: &str) -> Option<&'static str> {
         q = q.replace("i\u{307}", "i");
     }
     match (lang, q.as_str()) {
+        (Lang::Es, "desinstalar programa") => Some("Installed apps"),
+        (Lang::Es, "resolución") => Some("Display"),
+        (Lang::Es, "modo oscuro") => Some("Colors"),
+        (Lang::Es, "fondo de pantalla") => Some("Background"),
+        (Lang::Es, "salida de audio") => Some("Sound"),
+        (Lang::Es, "red inalámbrica") => Some("Wi-Fi"),
+        (Lang::Es, "ahorro de batería") => Some("Power and battery"),
+        (Lang::Es, "tamaño de letra") => Some("Text size"),
+        (Lang::Es, "zona horaria") => Some("Date and time"),
         (Lang::Fr, "désinstaller une application") => Some("Installed apps"),
         (Lang::Fr, "résolution") => Some("Display"),
         (Lang::Fr, "mode sombre") => Some("Colors"),
@@ -306,5 +315,13 @@ mod tests {
         assert_eq!(page("désinstaller une application"), Target::Page("ms-settings:appsfeatures"));
         assert_eq!(page("résolution"), Target::Page("ms-settings:display"));
         assert_eq!(page("fuseau horaire"), Target::Page("ms-settings:dateandtime"));
+    }
+
+    #[test]
+    fn es_phrases_open_the_expected_settings_pages() {
+        let page = |q| rank_in(&[], &[], q, Lang::Es)[0].target.clone();
+        assert_eq!(page("desinstalar programa"), Target::Page("ms-settings:appsfeatures"));
+        assert_eq!(page("resolución"), Target::Page("ms-settings:display"));
+        assert_eq!(page("zona horaria"), Target::Page("ms-settings:dateandtime"));
     }
 }
