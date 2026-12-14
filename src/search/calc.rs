@@ -37,8 +37,7 @@ fn is_date(text: &str) -> bool {
 
 /// The answer as written in the result row: no needless zeros.
 pub fn shown(v: f64) -> String {
-    // Big numbers have no digits after the point to round, and would overflow.
-    let v = if v.abs() < 1e15 { (v * 1e10).round() / 1e10 } else { v };
+    // Scaling first can add a fractional part to an exact integer.
     let text = format!("{v:.10}");
     let text = text.trim_end_matches('0').trim_end_matches('.');
     if text == "-0" { "0".into() } else { text.into() }
@@ -195,6 +194,11 @@ mod tests {
         assert_eq!(eval("100/10/2"), Some(5.0));
         assert_eq!(eval("50-40-10"), Some(0.0));
         assert_eq!(eval("8/2/2"), Some(2.0));
+    }
+
+    #[test]
+    fn a_large_integer_keeps_its_digits_in_the_result_row() {
+        assert_eq!(shown(eval("1000000000000+1").unwrap()), "1000000000001");
     }
 
     #[test]
