@@ -88,7 +88,14 @@ impl Sum {
         let mut v = self.unary()?;
         while let Some(op) = self.eat(&['*', 'x', 'X', '×', '/', '÷']) {
             let r = self.unary()?;
-            v = if matches!(op, '/' | '÷') { v / r } else { v * r };
+            v = if matches!(op, '/' | '÷') {
+                if r == 0.0 {
+                    return None;
+                }
+                v / r
+            } else {
+                v * r
+            };
             self.worked = true;
         }
         Some(v)
@@ -208,5 +215,12 @@ mod tests {
         assert_eq!(shown(1.0 / 3.0), "0.3333333333");
         assert_eq!(shown(1e20), "100000000000000000000");
         assert_eq!(shown(-0.0), "0");
+    }
+
+    #[test]
+    fn a_power_cannot_turn_division_by_zero_into_an_answer() {
+        for input in ["(1/0)^0", "1/(2÷0)", "1/(-0)", "(0/0)^0"] {
+            assert_eq!(eval(input), None, "{input}");
+        }
     }
 }
