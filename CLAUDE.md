@@ -262,6 +262,14 @@ it.
   (`support.rs`).
 - Don't take code or layouts from other notch apps; several have licences that
   forbid it.
+- **Also declined:** progress bars on dock icons (#13), an app drawer, our own
+  Start or Search, one switch to hide all Windows banners (#24), and anything
+  built on undocumented Windows parts that break with updates.
+- **New popups start off** (Wi-Fi, a Bluetooth device going away): sleep and
+  wake would otherwise show them every time.
+- **Contributors' PRs are run locally and tried by the owner before merging.**
+  A Calculator tab (#77) and Tidy desktop (#52) stay open until users ask:
+  the tab row is full enough, and Windows and Search already cover sums.
 
 ## Style
 
@@ -348,6 +356,9 @@ is never logged or shown. Settings' page is `settings/calendars.rs`.
 
 The owner's list of features is complete as of 1.1.3. They asked for no further
 suggestions: fix what is reported, and build something new only when asked.
+Since then, work follows GitHub issues: each fix is its own commit naming the
+issue, the issue is closed with "coming in the next update", and releases
+gather several days of fixes.
 
 ## Not proven yet
 
