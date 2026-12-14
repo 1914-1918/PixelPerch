@@ -16,9 +16,9 @@ pub struct SessionState {
 /// last reported position.
 pub fn estimate_position(s: &MediaSnapshot, now_ms: u64) -> u64 {
     let mut pos = s.position_ms as f64;
-    if s.playing {
+    if s.playing && s.rate.is_finite() && s.rate > 0.0 {
         let elapsed = now_ms.saturating_sub(s.updated_at_ms) as f64;
-        pos += elapsed * s.rate.max(0.0);
+        pos += elapsed * s.rate;
     }
     let pos = pos as u64;
     if s.duration_ms > 0 { pos.min(s.duration_ms) } else { pos }
@@ -186,5 +186,14 @@ mod tests {
         assert_eq!(pick_session(&list, Some("a")), Some(0));
         assert_eq!(pick_session(&list, None), Some(1));
         assert_eq!(pick_session(&[], None), None);
+    }
+
+    #[test]
+    fn non_finite_rates_cannot_jump_to_the_end_or_reset_the_time() {
+        for rate in [f64::INFINITY, f64::NEG_INFINITY, f64::NAN, -1.0, 0.0] {
+            let track = snap(true, 4200, 8000, 50, rate);
+            assert_eq!(estimate_position(&track, 50), 4200);
+            assert_eq!(estimate_position(&track, 1050), 4200);
+        }
     }
 }
