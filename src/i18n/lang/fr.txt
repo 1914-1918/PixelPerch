@@ -426,7 +426,7 @@ Show notch	Afficher l'encoche
 Show notifications	Afficher les notifications
 Show tray icon	Afficher l'icône de notification
 Showers	Averses
-Shows when it's muted or in use; a click opens its settings	Indique s'il est coupé ou utilisé ; un clic ouvre ses paramètres
+Shows when it's muted or in use; a click opens its settings	Visible si le micro est coupé ou utilisé. Cliquez pour ouvrir ses paramètres
 Shrink to a thin line so it never covers tabs	Se réduit à une fine ligne pour ne jamais masquer les onglets
 Side	Côté
 Sign-in options	Options de connexion
@@ -643,7 +643,7 @@ Volume with the wheel	Volume à la molette
 Scroll over the dock to turn the volume	Faites défiler sur le dock pour régler le volume
 End task	Fin de tâche
 Keyboard language	Langue du clavier
-Shown when you have more than one; a click switches	Affichée si vous en avez plusieurs ; un clic change
+Shown when you have more than one; a click switches	Visible si le clavier a plusieurs langues. Cliquez pour changer de langue
 Start button	Bouton Démarrer
 The Windows logo in your accent colour, or in Windows' blue	Le logo Windows dans votre couleur d'accentuation ou en bleu Windows
 Windows blue	Bleu Windows
@@ -657,7 +657,7 @@ Fit	Ajusté
 Full width	Pleine largeur
 Full over maximised windows	Pleine largeur sur les fenêtres agrandies
 Network on the dock	Réseau sur le dock
-Wi-Fi or cable; a click shows how fast it is	Wi-Fi ou câble ; un clic affiche sa vitesse
+Wi-Fi or cable; a click shows how fast it is	Wi-Fi ou câble. Cliquez pour voir le débit du réseau
 Network speed always shown	Débit réseau toujours affiché
 Down and up beside the icon, every second	Réception et envoi à côté de l'icône, chaque seconde
 Sound on the dock	Son sur le dock

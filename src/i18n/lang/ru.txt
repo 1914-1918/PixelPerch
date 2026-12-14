@@ -426,7 +426,7 @@ Show notch	Показать вырез
 Show notifications	Показывать уведомления
 Show tray icon	Показывать значок в трее
 Showers	Ливни
-Shows when it's muted or in use; a click opens its settings	Показывает, когда он выключен или используется; щелчок открывает параметры
+Shows when it's muted or in use; a click opens its settings	Виден, когда микрофон отключён или занят. Щелчок открывает параметры микрофона
 Shrink to a thin line so it never covers tabs	Сжимать в тонкую линию, чтобы не закрывать вкладки
 Side	Сторона
 Sign-in options	Варианты входа
@@ -643,7 +643,7 @@ Volume with the wheel	Громкость колёсиком
 Scroll over the dock to turn the volume	Прокрутите над доком, чтобы изменить громкость
 End task	Снять задачу
 Keyboard language	Язык клавиатуры
-Shown when you have more than one; a click switches	Показывается, если их несколько; щелчок переключает
+Shown when you have more than one; a click switches	Виден при нескольких языках ввода. Щелчок меняет язык
 Start button	Кнопка «Пуск»
 The Windows logo in your accent colour, or in Windows' blue	Логотип Windows в цвете акцента или в синем цвете Windows
 Windows blue	Синий Windows
@@ -657,7 +657,7 @@ Fit	По размеру
 Full width	Во всю ширину
 Full over maximised windows	Во всю ширину над развёрнутыми окнами
 Network on the dock	Сеть в доке
-Wi-Fi or cable; a click shows how fast it is	Wi-Fi или кабель; по щелчку показывает скорость
+Wi-Fi or cable; a click shows how fast it is	Wi-Fi или кабель. Щёлкните, чтобы увидеть скорость сети
 Network speed always shown	Всегда показывать скорость сети
 Down and up beside the icon, every second	Загрузка и отдача рядом со значком, каждую секунду
 Sound on the dock	Звук в доке

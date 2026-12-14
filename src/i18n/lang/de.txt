@@ -426,7 +426,7 @@ Show notch	Notch anzeigen
 Show notifications	Benachrichtigungen anzeigen
 Show tray icon	Tray-Symbol anzeigen
 Showers	Schauer
-Shows when it's muted or in use; a click opens its settings	Zeigt an, ob es stumm oder aktiv ist; ein Klick öffnet die Einstellungen
+Shows when it's muted or in use; a click opens its settings	Bei Stummschaltung oder Nutzung sichtbar. Ein Klick öffnet die Mikrofoneinstellungen
 Shrink to a thin line so it never covers tabs	Schrumpft zu einer dünnen Linie, damit sie keine Tabs verdeckt
 Side	Seite
 Sign-in options	Anmeldeoptionen
@@ -643,7 +643,7 @@ Volume with the wheel	Lautstärke mit dem Mausrad
 Scroll over the dock to turn the volume	Über dem Dock scrollen, um die Lautstärke zu ändern
 End task	Task beenden
 Keyboard language	Tastatursprache
-Shown when you have more than one; a click switches	Wird bei mehr als einer angezeigt; ein Klick wechselt
+Shown when you have more than one; a click switches	Bei mehreren Tastatursprachen sichtbar. Zum Wechseln klicken
 Start button	Start-Schaltfläche
 The Windows logo in your accent colour, or in Windows' blue	Das Windows-Logo in Ihrer Akzentfarbe oder in Windows-Blau
 Windows blue	Windows-Blau
@@ -657,7 +657,7 @@ Fit	Anpassen
 Full width	Volle Breite
 Full over maximised windows	Voll über maximierten Fenstern
 Network on the dock	Netzwerk im Dock
-Wi-Fi or cable; a click shows how fast it is	WLAN oder Kabel; ein Klick zeigt, wie schnell es ist
+Wi-Fi or cable; a click shows how fast it is	WLAN oder LAN. Klicken Sie für die Übertragungsrate
 Network speed always shown	Netzwerkgeschwindigkeit immer anzeigen
 Down and up beside the icon, every second	Download und Upload neben dem Symbol, jede Sekunde
 Sound on the dock	Lautsprecher im Dock

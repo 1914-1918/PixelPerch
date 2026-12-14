@@ -426,7 +426,7 @@ Show notch	显示刘海
 Show notifications	显示通知
 Show tray icon	显示托盘图标
 Showers	阵雨
-Shows when it's muted or in use; a click opens its settings	静音或使用中时显示；单击可打开其设置
+Shows when it's muted or in use; a click opens its settings	麦克风静音或使用中时显示，单击可打开麦克风设置
 Shrink to a thin line so it never covers tabs	缩成细线，避免遮挡标签页
 Side	位置
 Sign-in options	登录选项
@@ -643,7 +643,7 @@ Volume with the wheel	用滚轮调节音量
 Scroll over the dock to turn the volume	在程序坞上滚动以调节音量
 End task	结束任务
 Keyboard language	键盘语言
-Shown when you have more than one; a click switches	有多种时显示；单击即可切换
+Shown when you have more than one; a click switches	有多种键盘语言时显示，单击可切换语言
 Start button	开始按钮
 The Windows logo in your accent colour, or in Windows' blue	Windows 徽标使用你的主题色或 Windows 蓝色
 Windows blue	Windows 蓝色
@@ -657,7 +657,7 @@ Fit	适应
 Full width	全宽
 Full over maximised windows	有最大化窗口时全宽
 Network on the dock	程序坞上的网络
-Wi-Fi or cable; a click shows how fast it is	Wi-Fi 或有线；点击显示速度
+Wi-Fi or cable; a click shows how fast it is	显示 Wi-Fi 或有线连接，单击可查看网速
 Network speed always shown	始终显示网速
 Down and up beside the icon, every second	在图标旁显示下载和上传速度，每秒更新
 Sound on the dock	程序坞上的声音
