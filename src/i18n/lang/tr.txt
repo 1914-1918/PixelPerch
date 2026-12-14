@@ -241,7 +241,7 @@ Loading controls…	Denetimler yükleniyor…
 Location	Konum
 Lock screen	Kilit ekranı
 Look for updates	Güncellemeleri ara
-Looking outside…	Dışarıya bakılıyor…
+Looking outside…	Hava durumu alınıyor…
 Looking…	Aranıyor…
 Looking… Windows may ask for your location first	Aranıyor… Windows önce konumunuzu sorabilir
 Lyrics and colours while something plays	Bir şey çalarken şarkı sözleri ve renkler
@@ -301,7 +301,7 @@ No more fit	Yer kalmadı
 No networks found	Ağ bulunamadı
 No output device	Çıkış cihazı yok
 No paired devices	Eşleştirilmiş cihaz yok
-No place by that name	Bu adda bir yer yok
+No place by that name	Bu adla bir yer bulunamadı
 No screenshot	Ekran görüntüsü alınamadı
 No sound device	Ses cihazı yok
 No wireless displays found	Kablosuz ekran bulunamadı
@@ -548,7 +548,7 @@ Turn auto-hide off	Otomatik gizlemeyi kapat
 Turn auto-hide on	Otomatik gizlemeyi aç
 Turn on location for desktop apps to see networks	Ağları görmek için masaüstü uygulamalarında konumu açın
 Turn on the color filter shortcut in Settings once	Ayarlar'da renk filtresi kısayolunu bir kez açın
-Type your town to see it here	Burada görmek için şehrinizi yazın
+Type your town to see it here	Hava durumunu görmek için şehrinizi yazın
 Typing	Yazma
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	“Takvim yayımla” altında bir takvim ve “Tüm ayrıntıları görüntüleyebilir” seçeneğini seçin, ardından Yayımla'ya basın.
 Under the record: the apps' icons, without their names	Plağın altında: uygulamaların simgeleri, adları olmadan
