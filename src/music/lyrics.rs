@@ -265,6 +265,16 @@ mod tests {
         assert_eq!(parse_lrc("[offset:bad]\n[00:01]one"), [l(1000, "one")]);
         assert_eq!(parse_lrc("[offset:1500]\n[00:01]one"), [l(0, "one")]);
     }
+
+    #[test]
+    fn the_last_line_at_zero_wins_after_an_offset() {
+        let lines = parse_lrc("[offset:2000]\n[00:02]b\n[00:01]a\n[00:03]c");
+        assert_eq!(current_line(&lines, 0), Some(1));
+        assert_eq!(lines[1].text, "b");
+        assert_eq!(current_line(&lines, 1000), Some(2));
+        assert_eq!(current_line(&lines, 999), Some(1));
+        assert_eq!(parse_lrc("[offset:-1]\n[71582:47.295]x"), [l(u32::MAX, "x")]);
+    }
 }
 
 #[cfg(test)]
