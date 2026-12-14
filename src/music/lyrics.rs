@@ -49,7 +49,8 @@ fn parse_stamp(t: &str) -> Option<u32> {
         2 => frac.parse::<u32>().ok()? * 10,
         _ => frac[..3].parse::<u32>().ok()?,
     };
-    Some((mm * 60 + ss) * 1000 + frac_ms)
+    let ms = u64::from(mm) * 60_000 + u64::from(ss) * 1000 + u64::from(frac_ms);
+    u32::try_from(ms).ok()
 }
 
 /// The line being sung at `pos_ms`: the last one that has started.
@@ -188,6 +189,13 @@ mod tests {
     fn ignores_metadata_tags() {
         let v = parse_lrc("[ar:Someone]\n[ti:Song]\n[length: 03:20]\n[00:01.00]Hi\nno stamp here");
         assert_eq!(v, [l(1_000, "Hi")]);
+    }
+
+    #[test]
+    fn stamps_outside_the_timeline_do_not_wrap_to_the_start() {
+        let v = parse_lrc("[71582:47.295]last\n[71582:47.296]overflow\n[00:01]first");
+        assert_eq!(v, [l(1_000, "first"), l(u32::MAX, "last")]);
+        assert_eq!(parse_stamp("4294967295:59"), None);
     }
 
     #[test]
