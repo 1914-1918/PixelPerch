@@ -329,4 +329,17 @@ mod tests {
             assert_eq!((t.as_str(), t.caret()), ("Aé🚲B", 1));
         }
     }
+
+    #[test]
+    fn the_undo_limit_discards_only_the_oldest_complete_steps() {
+        let mut t = typed("first");
+        for _ in 0..MAX_UNDO {
+            t.insert("🔖");
+        }
+        for _ in 0..MAX_UNDO {
+            assert!(t.undo());
+        }
+        assert_eq!(t.as_str(), "first");
+        assert!(!t.undo());
+    }
 }
