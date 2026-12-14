@@ -19,7 +19,7 @@ pub struct Badges {
 impl Badges {
     /// Windows' notifications changed.
     pub fn update(&mut self, all: &[NotifItem]) {
-        self.items = all.iter().map(|n| (n.id, n.aumid.to_lowercase())).collect();
+        self.items = all.iter().filter(|n| !n.aumid.is_empty()).map(|n| (n.id, n.aumid.to_lowercase())).collect();
         self.seen.retain(|id, app| self.items.get(id) == Some(app));
     }
 
@@ -86,5 +86,14 @@ mod tests {
         let mut b = Badges::default();
         b.update(&[note(1, "Mail"), note(1, "MAIL"), note(2, "mail")]);
         assert_eq!(b.count(&["mail".into(), "mail".into()]), 2);
+    }
+
+    #[test]
+    fn unknown_app_ids_do_not_match_an_empty_window_id() {
+        let mut b = Badges::default();
+        b.update(&[note(1, ""), note(2, "Mail")]);
+        assert_eq!(b.count(&["".into(), "mail".into()]), 1);
+        b.saw(&["".into()]);
+        assert_eq!(b.count(&["mail".into()]), 1);
     }
 }
