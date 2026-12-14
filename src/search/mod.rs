@@ -133,6 +133,15 @@ fn local_page(lang: Lang, query: &str) -> Option<&'static str> {
         q = q.replace("i\u{307}", "i");
     }
     match (lang, q.as_str()) {
+        (Lang::Hi, "ऐप हटाएँ") => Some("Installed apps"),
+        (Lang::Hi, "स्क्रीन रिज़ॉल्यूशन") => Some("Display"),
+        (Lang::Hi, "डार्क मोड") => Some("Colors"),
+        (Lang::Hi, "वॉलपेपर") => Some("Background"),
+        (Lang::Hi, "ऑडियो आउटपुट") => Some("Sound"),
+        (Lang::Hi, "वाईफाई") => Some("Wi-Fi"),
+        (Lang::Hi, "बैटरी सेवर") => Some("Power and battery"),
+        (Lang::Hi, "फ़ॉन्ट का आकार") => Some("Text size"),
+        (Lang::Hi, "समय क्षेत्र") => Some("Date and time"),
         (Lang::PtBr, "desinstalar programa") => Some("Installed apps"),
         (Lang::PtBr, "resolução") => Some("Display"),
         (Lang::PtBr, "modo escuro") => Some("Colors"),
@@ -340,5 +349,13 @@ mod tests {
         assert_eq!(page("desinstalar programa"), Target::Page("ms-settings:appsfeatures"));
         assert_eq!(page("resolução"), Target::Page("ms-settings:display"));
         assert_eq!(page("fuso horário"), Target::Page("ms-settings:dateandtime"));
+    }
+
+    #[test]
+    fn hi_phrases_open_the_expected_settings_pages() {
+        let page = |q| rank_in(&[], &[], q, Lang::Hi)[0].target.clone();
+        assert_eq!(page("ऐप हटाएँ"), Target::Page("ms-settings:appsfeatures"));
+        assert_eq!(page("स्क्रीन रिज़ॉल्यूशन"), Target::Page("ms-settings:display"));
+        assert_eq!(page("समय क्षेत्र"), Target::Page("ms-settings:dateandtime"));
     }
 }
