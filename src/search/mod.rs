@@ -11,7 +11,7 @@ pub mod shell;
 
 use std::collections::HashMap;
 
-use crate::i18n::{tr, trf};
+use crate::i18n::{Lang, tr, trf};
 use pages::PAGES;
 
 /// An app from Windows' Applications folder.
@@ -122,9 +122,37 @@ fn short_folder(dir: &str) -> String {
     }
 }
 
+/// Common requests in the UI language. Use exact phrases so a short
+/// fragment does not crowd apps or files out of the list.
+fn local_page(lang: Lang, query: &str) -> Option<&'static str> {
+    if lang == Lang::En {
+        return None;
+    }
+    let mut q = query.trim().to_lowercase();
+    if lang == Lang::Tr {
+        q = q.replace("i\u{307}", "i");
+    }
+    match (lang, q.as_str()) {
+        (Lang::Tr, "program kaldır") => Some("Installed apps"),
+        (Lang::Tr, "ekran çözünürlüğü") => Some("Display"),
+        (Lang::Tr, "koyu mod") => Some("Colors"),
+        (Lang::Tr, "duvar kağıdı") => Some("Background"),
+        (Lang::Tr, "ses çıkışı") => Some("Sound"),
+        (Lang::Tr, "kablosuz ağ") => Some("Wi-Fi"),
+        (Lang::Tr, "pil tasarrufu") => Some("Power and battery"),
+        (Lang::Tr, "yazı boyutu") => Some("Text size"),
+        (Lang::Tr, "saat dilimi") => Some("Date and time"),
+        _ => None,
+    }
+}
+
 /// The results for `query`, the best first. `files` are paths that already
 /// match, the newest first.
 pub fn rank(apps: &[AppItem], files: &[String], query: &str) -> Vec<Found> {
+    rank_in(apps, files, query, crate::i18n::current())
+}
+
+fn rank_in(apps: &[AppItem], files: &[String], query: &str, lang: Lang) -> Vec<Found> {
     let query = query.trim();
     if query.is_empty() {
         return Vec::new();
@@ -133,11 +161,14 @@ pub fn rank(apps: &[AppItem], files: &[String], query: &str) -> Vec<Found> {
         let s = score(&a.name, query)?;
         Some((s, Found { name: a.name.clone(), detail: k!("App").into(), target: Target::App(a.id.clone()) }))
     });
+    let local = local_page(lang, query);
     let of_pages = PAGES.iter().filter_map(|p| {
         // What it is also called counts a little less than its name.
         // Its name in the language shown, or in English.
         let named = score(tr(p.name), query).into_iter().chain(score(p.name, query)).min();
-        let s = named.or_else(|| p.also.split(',').filter_map(|w| score(w, query)).min().map(|s| s + 5))?;
+        let alias = if local == Some(p.name) { Some(5) } else { None };
+        let s = named.into_iter().chain(alias).min()
+            .or_else(|| p.also.split(',').filter_map(|w| score(w, query)).min().map(|s| s + 5))?;
         Some((s + PAGE_AFTER, Found { name: p.name.into(), detail: k!("Settings").into(), target: Target::Page(p.address) }))
     });
     let mut seen: HashMap<String, usize> = HashMap::new();
@@ -233,5 +264,13 @@ mod tests {
     fn a_path_splits_into_name_and_folder() {
         assert_eq!(split_path("C:\\a\\b.txt"), ("b.txt", "C:\\a"));
         assert_eq!(split_path("b.txt"), ("b.txt", ""));
+    }
+
+    #[test]
+    fn tr_phrases_open_the_expected_settings_pages() {
+        let page = |q| rank_in(&[], &[], q, Lang::Tr)[0].target.clone();
+        assert_eq!(page("program kaldır"), Target::Page("ms-settings:appsfeatures"));
+        assert_eq!(page("ekran çözünürlüğü"), Target::Page("ms-settings:display"));
+        assert_eq!(page("saat dilimi"), Target::Page("ms-settings:dateandtime"));
     }
 }
