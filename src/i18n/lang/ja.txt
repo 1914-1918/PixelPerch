@@ -201,7 +201,7 @@ Into another format	別の形式に
 Island	アイランド
 Island in the music's colour	アイランドを音楽の色に
 It couldn't be put in that folder: {}	そのフォルダーに配置できませんでした：{}
-It couldn't be saved	保存できませんでした
+It couldn't be saved	スクリーンショットを保存できませんでした
 It couldn't be started: {}	起動できませんでした：{}
 It is in {}	場所：{}
 It starts with Windows, for this account only.	このアカウントでのみ、Windows と一緒に起動します。
@@ -285,7 +285,7 @@ No networks found	ネットワークが見つかりません
 No output device	出力デバイスがありません
 No paired devices	ペアリングされたデバイスはありません
 No place by that name	その名前の場所は見つかりません
-No screenshot	スクリーンショットはありません
+No screenshot	スクリーンショットの撮影に失敗
 No sound device	サウンド デバイスがありません
 No wireless displays found	ワイヤレス ディスプレイが見つかりません
 None. Use the bell-off button on a notification to mute its app.	ありません。通知のベル オフ ボタンで、そのアプリをミュートできます。
@@ -474,7 +474,7 @@ That link gives a web page, not a calendar: copy the secret (iCal) address.	そ�
 That picture couldn't be written	その画像を書き込めませんでした
 That time is over	その時刻は過ぎています
 The dock sits in the middle of this edge	ドックはこの端の中央に配置されます
-The last ones show here	最近の項目がここに表示されます
+The last ones show here	最近のスクリーンショットがここに表示されます
 The link didn't answer: check the internet connection, or copy it again.	リンクから応答がありません。インターネット接続を確認するか、もう一度コピーしてください。
 The notch already shows the time when nothing is playing	何も再生していないときは、ノッチに時刻が表示されます
 The picture service didn't answer	画像サービスから応答がありません
