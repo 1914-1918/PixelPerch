@@ -154,6 +154,9 @@ fn engine_type(instance: &str) -> Option<&str> {
 pub fn gpu_percent(instances: &[(String, f64)]) -> Option<f32> {
     let mut per_type: HashMap<&str, f64> = HashMap::new();
     for (name, v) in instances {
+        if !v.is_finite() || *v < 0.0 {
+            continue;
+        }
         if let Some(t) = engine_type(name) {
             *per_type.entry(t).or_default() += v;
         }
@@ -292,5 +295,14 @@ mod tests {
     fn missing_engine_names_do_not_report_zero_usage() {
         assert_eq!(gpu_percent(&[("_Total".into(), 18.0), ("x_engtype_".into(), 5.0)]), None);
         assert_eq!(gpu_percent(&[("x_engtype_3D".into(), 0.0)]), Some(0.0));
+    }
+
+    #[test]
+    fn one_bad_reading_does_not_hide_the_other_processes() {
+        let name = "x_engtype_3D".to_string();
+        for bad in [-10.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            assert_eq!(gpu_percent(&[(name.clone(), bad)]), None);
+            assert_eq!(gpu_percent(&[(name.clone(), bad), (name.clone(), 24.0)]), Some(24.0));
+        }
     }
 }
