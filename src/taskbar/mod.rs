@@ -841,6 +841,7 @@ impl Host {
 
     /// Redraws only when the speaker's glyph would change.
     fn refresh_sound(&mut self, now: Option<(f32, bool)>) {
+        self.update_sound_tip(now);
         let now = match now {
             Some((level, muted)) => Some(Sound::of(level, muted)),
             None => speaker(),
