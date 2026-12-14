@@ -133,6 +133,15 @@ fn local_page(lang: Lang, query: &str) -> Option<&'static str> {
         q = q.replace("i\u{307}", "i");
     }
     match (lang, q.as_str()) {
+        (Lang::ZhCn, "卸载软件") => Some("Installed apps"),
+        (Lang::ZhCn, "分辨率") => Some("Display"),
+        (Lang::ZhCn, "深色模式") => Some("Colors"),
+        (Lang::ZhCn, "壁纸") => Some("Background"),
+        (Lang::ZhCn, "音频输出") => Some("Sound"),
+        (Lang::ZhCn, "无线网络") => Some("Wi-Fi"),
+        (Lang::ZhCn, "节电模式") => Some("Power and battery"),
+        (Lang::ZhCn, "字号") => Some("Text size"),
+        (Lang::ZhCn, "时区") => Some("Date and time"),
         (Lang::Vi, "gỡ ứng dụng") => Some("Installed apps"),
         (Lang::Vi, "độ phân giải") => Some("Display"),
         (Lang::Vi, "chế độ tối") => Some("Colors"),
@@ -425,5 +434,13 @@ mod tests {
         assert_eq!(page("gỡ ứng dụng"), Target::Page("ms-settings:appsfeatures"));
         assert_eq!(page("độ phân giải"), Target::Page("ms-settings:display"));
         assert_eq!(page("múi giờ"), Target::Page("ms-settings:dateandtime"));
+    }
+
+    #[test]
+    fn zhcn_phrases_open_the_expected_settings_pages() {
+        let page = |q| rank_in(&[], &[], q, Lang::ZhCn)[0].target.clone();
+        assert_eq!(page("卸载软件"), Target::Page("ms-settings:appsfeatures"));
+        assert_eq!(page("分辨率"), Target::Page("ms-settings:display"));
+        assert_eq!(page("时区"), Target::Page("ms-settings:dateandtime"));
     }
 }
