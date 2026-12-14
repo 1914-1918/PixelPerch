@@ -125,6 +125,9 @@ impl Sum {
         if self.eat(&['-']).is_some() {
             return Some(-self.nested(Self::unary)?);
         }
+        if self.eat(&['+']).is_some() {
+            return self.nested(Self::unary);
+        }
         self.power()
     }
 
@@ -291,5 +294,13 @@ mod tests {
         assert_eq!(eval("2^−3"), Some(0.125));
         assert_eq!(eval("1e−3*1000"), Some(1.0));
         assert_eq!(eval("a–b"), None);
+    }
+
+    #[test]
+    fn positive_signs_work_in_sums_but_do_not_turn_phone_numbers_into_sums() {
+        assert_eq!(eval("(+4)×(-3)"), Some(-12.0));
+        assert_eq!(eval("2^+3"), Some(8.0));
+        assert_eq!(eval("+12345"), None);
+        assert_eq!(eval("2+"), None);
     }
 }
