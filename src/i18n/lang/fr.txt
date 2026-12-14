@@ -205,7 +205,7 @@ It couldn't be saved	Impossible de l'enregistrer
 It couldn't be started: {}	Impossible de le démarrer : {}
 It is in {}	Il se trouve dans {}
 It starts with Windows, for this account only.	Il démarre avec Windows, pour ce compte uniquement.
-It stays on your PC. Off in Settings, Tabs.	Tout reste sur votre PC. Désactivable dans Paramètres, Onglets.
+It stays on your PC. Off in Settings, Tabs.	Données stockées sur ce PC. Désactivez le suivi dans Paramètres › Onglets.
 Items to keep	Éléments à conserver
 Its settings and history are gone too.	Ses paramètres et son historique ont aussi été supprimés.
 Its settings are kept for the next time.	Ses paramètres sont conservés pour la prochaine fois.
@@ -304,7 +304,7 @@ Notch	Encoche
 Notes	Notes
 Nothing came out of that file	Ce fichier n'a rien produit
 Nothing copied yet	Rien n'a encore été copié
-Nothing counted here yet	Rien n'a encore été compté ici
+Nothing counted here yet	Aucun temps d’écran enregistré
 Nothing on this day	Rien ce jour-là
 Nothing playing	Aucune lecture
 Notification access is off	L'accès aux notifications est désactivé
@@ -318,7 +318,7 @@ Notifications: set up	Notifications : configurées
 Ocean	Océan
 Of the words in the island, the dock and Settings	Des textes de l'îlot, du dock et des Paramètres
 Off	Désactivé
-Off: nothing is counted. It never leaves your PC.	Désactivé : rien n'est compté. Rien ne quitte votre PC.
+Off: nothing is counted. It never leaves your PC.	Désactiver cet onglet arrête le suivi du temps d’écran. Les données restent sur votre PC.
 Office couldn't be started	Impossible de démarrer Office
 Office couldn't convert that file	Office n'a pas pu convertir ce fichier
 Office took too long	Office a mis trop de temps
