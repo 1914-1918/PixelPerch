@@ -684,15 +684,15 @@ Add your own	Añadir los tuyos
 Apps show up here once they play something.	Las apps aparecen aquí cuando reproducen algo.
 Assistants	Asistentes
 Automatic	Automático
-Click one to show or hide it in the AI tab	Haz clic en uno para mostrarlo u ocultarlo en la pestaña IA
+Click one to show or hide it in the AI tab	Haz clic en un asistente para mostrarlo u ocultarlo en la pestaña IA
 Click to add	Clic para añadir
-It is in the AI tab already.	Ya está en la pestaña IA.
+It is in the AI tab already.	Este asistente ya está en la pestaña IA.
 Looking for apps on this PC…	Buscando apps en este PC…
 No AI apps found on this PC.	No se encontraron apps de IA en este PC.
 Nothing to do	Nada pendiente
 Or copy a website's link or a program's path, then press Paste link.	O copia el enlace de un sitio web o la ruta de un programa y pulsa Pegar vínculo.
 Player to follow	Reproductor preferido
-The AI tab is full: hide one to add another.	La pestaña IA está llena: oculta uno para añadir otro.
+The AI tab is full: hide one to add another.	La pestaña IA está llena. Oculta un asistente para añadir otro.
 The clipboard has no link or program path.	El portapapeles no tiene un enlace ni la ruta de un programa.
 The one playing	En reproducción
 Website	Sitio web
