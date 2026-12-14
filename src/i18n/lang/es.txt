@@ -491,7 +491,7 @@ There is no room for the pictures	No hay espacio para las imágenes
 There is no room to work in	No hay espacio para trabajar
 There is no update	No hay actualizaciones
 There is no wallpaper of your own to go back to	No hay ningún fondo de pantalla tuyo al que volver
-These never pop up	Estas nunca aparecen
+These never pop up	Las notificaciones de estas apps no se despliegan en la isla
 Thin line	Línea fina
 Thin line thickness	Grosor de la línea fina
 This file can't be made into that format	Este archivo no se puede convertir a ese formato
@@ -698,8 +698,8 @@ The one playing	El que suena
 Website	Sitio web
 When several apps have music, the island shows this one	Cuando varias apps tienen música, la isla muestra esta
 Which assistants the AI tab shows	Qué asistentes muestra la pestaña IA
-Pop up when Windows' banners are off	Mostrar aunque los banners de Windows estén desactivados
-Turn off an app's banners in Windows to see it only here	Desactiva los banners de una app en Windows para verla solo aquí
+Pop up when Windows' banners are off	Mostrar avisos aunque Windows no muestre banners
+Turn off an app's banners in Windows to see it only here	Desactiva los banners de la app en Windows para ver sus avisos solo en la isla
 Support PixelPerch	Apoyar PixelPerch
 Start on the dock	Inicio en el dock
 Off: the Windows key still opens Start	Desactivado: la tecla Windows sigue abriendo Inicio
