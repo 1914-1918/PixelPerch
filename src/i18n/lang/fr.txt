@@ -302,7 +302,7 @@ Not supported on this Windows build	Non pris en charge sur cette build de Window
 Not there now	Introuvable
 Notch	Encoche
 Notes	Notes
-Nothing came out of that file	Ce fichier n'a rien produit
+Nothing came out of that file	La conversion n’a produit aucun fichier
 Nothing copied yet	Rien n'a encore été copié
 Nothing counted here yet	Rien n'a encore été compté ici
 Nothing on this day	Rien ce jour-là
@@ -488,7 +488,7 @@ Theme, shape and size of the island	Thème, forme et taille de l'îlot
 Themes	Thèmes
 Then go to another folder or app and drag them out again	Puis allez dans un autre dossier ou une autre application et faites-les glisser à nouveau
 There is no room for the pictures	Pas assez de place pour les images
-There is no room to work in	Pas assez d'espace de travail
+There is no room to work in	Impossible de créer le dossier temporaire
 There is no update	Aucune mise à jour
 There is no wallpaper of your own to go back to	Aucun fond d'écran personnel à restaurer
 These never pop up	Celles-ci ne s'affichent jamais
