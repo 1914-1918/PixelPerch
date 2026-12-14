@@ -167,7 +167,10 @@ pub fn gpu_percent(instances: &[(String, f64)]) -> Option<f32> {
 
 /// Whether any engine on the adapter with this LUID low part is doing work.
 pub fn luid_busy(instances: &[(String, f64)], luid_low: u32) -> bool {
-    instances.iter().any(|(name, v)| *v > 0.0 && adapter(name).is_some_and(|(_, low)| low == luid_low))
+    instances.iter().any(|(name, v)| {
+        v.is_finite() && *v > 0.0 && engine_type(name).is_some()
+            && adapter(name).is_some_and(|(_, low)| low == luid_low)
+    })
 }
 
 fn adapter(name: &str) -> Option<(u32, u32)> {
@@ -318,5 +321,14 @@ mod tests {
         assert!(!luid_busy(&inst, 0xab));
         assert!(luid_busy(&inst, 0x12));
         assert!(luid_busy(&[("pid_1_luid_0x0_0Xab_phys_0_eng_0_engtype_3D".into(), 1.0)], 0xab));
+    }
+
+    #[test]
+    fn only_a_live_engine_can_mark_an_adapter_busy() {
+        let name = "pid_2_luid_0x0_0x1_phys_0_eng_0_engtype_3D";
+        for value in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+            assert!(!luid_busy(&[(name.into(), value)], 1));
+        }
+        assert!(!luid_busy(&[("pid_2_luid_0x0_0x1_phys_0".into(), 12.0)], 1));
     }
 }
