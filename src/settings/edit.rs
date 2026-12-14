@@ -72,9 +72,12 @@ fn value_end(lines: &[String], i: usize) -> usize {
     for (j, l) in lines.iter().enumerate().skip(i) {
         let v = if j == i { l.split_once('=').map_or("", |x| x.1) } else { l.as_str() };
         let mut quote = None;
-        for c in v.chars() {
+        let mut chars = v.chars();
+        while let Some(c) = chars.next() {
             if let Some(q) = quote {
-                if c == q {
+                if q == '"' && c == '\\' {
+                    chars.next();
+                } else if c == q {
                     quote = None;
                 }
                 continue;
@@ -215,5 +218,11 @@ mod tests {
     fn literal_paths_do_not_end_an_array_early() {
         let t = "paths = [\n  'D:\\music]#demo',\n  'other',\n]\nkeep = true\n";
         assert_eq!(set_value(t, "", "paths", "[]"), "paths = []\nkeep = true\n");
+    }
+
+    #[test]
+    fn escaped_quotes_and_backslashes_do_not_change_bracket_depth() {
+        let t = "items = [\n  \"a\\\"]\",\n  \"tail\\\\\", # ]\n]\nkeep = 1\n";
+        assert_eq!(set_value(t, "", "items", "[]"), "items = []\nkeep = 1\n");
     }
 }
