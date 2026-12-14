@@ -691,12 +691,12 @@ Looking for apps on this PC…	इस पीसी पर ऐप खोजे �
 No AI apps found on this PC.	इस पीसी पर कोई AI ऐप नहीं मिला।
 Nothing to do	कोई कार्य नहीं
 Or copy a website's link or a program's path, then press Paste link.	या किसी वेबसाइट का लिंक या किसी प्रोग्राम का पाथ कॉपी करें, फिर लिंक पेस्ट करें दबाएँ।
-Player to follow	किस प्लेयर को दिखाएँ
+Player to follow	पसंदीदा प्लेयर
 The AI tab is full: hide one to add another.	AI टैब भरा है: दूसरा जोड़ने के लिए एक छिपाएँ।
 The clipboard has no link or program path.	क्लिपबोर्ड में कोई लिंक या प्रोग्राम पाथ नहीं है।
-The one playing	जो चल रहा है
+The one playing	सक्रिय प्लेयर
 Website	वेबसाइट
-When several apps have music, the island shows this one	जब कई ऐप में संगीत हो, तो आइलैंड यह दिखाता है
+When several apps have music, the island shows this one	कई ऐप में संगीत चलने पर आइलैंड में चुना हुआ प्लेयर दिखता है
 Which assistants the AI tab shows	AI टैब कौन से असिस्टेंट दिखाता है
 Pop up when Windows' banners are off	Windows के बैनर बंद होने पर भी दिखाएँ
 Turn off an app's banners in Windows to see it only here	किसी ऐप को सिर्फ़ यहाँ देखने के लिए Windows में उसके बैनर बंद करें
