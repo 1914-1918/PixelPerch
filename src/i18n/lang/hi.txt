@@ -302,7 +302,7 @@ Not supported on this Windows build	इस Windows बिल्ड पर सम
 Not there now	अब यहाँ नहीं है
 Notch	नॉच
 Notes	नोट्स
-Nothing came out of that file	उस फ़ाइल से कुछ नहीं निकला
+Nothing came out of that file	रूपांतरण से कोई फ़ाइल नहीं बनी
 Nothing copied yet	अभी तक कुछ कॉपी नहीं किया गया
 Nothing counted here yet	अभी तक यहाँ कुछ गिना नहीं गया
 Nothing on this day	इस दिन कुछ नहीं
@@ -488,7 +488,7 @@ Theme, shape and size of the island	आइलैंड की थीम, आक�
 Themes	थीम
 Then go to another folder or app and drag them out again	फिर किसी दूसरे फ़ोल्डर या ऐप में जाकर उन्हें फिर से बाहर खींचें
 There is no room for the pictures	चित्रों के लिए जगह नहीं है
-There is no room to work in	काम करने के लिए जगह नहीं है
+There is no room to work in	अस्थायी फ़ोल्डर नहीं बनाया जा सका
 There is no update	कोई अपडेट नहीं है
 There is no wallpaper of your own to go back to	वापस जाने के लिए आपका अपना कोई वॉलपेपर नहीं है
 These never pop up	ये कभी पॉप अप नहीं होते
