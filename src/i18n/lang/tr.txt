@@ -12,7 +12,7 @@
 7 days	7 gün
 A note before events	Etkinliklerden önce hatırlatma
 A thin strip at the end of the dock	Dock'un sonunda ince bir şerit
-AI	Yapay zeka
+AI	Yapay zekâ
 About this PC	Hakkında
 Accent colour	Vurgu rengi
 Accessibility	Erişilebilirlik
@@ -682,15 +682,15 @@ Add your own	Kendininkini ekle
 Apps show up here once they play something.	Uygulamalar bir şey çaldığında burada görünür.
 Assistants	Asistanlar
 Automatic	Otomatik
-Click one to show or hide it in the AI tab	Yapay zekâ sekmesinde göstermek veya gizlemek için birine tıklayın
+Click one to show or hide it in the AI tab	Asistanı Yapay zekâ sekmesinde göstermek veya gizlemek için üzerine tıklayın
 Click to add	Eklemek için tıklayın
 It is in the AI tab already.	Zaten yapay zekâ sekmesinde.
 Looking for apps on this PC…	Bu bilgisayardaki uygulamalar aranıyor…
 No AI apps found on this PC.	Bu bilgisayarda yapay zekâ uygulaması bulunamadı.
 Nothing to do	Yapılacak bir şey yok
-Or copy a website's link or a program's path, then press Paste link.	Ya da bir web sitesinin bağlantısını veya bir programın yolunu kopyalayıp Bağlantıyı yapıştır'a basın.
+Or copy a website's link or a program's path, then press Paste link.	Bir site bağlantısı veya program yolu da kopyalayabilirsiniz. Ardından “Bağlantıyı yapıştır” düğmesine basın.
 Player to follow	İzlenecek oynatıcı
-The AI tab is full: hide one to add another.	Yapay zekâ sekmesi dolu: başka birini eklemek için birini gizleyin.
+The AI tab is full: hide one to add another.	Yapay zekâ sekmesi dolu. Yeni asistan eklemek için mevcut asistanlardan birini gizleyin.
 The clipboard has no link or program path.	Panoda bağlantı veya program yolu yok.
 The one playing	Çalan
 Website	Web sitesi
