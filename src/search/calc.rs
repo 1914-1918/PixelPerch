@@ -6,7 +6,7 @@ pub fn eval(text: &str) -> Option<f64> {
     if is_date(text) {
         return None;
     }
-    let mut s = Sum { chars: text.chars().collect(), at: 0, depth: 0, worked: false };
+    let mut s = Sum { chars: text.chars().map(|c| if c == '−' { '-' } else { c }).collect(), at: 0, depth: 0, worked: false };
     let v = s.expr()?;
     s.skip_spaces();
     (s.at == s.chars.len() && s.worked && v.is_finite()).then_some(v)
@@ -283,5 +283,13 @@ mod tests {
         assert_eq!(shown(-1e-12), "-1e-12");
         assert_eq!(eval(&format!("{}*1e12", shown(1e-12))), Some(1.0));
         assert_eq!(shown(1e-10), "0.0000000001");
+    }
+
+    #[test]
+    fn a_typeset_minus_works_as_a_sign_or_an_operator() {
+        assert_eq!(eval("−2×3−4"), Some(-10.0));
+        assert_eq!(eval("2^−3"), Some(0.125));
+        assert_eq!(eval("1e−3*1000"), Some(1.0));
+        assert_eq!(eval("a–b"), None);
     }
 }
