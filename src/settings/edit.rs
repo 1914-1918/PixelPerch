@@ -7,7 +7,7 @@ pub fn set_value(text: &str, table: &str, key: &str, value: &str) -> String {
     let nl = if text.contains("\r\n") { "\r\n" } else { "\n" };
     let mut lines: Vec<String> = text.lines().map(str::to_string).collect();
     let entry = format!("{key} = {value}");
-    let is_header = |l: &str| l.trim_start().starts_with('[') && !l.contains('=');
+    let is_header = |l: &str| l.trim_start().starts_with('[') && l.contains(']');
     // The table's line range: after its header up to the next header.
     let start = if table.is_empty() {
         Some(0)
@@ -176,5 +176,11 @@ mod tests {
     fn a_comment_does_not_cause_a_duplicate_table() {
         let t = "[music] # player = auto\nlyrics = false\n";
         assert_eq!(set_value(t, "music", "lyrics", "true"), "[music] # player = auto\nlyrics = true\n");
+    }
+
+    #[test]
+    fn matching_keys_in_a_neighbouring_table_are_left_alone() {
+        let t = "[a]\n[b] # x = 2\nx = 2\n";
+        assert_eq!(set_value(t, "a", "x", "1"), "[a]\nx = 1\n[b] # x = 2\nx = 2\n");
     }
 }
