@@ -710,6 +710,9 @@ impl App {
         if self.size != size {
             let _ = self.visual.set_content_opacity(0.0);
             let _ = self.visual.set_bars(None);
+            // A shrink (from the music's wider island) would show the popup at
+            // its old place, on the left, until the shape settled.
+            self.visual.snap_content_next_shape();
             if let Err(e) = self.place(size, true) {
                 log::debug(&format!("popup place failed: {e}"));
                 return;

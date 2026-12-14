@@ -66,6 +66,9 @@ pub struct IslandVisual {
     /// Where the content goes once a shrink has settled (`settle_content`):
     /// it stays put while it fades out.
     content_after: Option<Vector3>,
+    /// The next shape goes with its content at once (see
+    /// `snap_content_next_shape`).
+    snap_content: bool,
     /// The island's size as last set.
     shape_size: Vector2,
     /// How long its animations take next to the usual ones.
@@ -227,6 +230,7 @@ impl IslandVisual {
             anchor,
             content_from_island: false,
             content_after: None,
+            snap_content: false,
             shape_size: Vector2 { x: 0.0, y: 0.0 },
             pace: 1.0,
         })
@@ -238,6 +242,13 @@ impl IslandVisual {
     /// draw from the window's corner.
     pub fn content_from_island(&mut self) {
         self.content_from_island = true;
+    }
+
+    /// The next `set_shape` moves the content to its new place at once, even
+    /// when the shape shrinks. For new content (a popup) drawn for the new
+    /// size: waiting for the shrink would show it at the old place first.
+    pub fn snap_content_next_shape(&mut self) {
+        self.snap_content = true;
     }
 
     /// A shrink has settled: the content goes where the island now is.
@@ -297,8 +308,9 @@ impl IslandVisual {
         let (geo_off, geo_size) = body_clip(hang, size, radius, shoulder);
         let sh = if hang.is_some() { shoulder } else { 0.0 };
         self.shoulders.set_size(hang.unwrap_or(Edge::Top), sh)?;
+        let snap = std::mem::take(&mut self.snap_content);
         if self.content_from_island {
-            let shrinks = animate && size.x * size.y < self.shape_size.x * self.shape_size.y;
+            let shrinks = animate && !snap && size.x * size.y < self.shape_size.x * self.shape_size.y;
             if shrinks {
                 self.content_after = Some(off3);
             } else {
