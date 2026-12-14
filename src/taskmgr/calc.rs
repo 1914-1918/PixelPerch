@@ -352,4 +352,12 @@ mod tests {
         ];
         assert_eq!(gpu_percent(&samples), Some(50.0));
     }
+
+    #[test]
+    fn a_busy_sample_cannot_leak_into_the_next_reading() {
+        let name = |pid| format!("pid_{pid}_luid_0x0_0x1_phys_0_eng_2_engtype_3D");
+        assert_eq!(gpu_percent(&[(name(1), 70.0), (name(2), 45.0)]), Some(100.0));
+        assert_eq!(gpu_percent(&[(name(1), 0.0)]), Some(0.0));
+        assert_eq!(gpu_percent(&[]), None);
+    }
 }
