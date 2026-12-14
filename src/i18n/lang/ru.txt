@@ -205,7 +205,7 @@ It couldn't be saved	Не удалось сохранить
 It couldn't be started: {}	Не удалось запустить: {}
 It is in {}	Расположение: {}
 It starts with Windows, for this account only.	Запускается вместе с Windows, только для этой учетной записи.
-It stays on your PC. Off in Settings, Tabs.	Остается на вашем ПК. Отключается в Параметрах, раздел «Вкладки».
+It stays on your PC. Off in Settings, Tabs.	Данные хранятся на ПК. Отключить учёт можно в разделе «Параметры › Вкладки».
 Items to keep	Сколько элементов хранить
 Its settings and history are gone too.	Его параметры и журнал тоже удалены.
 Its settings are kept for the next time.	Его параметры сохранены на будущее.
@@ -304,7 +304,7 @@ Notch	Вырез
 Notes	Заметки
 Nothing came out of that file	Из этого файла ничего не получилось
 Nothing copied yet	Пока ничего не скопировано
-Nothing counted here yet	Здесь пока ничего не подсчитано
+Nothing counted here yet	Экранное время ещё не записано
 Nothing on this day	В этот день ничего нет
 Nothing playing	Ничего не воспроизводится
 Notification access is off	Доступ к уведомлениям выключен
@@ -318,7 +318,7 @@ Notifications: set up	Уведомления: настроены
 Ocean	Океан
 Of the words in the island, the dock and Settings	Текста на острове, в доке и в параметрах
 Off	Откл.
-Off: nothing is counted. It never leaves your PC.	Откл.: ничего не подсчитывается. Данные не покидают ваш ПК.
+Off: nothing is counted. It never leaves your PC.	Если отключить вкладку, учёт экранного времени остановится. Данные останутся на ПК.
 Office couldn't be started	Не удалось запустить Office
 Office couldn't convert that file	Office не удалось преобразовать этот файл
 Office took too long	Office слишком долго не отвечал
