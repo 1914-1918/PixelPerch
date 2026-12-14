@@ -128,7 +128,7 @@ Drop files here	Thả tệp vào đây
 Drop pictures, videos or documents here	Thả ảnh, video hoặc tài liệu vào đây
 Duplicate	Lặp lại
 Dynamic Island and dock	Dynamic Island và dock
-Empty pill	Viên thuốc trống
+Empty pill	Dạng con nhộng trống
 End	Kết thúc
 End task	Kết thúc tác vụ
 Energy saver	Trình tiết kiệm năng lượng
@@ -212,7 +212,7 @@ Its settings and history are gone too.	Cài đặt và lịch sử của nó cũ
 Its settings are kept for the next time.	Cài đặt của nó được giữ lại cho lần sau.
 Keep on the shelf	Giữ trên ngăn tệp
 Keep password copies	Lưu các bản sao mật khẩu
-Keep pill	Giữ viên thuốc
+Keep pill	Giữ dạng con nhộng
 Keep what you copy	Lưu những gì bạn sao chép
 Kept in the Tools tab	Được lưu trong tab Công cụ
 Language	Ngôn ngữ
@@ -644,7 +644,7 @@ Fit	Vừa khít
 Fitted to its apps, or along the whole edge like Windows' taskbar	Vừa với các ứng dụng, hoặc trải dài cả cạnh như thanh tác vụ của Windows
 Full over maximised windows	Toàn bộ khi có cửa sổ phóng to
 Full width	Toàn chiều rộng
-Keep room for the island	Chừa chỗ cho đảo
+Keep room for the island	Chừa chỗ cho island
 Keyboard language	Ngôn ngữ bàn phím
 Length	Độ dài
 Maximised and snapped windows stop below it	Cửa sổ phóng to và cửa sổ gắn cạnh sẽ dừng bên dưới nó
