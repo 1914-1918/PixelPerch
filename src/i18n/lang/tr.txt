@@ -669,9 +669,9 @@ under 1 min	1 dk'dan az
 {}d	{} g
 {}h	{} sa
 {}m	{} dk
-Apps not kept	Saklanmayan uygulamalar
-Their copies stay out of the history	Kopyaları geçmişe girmez
-None. Use the button on a clipboard item to skip its app.	Yok. Bir pano öğesindeki düğmeyle uygulamasını atlayın.
+Apps not kept	Hariç tutulan uygulamalar
+Their copies stay out of the history	Bu uygulamalardan kopyaladıklarınız pano geçmişine kaydedilmez.
+None. Use the button on a clipboard item to skip its app.	Henüz yok. Bir uygulamayı hariç tutmak için o uygulamadan kopyaladığınız pano öğesinin yanındaki düğmeyi kullanın.
 Ready to paste; each one is saved in your Screenshots folder too	Yapıştırmaya hazır; her biri Ekran Görüntüleri klasörünüze de kaydedilir
 Without it, right-click the island for Settings and Quit	Kapalıyken Ayarlar ve Çıkış için adaya sağ tıklayın
 Find an app	Uygulama bul
