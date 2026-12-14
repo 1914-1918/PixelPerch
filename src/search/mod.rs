@@ -133,6 +133,15 @@ fn local_page(lang: Lang, query: &str) -> Option<&'static str> {
         q = q.replace("i\u{307}", "i");
     }
     match (lang, q.as_str()) {
+        (Lang::Ru, "удалить программу") => Some("Installed apps"),
+        (Lang::Ru, "разрешение экрана") => Some("Display"),
+        (Lang::Ru, "тёмная тема") => Some("Colors"),
+        (Lang::Ru, "обои") => Some("Background"),
+        (Lang::Ru, "вывод звука") => Some("Sound"),
+        (Lang::Ru, "беспроводная сеть") => Some("Wi-Fi"),
+        (Lang::Ru, "экономия заряда") => Some("Power and battery"),
+        (Lang::Ru, "размер шрифта") => Some("Text size"),
+        (Lang::Ru, "часовой пояс") => Some("Date and time"),
         (Lang::Ko, "프로그램 제거") => Some("Installed apps"),
         (Lang::Ko, "해상도") => Some("Display"),
         (Lang::Ko, "다크 모드") => Some("Colors"),
@@ -391,5 +400,13 @@ mod tests {
         assert_eq!(page("프로그램 제거"), Target::Page("ms-settings:appsfeatures"));
         assert_eq!(page("해상도"), Target::Page("ms-settings:display"));
         assert_eq!(page("시간대"), Target::Page("ms-settings:dateandtime"));
+    }
+
+    #[test]
+    fn ru_phrases_open_the_expected_settings_pages() {
+        let page = |q| rank_in(&[], &[], q, Lang::Ru)[0].target.clone();
+        assert_eq!(page("удалить программу"), Target::Page("ms-settings:appsfeatures"));
+        assert_eq!(page("разрешение экрана"), Target::Page("ms-settings:display"));
+        assert_eq!(page("часовой пояс"), Target::Page("ms-settings:dateandtime"));
     }
 }
