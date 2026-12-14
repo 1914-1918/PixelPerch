@@ -705,3 +705,5 @@ Start on the dock	Iniciar no dock
 Off: the Windows key still opens Start	Desligado: a tecla Windows continua abrindo o Iniciar
 Todo	Tarefas
 {} done	{} concluídas
+Clock while music plays	Relógio enquanto toca música
+On the closed island, between the cover and the bars	Na ilha fechada, entre a capa e as barras

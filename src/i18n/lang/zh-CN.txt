@@ -705,3 +705,5 @@ Start on the dock	在程序坞上显示“开始”
 Off: the Windows key still opens Start	关闭：仍可用 Windows 键打开“开始”
 Todo	待办
 {} done	已完成 {} 项
+Clock while music plays	播放音乐时显示时钟
+On the closed island, between the cover and the bars	在收起的灵动岛上，位于封面和音柱之间

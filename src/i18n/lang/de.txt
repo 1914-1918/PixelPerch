@@ -705,3 +705,5 @@ Start on the dock	Start auf dem Dock
 Off: the Windows key still opens Start	Aus: Die Windows-Taste öffnet Start weiterhin
 Todo	Aufgaben
 {} done	{} erledigt
+Clock while music plays	Uhr während der Musik
+On the closed island, between the cover and the bars	Auf der geschlossenen Insel, zwischen Cover und Balken

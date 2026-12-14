@@ -705,3 +705,5 @@ Start on the dock	«Пуск» на доке
 Off: the Windows key still opens Start	Выкл.: клавиша Windows по-прежнему открывает «Пуск»
 Todo	Задачи
 {} done	Выполнено: {}
+Clock while music plays	Часы во время музыки
+On the closed island, between the cover and the bars	На закрытом острове, между обложкой и полосками

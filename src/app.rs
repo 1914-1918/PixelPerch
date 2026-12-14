@@ -220,6 +220,24 @@ fn shape_of(island: &crate::config::IslandCfg, size: SizeClass, scale: f32) -> (
     (corner_radius(island, size, scale), edge, crate::layout::shoulder_dip(island, size) * scale)
 }
 
+/// What fills the closed island between the cover and the bars while
+/// something plays.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum LiveMiddle {
+    Title,
+    Clock,
+    Empty,
+}
+
+/// The wider island shows the song; the narrow one the time, if chosen (#57).
+fn live_middle(size: SizeClass, clock: bool) -> LiveMiddle {
+    match (size, clock) {
+        (SizeClass::Music, _) => LiveMiddle::Title,
+        (_, true) => LiveMiddle::Clock,
+        (_, false) => LiveMiddle::Empty,
+    }
+}
+
 /// Between the cover and the moving bars: where the song's title goes.
 fn live_title_area(full: RectF) -> RectF {
     const GAP: f32 = 9.0;
@@ -877,6 +895,7 @@ impl App {
         let glow = slim_glow(live.as_ref().map(|l| l.color), self.cfg.current.music.tint);
         // Without a picture there is no colour of its own to take.
         self.follow_music_colour(live.as_ref().filter(|l| l.art.is_some()).map(|l| l.color));
+        let clock_on = self.cfg.current.music.clock;
         let panels = &mut self.panels;
         let mut hits = Vec::new();
         let res = draw_on(self.visual.content_surface(), &self.dev.dwrite, &self.text, &theme, self.monitor.scale, |p| {
@@ -910,8 +929,13 @@ impl App {
                             Some(bmp) => p.image(bmp, r, 7.0),
                             None => p.icon('\u{E8D6}', r, 13.0, l.color),
                         }
-                        if size == SizeClass::Music {
-                            draw_live_title(p, live_title_area(full), l, &theme);
+                        match live_middle(size, clock_on) {
+                            LiveMiddle::Title => draw_live_title(p, live_title_area(full), l, &theme),
+                            LiveMiddle::Clock => {
+                                let dot = panels.iter().find_map(|p| p.strip_indicator());
+                                draw_idle(p, live_title_area(full), &theme, dot, panels.iter().find_map(|p| p.countdown()));
+                            }
+                            LiveMiddle::Empty => {}
                         }
                     }
                 }
@@ -934,6 +958,14 @@ impl App {
         self.update_tick();
     }
 
+    /// Whether the closed island shows the time, which then moves on each
+    /// minute: when idle, or beside the music (#57).
+    fn shows_clock(&self) -> bool {
+        let live = self.panels.iter().any(|p| p.live().is_some());
+        self.size == SizeClass::Idle
+            || (matches!(self.size, SizeClass::Collapsed | SizeClass::Music) && live && live_middle(self.size, self.cfg.current.music.clock) == LiveMiddle::Clock)
+    }
+
     /// Use the panel rate again as soon as the tab marker settles.
     fn update_tick(&self) {
         let want = if self.size == SizeClass::Expanded {
@@ -948,7 +980,7 @@ impl App {
             } else {
                 let _ = KillTimer(Some(self.hwnd()), TIMER_TICK);
             }
-            if self.size == SizeClass::Idle {
+            if self.shows_clock() {
                 let counting = self.panels.iter().any(|p| p.countdown().is_some());
                 SetTimer(Some(self.hwnd()), TIMER_IDLE, if counting { COUNTDOWN_MS } else { clock::delay_now() }, None);
             } else {
@@ -2253,6 +2285,23 @@ mod tests {
         assert_eq!(ime_steps("viêt", "việt"), (2, "ệt".into()));
         assert_eq!(ime_steps("việt", ""), (4, String::new()));
         assert_eq!(ime_steps("abc", "abc"), (0, String::new()));
+    }
+
+    #[test]
+    fn the_middle_of_the_music_island_shows_the_title_the_clock_or_nothing() {
+        // #57: with the title off, the clock may fill the empty middle.
+        assert_eq!(live_middle(SizeClass::Music, true), LiveMiddle::Title);
+        assert_eq!(live_middle(SizeClass::Music, false), LiveMiddle::Title);
+        assert_eq!(live_middle(SizeClass::Collapsed, true), LiveMiddle::Clock);
+        assert_eq!(live_middle(SizeClass::Collapsed, false), LiveMiddle::Empty);
+    }
+
+    #[test]
+    fn the_clock_fits_between_the_cover_and_the_bars_of_the_closed_island() {
+        let full = RectF { x: 0.0, y: 0.0, w: crate::config::IslandCfg::default().collapsed_w, h: 34.0 };
+        let mid = live_title_area(full);
+        let (k, _) = idle_fit(mid.w, 40.0, 30.0, 0.0);
+        assert!(k >= IDLE_MIN_SCALE, "the time stays readable");
     }
 
     #[test]

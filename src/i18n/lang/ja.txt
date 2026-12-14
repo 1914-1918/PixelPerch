@@ -705,3 +705,5 @@ Start on the dock	ドックにスタート
 Off: the Windows key still opens Start	オフ: Windows キーでスタートは引き続き開きます
 Todo	ToDo
 {} done	完了 {} 件
+Clock while music plays	音楽再生中も時計を表示
+On the closed island, between the cover and the bars	閉じたアイランドのジャケットとバーの間に表示

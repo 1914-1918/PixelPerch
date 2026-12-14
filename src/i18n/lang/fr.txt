@@ -705,3 +705,5 @@ Start on the dock	Démarrer sur le dock
 Off: the Windows key still opens Start	Désactivé : la touche Windows ouvre toujours Démarrer
 Todo	Tâches
 {} done	{} terminées
+Clock while music plays	Horloge pendant la musique
+On the closed island, between the cover and the bars	Sur l'île fermée, entre la pochette et les barres
