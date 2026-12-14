@@ -287,7 +287,7 @@ No networks found	Không tìm thấy mạng nào
 No output device	Không có thiết bị đầu ra
 No paired devices	Không có thiết bị đã ghép nối
 No place by that name	Không có địa điểm nào mang tên đó
-No screenshot	Chưa có ảnh chụp màn hình
+No screenshot	Không thể chụp màn hình
 No sound device	Không có thiết bị âm thanh
 No wireless displays found	Không tìm thấy màn hình không dây
 None. Use the bell-off button on a notification to mute its app.	Không có. Dùng nút chuông gạch chéo trên thông báo để tắt thông báo của ứng dụng đó.
@@ -479,7 +479,7 @@ The closed island stays a thin line; hover it to see the music	Island khi đóng
 Song title on the closed island	Tên bài hát trên đảo khi đóng
 Wider while music plays, with the title and artist beside the cover	Rộng hơn khi phát nhạc, có tên bài và nghệ sĩ cạnh ảnh bìa
 The dock sits in the middle of this edge	Dock nằm ở giữa cạnh này
-The last ones show here	Những mục gần nhất hiện ở đây
+The last ones show here	Ảnh chụp màn hình gần đây sẽ hiện ở đây
 The link didn't answer: check the internet connection, or copy it again.	Liên kết không phản hồi: hãy kiểm tra kết nối internet, hoặc sao chép lại.
 The notch already shows the time when nothing is playing	Notch đã hiện giờ khi không phát gì
 The picture service didn't answer	Dịch vụ ảnh không phản hồi
