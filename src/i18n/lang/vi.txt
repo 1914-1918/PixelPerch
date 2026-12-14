@@ -149,7 +149,7 @@ Folder with 10,000 items or more	Thư mục có từ 10.000 mục trở lên
 Folder with {} items	Thư mục có {} mục
 Follow mouse	Theo chuột
 Fonts	Phông chữ
-For the weather in the Widgets tab	Cho thời tiết trong tab Tiện ích
+For the weather in the Widgets tab	Dùng để xem thời tiết trong tab Tiện ích
 Force end	Buộc kết thúc
 Forest	Rừng
 Found 1 event in {} ✓	Tìm thấy 1 sự kiện trong {} ✓
@@ -231,7 +231,7 @@ Loading controls…	Đang tải các điều khiển…
 Location	Vị trí
 Lock screen	Màn hình khóa
 Look for updates	Tìm bản cập nhật
-Looking outside…	Đang nhìn ra ngoài trời…
+Looking outside…	Đang tải thông tin thời tiết…
 Looking…	Đang tìm…
 Looking… Windows may ask for your location first	Đang tìm… Windows có thể hỏi vị trí của bạn trước
 Lyrics and colours while something plays	Lời bài hát và màu sắc khi đang phát nhạc
@@ -527,7 +527,7 @@ Turn auto-hide off	Tắt tự động ẩn
 Turn auto-hide on	Bật tự động ẩn
 Turn on location for desktop apps to see networks	Bật vị trí cho ứng dụng máy tính để xem các mạng
 Turn on the color filter shortcut in Settings once	Hãy bật phím tắt bộ lọc màu trong Cài đặt một lần
-Type your town to see it here	Nhập thị trấn của bạn để xem ở đây
+Type your town to see it here	Nhập tên thành phố để xem thời tiết
 Typing	Nhập liệu
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	Dưới “Xuất bản lịch” (“Publish a calendar”), chọn một lịch và “Có thể xem tất cả chi tiết” (“Can view all details”), rồi nhấn Xuất bản (Publish).
 Under the record: the apps' icons, without their names	Dưới đĩa: biểu tượng của các ứng dụng, không có tên
