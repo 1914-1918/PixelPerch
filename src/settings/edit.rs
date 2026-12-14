@@ -131,7 +131,21 @@ pub fn save_keys(table: &str, keys: &[(&str, &str)]) -> Result<crate::config::Co
 
 /// A TOML basic string.
 pub fn toml_string(s: &str) -> String {
-    format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\""))
+    use std::fmt::Write;
+    let mut out = String::from("\"");
+    for c in s.chars() {
+        match c {
+            '\\' => out.push_str("\\\\"),
+            '"' => out.push_str("\\\""),
+            '\r' => out.push_str("\\r"),
+            '\n' => out.push_str("\\n"),
+            '\t' => out.push_str("\\t"),
+            c if c.is_ascii_control() => write!(out, "\\u{:04X}", c as u32).unwrap(),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
 }
 
 /// A one-line TOML array of strings.
@@ -240,5 +254,12 @@ mod tests {
     fn nested_array_rows_are_not_table_headers() {
         let t = "[a]\nrows = [\n  [1, 2],\n  [3, 4],\n]\nx = 2\n[b]\nx = 7\n";
         assert_eq!(set_value(t, "a", "x", "5"), t.replacen("x = 2", "x = 5", 1));
+    }
+
+    #[test]
+    fn pasted_line_breaks_and_control_bytes_round_trip_as_escapes() {
+        assert_eq!(toml_string("a\r\nb\tc"), r#""a\r\nb\tc""#);
+        assert_eq!(toml_string("café\u{0}\u{7f}"), r#""café\u0000\u007F""#);
+        assert_eq!(toml_array(&["a\nb".into()]), r#"["a\nb"]"#);
     }
 }
