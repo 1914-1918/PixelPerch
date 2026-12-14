@@ -205,7 +205,7 @@ It couldn't be saved	保存できませんでした
 It couldn't be started: {}	起動できませんでした：{}
 It is in {}	場所：{}
 It starts with Windows, for this account only.	このアカウントでのみ、Windows と一緒に起動します。
-It stays on your PC. Off in Settings, Tabs.	データは PC 内にのみ保存されます。[設定] の [タブ] でオフにできます。
+It stays on your PC. Off in Settings, Tabs.	データはこの PC にのみ保存されます。記録は [設定] › [タブ] でオフにできます。
 Items to keep	保持する項目数
 Its settings and history are gone too.	設定と履歴も削除されました。
 Its settings are kept for the next time.	設定は次回のために残してあります。
@@ -304,7 +304,7 @@ Notch	ノッチ
 Notes	メモ
 Nothing came out of that file	そのファイルからは何も出力されませんでした
 Nothing copied yet	まだ何もコピーしていません
-Nothing counted here yet	まだ何も記録されていません
+Nothing counted here yet	スクリーン タイムはまだ記録されていません
 Nothing on this day	この日の予定はありません
 Nothing playing	再生していません
 Notification access is off	通知へのアクセスはオフです
@@ -318,7 +318,7 @@ Notifications: set up	通知：設定済み
 Ocean	オーシャン
 Of the words in the island, the dock and Settings	アイランド、ドック、設定の表示言語
 Off	オフ
-Off: nothing is counted. It never leaves your PC.	オフ：何も記録しません。データが PC の外に出ることはありません。
+Off: nothing is counted. It never leaves your PC.	オフにするとスクリーン タイムの記録が停止します。データは PC 内にのみ保存されます。
 Office couldn't be started	Office を起動できませんでした
 Office couldn't convert that file	Office でそのファイルを変換できませんでした
 Office took too long	Office の処理に時間がかかりすぎました
