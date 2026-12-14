@@ -118,8 +118,7 @@ impl Host {
         view.mic_use = shown.iter().find(|i| is_mic_sign(i.id)).map(|i| i.tip.clone());
         view.shown = shown;
         view.more = more;
-        if self.mic_button().is_some() {
-            // Its own button says it.
+        if hides_windows_mic(self.cfg.mic, self.mic_button().is_some()) {
             self.tray_view.shown.retain(|i| !is_mic_sign(i.id));
         }
         let view = &mut self.tray_view;
@@ -390,6 +389,13 @@ fn sound_words(volume: Option<(f32, bool)>) -> String {
     }
 }
 
+/// Whether Windows' own "microphone in use" icon leaves the dock's tray:
+/// when the dock's mic is off in Settings (no mic shows at all), or when
+/// the dock's own mic button already says it.
+fn hides_windows_mic(dock_mic: bool, own_button: bool) -> bool {
+    !dock_mic || own_button
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -399,5 +405,15 @@ mod tests {
         assert_eq!(sound_words(Some((0.45, false))), "Volume 45%");
         assert_eq!(sound_words(Some((0.45, true))), "Muted");
         assert_eq!(sound_words(None), "Sound");
+    }
+
+    #[test]
+    fn windows_mic_icon_is_hidden_when_the_dock_mic_is_off() {
+        // Off in Settings: no mic of any kind on the dock.
+        assert!(hides_windows_mic(false, false));
+        // On, with its own button: that button says it.
+        assert!(hides_windows_mic(true, true));
+        // On, but this PC has no mic button: Windows' sign stays.
+        assert!(!hides_windows_mic(true, false));
     }
 }
