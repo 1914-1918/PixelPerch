@@ -18,9 +18,9 @@ const DURATION_SLACK_MS: u64 = 3_000;
 pub fn parse_lrc(s: &str) -> Vec<LyricLine> {
     let mut out = Vec::new();
     for raw in s.strip_prefix('\u{feff}').unwrap_or(s).lines() {
-        let mut rest = raw.trim_start();
+        let mut rest = raw;
         let mut stamps = Vec::new();
-        while let Some(after) = rest.strip_prefix('[') {
+        while let Some(after) = rest.trim_start().strip_prefix('[') {
             let Some(end) = after.find(']') else { break };
             match parse_stamp(&after[..end]) {
                 Some(ms) => stamps.push(ms),
@@ -222,6 +222,12 @@ mod tests {
     fn a_bom_does_not_hide_the_first_line() {
         let lines = parse_lrc("\u{feff}[00:01]one\r\n[00:02]two");
         assert_eq!(lines, [l(1000, "one"), l(2000, "two")]);
+    }
+
+    #[test]
+    fn repeated_stamps_with_spaces_share_the_same_text() {
+        let lines = parse_lrc("[00:07] \t[00:03] Chorus\n[00:09] [Outro]");
+        assert_eq!(lines, [l(3000, "Chorus"), l(7000, "Chorus"), l(9000, "[Outro]")]);
     }
 }
 
