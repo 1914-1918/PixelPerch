@@ -105,7 +105,7 @@ fn synced(v: &serde_json::Value) -> Option<Vec<LyricLine>> {
 
 /// Words that mark a bracketed part of a video title as noise, as in
 /// "(Official Video)" or "[Lyrics]".
-const TITLE_NOISE: [&str; 9] = ["official", "video", "audio", "lyric", "visuali", "remaster", "hd", "4k", "mv"];
+const TITLE_NOISE: [&str; 6] = ["official", "video", "audio", "lyric", "visuali", "remaster"];
 
 fn strip_noise(s: &str) -> String {
     let mut out = String::new();
@@ -115,7 +115,8 @@ fn strip_noise(s: &str) -> String {
         let Some(j) = rest[i..].find(close) else { break };
         let inner = rest[i + 1..i + j].to_lowercase();
         out.push_str(&rest[..i]);
-        if !TITLE_NOISE.iter().any(|w| inner.contains(w)) {
+        let short = inner.split(|c: char| !c.is_alphanumeric()).any(|w| matches!(w, "hd" | "4k" | "mv"));
+        if !short && !TITLE_NOISE.iter().any(|w| inner.contains(w)) {
             out.push_str(&rest[i..=i + j]);
         }
         rest = &rest[i + j + 1..];
@@ -274,6 +275,13 @@ mod tests {
         assert_eq!(current_line(&lines, 1000), Some(2));
         assert_eq!(current_line(&lines, 999), Some(1));
         assert_eq!(parse_lrc("[offset:-1]\n[71582:47.295]x"), [l(u32::MAX, "x")]);
+    }
+
+    #[test]
+    fn short_video_markers_only_match_whole_words() {
+        assert_eq!(strip_noise("Song (Birthday Mix) [HD]"), "Song (Birthday Mix)");
+        assert_eq!(strip_noise("Song (Nightdrive) [4K MV]"), "Song (Nightdrive)");
+        assert_eq!(strip_noise("Song [Official Visualizer]"), "Song");
     }
 }
 
