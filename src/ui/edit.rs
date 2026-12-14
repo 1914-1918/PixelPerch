@@ -314,4 +314,19 @@ mod tests {
         assert_eq!(to_utf16(s, 4), 1);
         assert_eq!(to_utf16(s, usize::MAX), 4);
     }
+
+    #[test]
+    fn reverse_selection_deletes_only_the_selected_characters() {
+        for backwards in [true, false] {
+            let mut t = Text::new("Aé🚲B");
+            t.go_to("Aé🚲".len(), false);
+            t.left(false, true);
+            t.left(false, true);
+            assert_eq!(t.selected(), "é🚲");
+            if backwards { t.backspace(true) } else { t.delete(true) }
+            assert_eq!((t.as_str(), t.caret()), ("AB", 1));
+            assert!(t.undo());
+            assert_eq!((t.as_str(), t.caret()), ("Aé🚲B", 1));
+        }
+    }
 }
