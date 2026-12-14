@@ -17,7 +17,7 @@ const DURATION_SLACK_MS: u64 = 3_000;
 /// allowed). Lines without a valid stamp, like "[ar:...]", are ignored.
 pub fn parse_lrc(s: &str) -> Vec<LyricLine> {
     let mut out = Vec::new();
-    for raw in s.lines() {
+    for raw in s.strip_prefix('\u{feff}').unwrap_or(s).lines() {
         let mut rest = raw.trim_start();
         let mut stamps = Vec::new();
         while let Some(after) = rest.strip_prefix('[') {
@@ -216,6 +216,12 @@ mod tests {
         assert_eq!(current_line(&v, 5_000), Some(0));
         assert_eq!(current_line(&v, 11_999), Some(1));
         assert_eq!(current_line(&v, 99_000), Some(2));
+    }
+
+    #[test]
+    fn a_bom_does_not_hide_the_first_line() {
+        let lines = parse_lrc("\u{feff}[00:01]one\r\n[00:02]two");
+        assert_eq!(lines, [l(1000, "one"), l(2000, "two")]);
     }
 }
 
