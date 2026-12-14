@@ -249,7 +249,7 @@ Magnifier	Büyüteç
 Main screen	Ana ekran
 Make it…	Dönüştür…
 Make them… (one PDF for all)	Dönüştür… (hepsi tek PDF)
-Maximised and snapped windows stop below it	Ekranı kaplayan ve yaslanan pencereler altında durur
+Maximised and snapped windows stop below it	Büyütülmüş ve kenara yaslanmış pencereler adanın altında başlar
 Measuring…	Ölçülüyor…
 Memory	Bellek
 Microphone	Mikrofon
@@ -448,7 +448,7 @@ Show tray icon	Tepsi simgesini göster
 Showers	Sağanak
 Shown when you have more than one; a click switches	Birden fazla klavye dili varsa görünür. Dili değiştirmek için tıklayın
 Shows when it's muted or in use; a click opens its settings	Mikrofon sessizdeyken veya kullanımdayken görünür. Ayarları açmak için tıklayın
-Shrink to a thin line so it never covers tabs	Sekmeleri hiç kapatmaması için ince bir çizgiye küçülür
+Shrink to a thin line so it never covers tabs	Sekmelerin üzerini örtmemek için ince bir çizgiye dönüşür
 Side	Kenar
 Sign-in options	Oturum açma seçenekleri
 Size	Boyut
@@ -496,7 +496,7 @@ That link gives a web page, not a calendar: copy the secret (iCal) address.	Bu b
 That picture couldn't be written	Bu resim yazılamadı
 That time is over	Bu saat geçti
 The Windows logo in your accent colour, or in Windows' blue	Vurgu renginizde veya Windows mavisinde Windows logosu
-The closed island stays a thin line; hover it to see the music	Kapalı ada ince bir çizgi olarak kalır; müziği görmek için üzerine gelin
+The closed island stays a thin line; hover it to see the music	Kapalıyken ince bir çizgi görünür. Müzik bilgileri için işaretçiyi üzerine getirin
 Song title on the closed island	Kapalı adada şarkı adı
 Wider while music plays, with the title and artist beside the cover	Müzik çalarken daha geniş; kapağın yanında şarkı adı ve sanatçı
 The dock sits in the middle of this edge	Dock bu kenarın ortasında durur
