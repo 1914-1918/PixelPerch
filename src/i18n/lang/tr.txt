@@ -213,7 +213,7 @@ It couldn't be saved	Kaydedilemedi
 It couldn't be started: {}	Başlatılamadı: {}
 It is in {}	Konumu: {}
 It starts with Windows, for this account only.	Yalnızca bu hesap için Windows ile başlar.
-It stays on your PC. Off in Settings, Tabs.	Bilgisayarınızda kalır. Ayarlar, Sekmeler'den kapatılabilir.
+It stays on your PC. Off in Settings, Tabs.	Veriler bilgisayarınızda kalır. Takibi Ayarlar › Sekmeler bölümünden kapatabilirsiniz.
 Items to keep	Saklanacak öğe sayısı
 Its settings and history are gone too.	Ayarları ve geçmişi de silindi.
 Its settings are kept for the next time.	Ayarları bir sonraki sefer için saklandı.
@@ -322,7 +322,7 @@ Notch	Çentik
 Notes	Notlar
 Nothing came out of that file	Dönüştürme sonucunda dosya oluşturulamadı
 Nothing copied yet	Henüz bir şey kopyalanmadı
-Nothing counted here yet	Burada henüz bir şey sayılmadı
+Nothing counted here yet	Henüz ekran süresi kaydedilmedi
 Nothing on this day	Bu günde bir şey yok
 Nothing playing	Çalan bir şey yok
 Notification access is off	Bildirim erişimi kapalı
@@ -336,7 +336,7 @@ Notifications: set up	Bildirimler: ayarlandı
 Ocean	Okyanus
 Of the words in the island, the dock and Settings	Ada, dock ve Ayarlar'daki metinlerin dili
 Off	Kapalı
-Off: nothing is counted. It never leaves your PC.	Kapalı: hiçbir şey sayılmaz. Hiçbir veri bilgisayarınızdan çıkmaz.
+Off: nothing is counted. It never leaves your PC.	Kapalıyken süre kaydedilmez. Veriler yalnızca bilgisayarınızda kalır.
 Office couldn't be started	Office başlatılamadı
 Office couldn't convert that file	Office bu dosyayı dönüştüremedi
 Office took too long	Office çok uzun sürdü
