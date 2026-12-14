@@ -428,7 +428,7 @@ Show notch	Hiện notch
 Show notifications	Hiện thông báo
 Show tray icon	Hiện biểu tượng khay hệ thống
 Showers	Mưa rào
-Shows when it's muted or in use; a click opens its settings	Hiện khi đang tắt tiếng hoặc đang dùng; nhấp để mở cài đặt của nó
+Shows when it's muted or in use; a click opens its settings	Hiện khi micrô bị tắt tiếng hoặc đang được dùng. Nhấp để mở cài đặt micrô
 Shrink to a thin line so it never covers tabs	Thu nhỏ thành đường mỏng để không bao giờ che các tab
 Side	Cạnh
 Sign-in options	Tùy chọn đăng nhập
@@ -653,13 +653,13 @@ Network on the dock	Mạng trên dock
 No app is playing sound	Không có ứng dụng nào đang phát âm thanh
 Not connected	Chưa kết nối
 Quick settings	Cài đặt nhanh
-Shown when you have more than one; a click switches	Hiện khi bạn có nhiều hơn một; nhấp để chuyển
+Shown when you have more than one; a click switches	Hiện khi có nhiều ngôn ngữ bàn phím. Nhấp để chuyển ngôn ngữ
 Start button	Nút Start
 The Windows logo in your accent colour, or in Windows' blue	Logo Windows theo màu nhấn của bạn, hoặc màu xanh của Windows
 Volume per app	Âm lượng theo ứng dụng
 Wi-Fi or cable; a click shows how fast it is	Wi-Fi hoặc cáp; nhấp để xem tốc độ
 Network speed always shown	Luôn hiện tốc độ mạng
-Down and up beside the icon, every second	Tải xuống và tải lên cạnh biểu tượng, mỗi giây
+Down and up beside the icon, every second	Tốc độ tải xuống và tải lên cạnh biểu tượng được cập nhật mỗi giây
 Sound on the dock	Âm thanh trên thanh dock
 Its level; a click opens the volume, the wheel over it turns it	Hiện mức âm lượng; nhấp để mở, lăn chuột trên biểu tượng để chỉnh
 Windows blue	Xanh Windows
