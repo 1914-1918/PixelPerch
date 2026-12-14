@@ -13,6 +13,7 @@ use std::time::Instant;
 use windows::Win32::UI::WindowsAndMessaging::{KillTimer, SetTimer};
 
 use super::bar::{BarHit, Net};
+use super::hide::Place;
 use super::{Host, NET_MS, TIMER_NET, TIMER_NET_LIVE};
 use crate::events::WM_APP_NET;
 use crate::i18n::tr;
@@ -145,7 +146,12 @@ impl Host {
         let changed = speed_lines(rates) != speed_lines(l.rates);
         l.rates = rates;
         if changed {
-            self.redraw_all();
+            // Only the speed's text: no layout, no hover change.
+            for i in 0..self.bars.len() {
+                if self.bars[i].hiding.place() == Place::Out {
+                    self.bars[i].set_net_rates(&self.dev, &self.text, &self.theme, rates);
+                }
+            }
         }
     }
 

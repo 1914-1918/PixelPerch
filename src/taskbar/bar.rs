@@ -656,6 +656,15 @@ impl Bar {
         Ok(true)
     }
 
+    /// Only the speed changed: paints it again without laying the dock out
+    /// or touching the hover highlight. The speed's width is fixed, so
+    /// nothing moves; a full draw each second made the button flicker.
+    pub fn set_net_rates(&mut self, dev: &RenderDevice, text: &TextCache, theme: &Theme, rates: (f64, f64)) {
+        let Some(scene) = &mut self.scene else { return };
+        scene.net_rates = Some(rates);
+        self.repaint(dev, text, theme);
+    }
+
     pub fn draw(&mut self, dev: &RenderDevice, text: &TextCache, theme: &Theme, scene: BarScene) {
         let hover = scene.hover;
         self.scene = Some(scene);
