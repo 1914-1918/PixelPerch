@@ -671,9 +671,9 @@ Volume, Wi-Fi and more in one click	Âm lượng, Wi-Fi và hơn thế trong m�
 Desktop PCs only	Chỉ máy tính để bàn
 Find an app	Tìm ứng dụng
 No app matches	Không có ứng dụng nào khớp
-Apps not kept	Ứng dụng không lưu
-Their copies stay out of the history	Bản sao của chúng không vào lịch sử
-None. Use the button on a clipboard item to skip its app.	Không có. Dùng nút trên một mục bộ nhớ tạm để bỏ qua ứng dụng đó.
+Apps not kept	Ứng dụng bị loại trừ
+Their copies stay out of the history	Nội dung sao chép từ các ứng dụng này sẽ không được lưu vào lịch sử.
+None. Use the button on a clipboard item to skip its app.	Chưa có. Để loại trừ một ứng dụng, hãy dùng nút bên cạnh mục đã sao chép từ ứng dụng đó trong bảng nhớ tạm.
 Ready to paste; each one is saved in your Screenshots folder too	Sẵn sàng để dán; mỗi ảnh cũng được lưu vào thư mục Ảnh chụp màn hình
 Without it, right-click the island for Settings and Quit	Khi tắt, nhấp chuột phải vào đảo để mở Cài đặt và Thoát
 AI apps on this PC, a website, or any program	Ứng dụng AI trên máy này, một trang web hoặc bất kỳ chương trình nào
