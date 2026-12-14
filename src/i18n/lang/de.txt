@@ -205,7 +205,7 @@ It couldn't be saved	Konnte nicht gespeichert werden
 It couldn't be started: {}	Konnte nicht gestartet werden: {}
 It is in {}	Befindet sich in {}
 It starts with Windows, for this account only.	Startet mit Windows, nur für dieses Konto.
-It stays on your PC. Off in Settings, Tabs.	Bleibt auf Ihrem PC. Abschaltbar unter Einstellungen, Tabs.
+It stays on your PC. Off in Settings, Tabs.	Daten bleiben auf Ihrem PC. Abschalten unter Einstellungen › Tabs.
 Items to keep	Elemente behalten
 Its settings and history are gone too.	Einstellungen und Verlauf wurden ebenfalls entfernt.
 Its settings are kept for the next time.	Die Einstellungen bleiben für das nächste Mal erhalten.
@@ -304,7 +304,7 @@ Notch	Notch
 Notes	Notizen
 Nothing came out of that file	Aus dieser Datei kam nichts heraus
 Nothing copied yet	Noch nichts kopiert
-Nothing counted here yet	Hier wurde noch nichts gezählt
+Nothing counted here yet	Noch keine Bildschirmzeit erfasst
 Nothing on this day	Nichts an diesem Tag
 Nothing playing	Keine Wiedergabe
 Notification access is off	Benachrichtigungszugriff ist aus
@@ -318,7 +318,7 @@ Notifications: set up	Benachrichtigungen: eingerichtet
 Ocean	Ozean
 Of the words in the island, the dock and Settings	Der Texte in Insel, Dock und Einstellungen
 Off	Aus
-Off: nothing is counted. It never leaves your PC.	Aus: Es wird nichts gezählt. Nichts verlässt Ihren PC.
+Off: nothing is counted. It never leaves your PC.	Bei ausgeschaltetem Tab wird keine Bildschirmzeit erfasst. Die Daten bleiben auf Ihrem PC.
 Office couldn't be started	Office konnte nicht gestartet werden
 Office couldn't convert that file	Office konnte die Datei nicht konvertieren
 Office took too long	Office hat zu lange gebraucht
