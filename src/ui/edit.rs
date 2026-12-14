@@ -121,6 +121,9 @@ impl Text {
     fn replace(&mut self, gone: Range<usize>, with: &str, joins: bool) {
         let room = MAX_TEXT.saturating_sub(self.text.chars().count() - self.text[gone.clone()].chars().count());
         let with: String = with.chars().take(room).collect();
+        if gone.is_empty() && with.is_empty() {
+            return;
+        }
         if !joins {
             self.before.push((self.text.clone(), self.caret));
             if self.before.len() > MAX_UNDO {
@@ -275,5 +278,16 @@ mod tests {
             assert_eq!(t.selected(), "tea 🍵");
             assert!(!t.undo());
         }
+    }
+
+    #[test]
+    fn a_full_note_does_not_collect_empty_undo_steps() {
+        let mut t = Text::default();
+        t.insert(&"字".repeat(MAX_TEXT));
+        t.type_char(' ');
+        t.insert("more");
+        assert!(t.undo());
+        assert_eq!(t.as_str(), "");
+        assert!(!t.undo());
     }
 }
