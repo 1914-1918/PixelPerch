@@ -517,7 +517,7 @@ There is no room for the pictures	Resimler için yer yok
 There is no room to work in	Çalışmak için yer yok
 There is no update	Güncelleme yok
 There is no wallpaper of your own to go back to	Geri dönülecek kendi duvar kağıdınız yok
-These never pop up	Bunlar hiçbir zaman açılmaz
+These never pop up	Bu uygulamaların bildirimleri açılır pencerede gösterilmez
 Thin line	İnce çizgi
 Thin line thickness	İnce çizgi kalınlığı
 Thin line while music plays	Müzik çalarken ince çizgi
@@ -696,8 +696,8 @@ The one playing	Çalan
 Website	Web sitesi
 When several apps have music, the island shows this one	Birden çok uygulamada müzik varken ada bunu gösterir
 Which assistants the AI tab shows	Yapay zekâ sekmesinin gösterdiği asistanlar
-Pop up when Windows' banners are off	Windows başlıkları kapalıyken de göster
-Turn off an app's banners in Windows to see it only here	Yalnızca burada görmek için bir uygulamanın başlıklarını Windows'ta kapatın
+Pop up when Windows' banners are off	Windows bildirim bantları kapalıyken de göster
+Turn off an app's banners in Windows to see it only here	Bildirimleri yalnızca burada görmek için uygulamanın bildirim bantlarını Windows’ta kapatın
 Search on the dock	Görev çubuğunda arama
 Opens Windows' search	Windows aramasını açar
 Support PixelPerch	PixelPerch'ü destekle
