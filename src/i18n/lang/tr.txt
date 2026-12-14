@@ -446,8 +446,8 @@ Show notch	Çentiği göster
 Show notifications	Bildirimleri göster
 Show tray icon	Tepsi simgesini göster
 Showers	Sağanak
-Shown when you have more than one; a click switches	Birden fazla olduğunda görünür; tıklayınca değiştirir
-Shows when it's muted or in use; a click opens its settings	Sessizken veya kullanımdayken görünür; tıklayınca ayarlarını açar
+Shown when you have more than one; a click switches	Birden fazla klavye dili varsa görünür. Dili değiştirmek için tıklayın
+Shows when it's muted or in use; a click opens its settings	Mikrofon sessizdeyken veya kullanımdayken görünür. Ayarları açmak için tıklayın
 Shrink to a thin line so it never covers tabs	Sekmeleri hiç kapatmaması için ince bir çizgiye küçülür
 Side	Kenar
 Sign-in options	Oturum açma seçenekleri
