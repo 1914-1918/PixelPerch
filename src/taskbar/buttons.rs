@@ -460,7 +460,7 @@ impl Host {
     /// windows flyout).
     pub(super) fn click_task(&mut self, i: usize, g: usize, anchor: Option<RectI>) {
         let Some(group) = self.bar_groups(i).get(g).cloned() else { return };
-        match click_action(&group, self.tasks.active()) {
+        match click_action(&group, self.tasks.active(), winwatch::is_minimised) {
             TaskClick::Launch => self.launch_group(&group),
             TaskClick::Activate(h) => winwatch::activate(h),
             TaskClick::Minimize(h) => winwatch::minimize(h),
