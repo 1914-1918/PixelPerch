@@ -149,19 +149,20 @@ fn engine_type(instance: &str) -> Option<&str> {
     instance.rsplit_once("_engtype_").map(|(_, t)| t).filter(|t| !t.trim().is_empty())
 }
 
-/// GPU % as Task Manager shows it: utilisation summed per adapter and engine type,
-/// then the busiest type. None when there are no engine counters.
+/// Sum processes sharing an engine, then take the busiest engine.
+/// An idle engine gives zero. No usable counters gives None.
 pub fn gpu_percent(instances: &[(String, f64)]) -> Option<f32> {
-    let mut per_type = HashMap::new();
+    let mut engines = HashMap::new();
     for (name, v) in instances {
         if !v.is_finite() || *v < 0.0 {
             continue;
         }
         if let Some(t) = engine_type(name) {
-            *per_type.entry((adapter(name), t)).or_insert(0.0) += v;
+            let engine = name.split_once("_phys_").map(|(_, tail)| tail);
+            *engines.entry((adapter(name), engine.unwrap_or(t))).or_insert(0.0) += v;
         }
     }
-    let busiest = per_type.values().copied().reduce(f64::max)?;
+    let busiest = engines.values().copied().reduce(f64::max)?;
     Some(busiest.min(100.0) as f32)
 }
 
@@ -338,6 +339,16 @@ mod tests {
             ("pid_1_luid_0x0_0x1_phys_0_eng_0_engtype_3D".into(), 40.0),
             ("pid_2_luid_0x0_0x2_phys_0_eng_0_engtype_3D".into(), 35.0),
             ("pid_3_luid_0x0_0x1_phys_0_eng_0_engtype_3D".into(), 10.0),
+        ];
+        assert_eq!(gpu_percent(&samples), Some(50.0));
+    }
+
+    #[test]
+    fn separate_engines_of_the_same_kind_can_work_in_parallel() {
+        let samples = [
+            ("pid_1_luid_0x0_0x1_phys_0_eng_0_engtype_Copy".into(), 30.0),
+            ("pid_2_luid_0x0_0x1_phys_0_eng_1_engtype_Copy".into(), 50.0),
+            ("pid_3_luid_0x0_0x1_phys_1_eng_1_engtype_Copy".into(), 40.0),
         ];
         assert_eq!(gpu_percent(&samples), Some(50.0));
     }
