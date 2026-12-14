@@ -303,4 +303,13 @@ mod tests {
         assert_eq!(eval("+12345"), None);
         assert_eq!(eval("2+"), None);
     }
+
+    #[test]
+    fn parentheses_disambiguate_calendar_dates_and_chained_division() {
+        assert_eq!(eval("12/03/24"), None);
+        assert_eq!(eval("(12/03)/24"), Some(4.0 / 24.0));
+        assert_eq!(eval("-(50%)^2"), Some(-0.25));
+        assert_eq!(eval("(-50%)^2"), Some(0.25));
+        assert_eq!(eval("2^-2^2"), Some(0.0625));
+    }
 }
