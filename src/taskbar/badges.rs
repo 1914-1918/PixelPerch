@@ -126,4 +126,15 @@ mod tests {
         assert_eq!(b.count(&group), 0);
         assert_eq!(b.count(&["other".into()]), 1);
     }
+
+    #[test]
+    fn an_id_can_be_unread_again_after_it_leaves_the_snapshot() {
+        let mut b = Badges::default();
+        let mail = ["mail".into()];
+        b.update(&[note(2, "mail")]);
+        b.saw(&mail);
+        b.update(&[note(3, "chat")]);
+        b.update(&[note(2, "mail"), note(3, "chat")]);
+        assert_eq!(b.count(&mail), 1);
+    }
 }
