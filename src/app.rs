@@ -15,7 +15,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{ReleaseCapture, SetCapture, TM
 use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::{
     GetCursorPos, HWND_TOPMOST, KillTimer, PostMessageW, RegisterWindowMessageW, SW_HIDE, SW_SHOWNOACTIVATE,
-    SPI_SETDESKWALLPAPER, SW_SHOWNORMAL, SWP_NOACTIVATE, SetTimer, SetWindowPos, ShowWindow, WM_CAPTURECHANGED, WM_DISPLAYCHANGE, WM_DPICHANGED, WM_SETTINGCHANGE, WM_LBUTTONDOWN,
+    SPI_SETDESKWALLPAPER, SW_SHOWNORMAL, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SetTimer, SetWindowPos, ShowWindow, WM_CAPTURECHANGED, WM_DISPLAYCHANGE, WM_DPICHANGED, WM_SETTINGCHANGE, WM_LBUTTONDOWN,
     WM_LBUTTONUP,
     DefWindowProcW, WM_CHAR, WM_CLIPBOARDUPDATE, WM_IME_COMPOSITION, WM_IME_ENDCOMPOSITION, WM_IME_SETCONTEXT, WM_IME_STARTCOMPOSITION, WM_CLOSE, WM_HOTKEY, WM_KEYDOWN, WM_MOUSEMOVE, WM_SYSCHAR, WM_SYSKEYUP, WM_MOUSEWHEEL, WM_MOUSEHWHEEL, WM_RBUTTONUP, WM_TIMER,
 };
@@ -218,6 +218,13 @@ fn shape_of(island: &crate::config::IslandCfg, size: SizeClass, scale: f32) -> (
     let hang = island.shape == crate::config::Shape::Hanging || size == SizeClass::Slim;
     let edge = hang.then_some(crate::render::shoulder::Edge::Top);
     (corner_radius(island, size, scale), edge, crate::layout::shoulder_dip(island, size) * scale)
+}
+
+/// Whether the island brings its window in front of other topmost windows
+/// at `size`: open or with a popup, a top bar shown since (a dock sliding
+/// out, Windows' taskbar) would cover it, but never over a game (#37).
+fn comes_to_front(size: SizeClass, game_holds_screen: bool) -> bool {
+    !game_holds_screen && (size == SizeClass::Expanded || size.is_popup())
 }
 
 /// What fills the closed island between the cover and the bars while
@@ -815,6 +822,8 @@ impl App {
         let moved = self.window_rect != frame;
         if moved {
             self.move_window(frame)?;
+        } else if comes_to_front(size, crate::monitors::game_holds_screen()) {
+            self.come_to_front();
         }
         let offset = Vector2 { x: (target.left - frame.left) as f32, y: (target.top - frame.top) as f32 };
         self.visual.set_shape(tsize, offset, radius, hang, shoulder, animate && !moved)?;
@@ -850,6 +859,13 @@ impl App {
             && let Err(e) = self.place(self.size, false)
         {
             log::debug(&format!("place after work area change failed: {e}"));
+        }
+    }
+
+    /// In front of other topmost windows, where it is.
+    fn come_to_front(&self) {
+        unsafe {
+            let _ = SetWindowPos(self.hwnd(), Some(HWND_TOPMOST), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
         }
     }
 
@@ -2285,6 +2301,18 @@ mod tests {
         assert_eq!(ime_steps("viêt", "việt"), (2, "ệt".into()));
         assert_eq!(ime_steps("việt", ""), (4, String::new()));
         assert_eq!(ime_steps("abc", "abc"), (0, String::new()));
+    }
+
+    #[test]
+    fn the_island_comes_to_the_front_when_it_opens_or_shows_a_popup() {
+        // A top dock that slid out (or Windows' taskbar) may be in front of
+        // it by now; Store review: it opened behind a taskbar on top.
+        assert!(comes_to_front(SizeClass::Expanded, false));
+        assert!(comes_to_front(SizeClass::Popup, false));
+        assert!(comes_to_front(SizeClass::Level, false));
+        assert!(!comes_to_front(SizeClass::Collapsed, false), "closed, it stays put");
+        assert!(!comes_to_front(SizeClass::Idle, false));
+        assert!(!comes_to_front(SizeClass::Expanded, true), "never over a game holding the screen (#37)");
     }
 
     #[test]
