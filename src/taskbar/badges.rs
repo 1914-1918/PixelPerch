@@ -11,25 +11,33 @@ const MAX_SHOWN: usize = 99;
 
 #[derive(Default)]
 pub struct Badges {
-    /// (notification, its app's id in lower case).
-    items: HashMap<u32, String>,
-    seen: HashMap<u32, String>,
+    /// Notification id to (lowercase app id, already seen).
+    items: HashMap<u32, (String, bool)>,
 }
 
 impl Badges {
     /// Windows' notifications changed.
     pub fn update(&mut self, all: &[NotifItem]) {
-        self.items = all.iter().filter(|n| !n.aumid.is_empty()).map(|n| (n.id, n.aumid.to_lowercase())).collect();
-        self.seen.retain(|id, app| self.items.get(id) == Some(app));
+        let mut next = HashMap::with_capacity(all.len());
+        for n in all.iter().filter(|n| !n.aumid.is_empty()) {
+            let app = n.aumid.to_lowercase();
+            let seen = self.items.get(&n.id).is_some_and(|(old, seen)| old == &app && *seen);
+            next.insert(n.id, (app, seen));
+        }
+        self.items = next;
     }
 
     /// The app with these ids (lower case) is in front: all of its are seen.
     pub fn saw(&mut self, app_ids: &[String]) {
-        self.seen.extend(self.items.iter().filter(|(_, a)| app_ids.contains(a)).map(|(id, a)| (*id, a.clone())));
+        for (app, seen) in self.items.values_mut() {
+            if app_ids.contains(app) {
+                *seen = true;
+            }
+        }
     }
 
     pub fn count(&self, app_ids: &[String]) -> usize {
-        self.items.iter().filter(|(id, a)| self.seen.get(*id) != Some(*a) && app_ids.contains(a)).count()
+        self.items.values().filter(|(app, seen)| !*seen && app_ids.contains(app)).count()
     }
 }
 
@@ -95,5 +103,16 @@ mod tests {
         assert_eq!(b.count(&["".into(), "mail".into()]), 1);
         b.saw(&["".into()]);
         assert_eq!(b.count(&["mail".into()]), 1);
+    }
+
+    #[test]
+    fn refreshing_a_seen_item_retains_its_state_after_a_case_change() {
+        let mut b = Badges::default();
+        b.update(&[note(1, "Mail")]);
+        b.saw(&["mail".into()]);
+        let mut changed = note(1, "MAIL");
+        changed.title = "Updated".into();
+        b.update(&[changed]);
+        assert_eq!(b.count(&["mail".into()]), 0);
     }
 }
