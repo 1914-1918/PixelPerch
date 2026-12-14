@@ -164,7 +164,7 @@ fn word_end(text: &str, at: usize) -> usize {
 
 /// Windows counts in UTF-16 units.
 pub fn to_utf16(text: &str, at: usize) -> u32 {
-    text[..at].encode_utf16().count() as u32
+    text[..whole(text, at)].encode_utf16().count() as u32
 }
 
 pub fn from_utf16(text: &str, at: u32) -> usize {
@@ -305,5 +305,13 @@ mod tests {
         t.insert("b");
         assert!(t.as_str().starts_with("ba"));
         assert_eq!(t.as_str().len(), MAX_TEXT);
+    }
+
+    #[test]
+    fn partial_and_stale_byte_offsets_snap_to_a_character_boundary() {
+        let s = "é🚲x";
+        assert_eq!(to_utf16(s, 1), 0);
+        assert_eq!(to_utf16(s, 4), 1);
+        assert_eq!(to_utf16(s, usize::MAX), 4);
     }
 }
