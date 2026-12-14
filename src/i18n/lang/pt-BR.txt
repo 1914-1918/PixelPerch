@@ -201,7 +201,7 @@ Into another format	Para outro formato
 Island	Ilha
 Island in the music's colour	Ilha na cor da música
 It couldn't be put in that folder: {}	Não foi possível colocar nessa pasta: {}
-It couldn't be saved	Não foi possível salvar
+It couldn't be saved	Não foi possível salvar a captura
 It couldn't be started: {}	Não foi possível iniciar: {}
 It is in {}	Está em {}
 It starts with Windows, for this account only.	Ele inicia com o Windows, só nesta conta.
@@ -285,7 +285,7 @@ No networks found	Nenhuma rede encontrada
 No output device	Nenhum dispositivo de saída
 No paired devices	Nenhum dispositivo emparelhado
 No place by that name	Nenhum lugar com esse nome
-No screenshot	Nenhuma captura
+No screenshot	Falha na captura
 No sound device	Nenhum dispositivo de som
 No wireless displays found	Nenhuma tela sem fio encontrada
 None. Use the bell-off button on a notification to mute its app.	Nenhum. Use o botão de sino cortado em uma notificação para silenciar o aplicativo.
@@ -302,7 +302,7 @@ Not supported on this Windows build	Sem suporte nesta versão do Windows
 Not there now	Não está mais lá
 Notch	Notch
 Notes	Notas
-Nothing came out of that file	Nada saiu desse arquivo
+Nothing came out of that file	A conversão não gerou nenhum arquivo
 Nothing copied yet	Nada copiado ainda
 Nothing counted here yet	Nada contado aqui ainda
 Nothing on this day	Nada neste dia
@@ -474,7 +474,7 @@ That link gives a web page, not a calendar: copy the secret (iCal) address.	Esse
 That picture couldn't be written	Não foi possível gravar essa imagem
 That time is over	Esse horário já passou
 The dock sits in the middle of this edge	O dock fica no meio desta borda
-The last ones show here	As últimas aparecem aqui
+The last ones show here	Suas capturas recentes aparecem aqui
 The link didn't answer: check the internet connection, or copy it again.	O link não respondeu: verifique a conexão com a internet ou copie-o de novo.
 The notch already shows the time when nothing is playing	O notch já mostra a hora quando nada está tocando
 The picture service didn't answer	O serviço de imagens não respondeu
@@ -488,7 +488,7 @@ Theme, shape and size of the island	Tema, forma e tamanho da ilha
 Themes	Temas
 Then go to another folder or app and drag them out again	Depois vá a outra pasta ou aplicativo e arraste-os para fora
 There is no room for the pictures	Não há espaço para as imagens
-There is no room to work in	Não há espaço para trabalhar
+There is no room to work in	Não foi possível criar a pasta temporária
 There is no update	Não há atualização
 There is no wallpaper of your own to go back to	Não há um papel de parede seu para voltar
 These never pop up	Estes nunca aparecem

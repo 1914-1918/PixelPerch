@@ -201,7 +201,7 @@ Into another format	转为其他格式
 Island	灵动岛
 Island in the music's colour	灵动岛随音乐变色
 It couldn't be put in that folder: {}	无法放入该文件夹：{}
-It couldn't be saved	无法保存
+It couldn't be saved	无法保存截图
 It couldn't be started: {}	无法启动：{}
 It is in {}	位于 {}
 It starts with Windows, for this account only.	仅对此帐户随 Windows 启动。
@@ -285,7 +285,7 @@ No networks found	未找到网络
 No output device	没有输出设备
 No paired devices	没有已配对的设备
 No place by that name	找不到该地点
-No screenshot	没有屏幕截图
+No screenshot	截图失败
 No sound device	没有声音设备
 No wireless displays found	未找到无线显示器
 None. Use the bell-off button on a notification to mute its app.	无。在通知上使用静音铃铛按钮，即可将其应用静音。
@@ -302,7 +302,7 @@ Not supported on this Windows build	此 Windows 版本不支持
 Not there now	已不在原处
 Notch	刘海
 Notes	笔记
-Nothing came out of that file	该文件未生成任何内容
+Nothing came out of that file	转换后未生成文件
 Nothing copied yet	尚未复制任何内容
 Nothing counted here yet	这里尚未统计任何内容
 Nothing on this day	这一天没有日程
@@ -474,7 +474,7 @@ That link gives a web page, not a calendar: copy the secret (iCal) address.	该�
 That picture couldn't be written	无法写入该图片
 That time is over	该时间已过
 The dock sits in the middle of this edge	程序坞位于此边缘的中间
-The last ones show here	最近的项目会显示在这里
+The last ones show here	最近的截图会显示在这里
 The link didn't answer: check the internet connection, or copy it again.	链接无响应：请检查网络连接，或重新复制。
 The notch already shows the time when nothing is playing	未播放时，刘海已会显示时间
 The picture service didn't answer	图片服务无响应
@@ -488,7 +488,7 @@ Theme, shape and size of the island	灵动岛的主题、形状和大小
 Themes	主题
 Then go to another folder or app and drag them out again	然后切换到其他文件夹或应用，再将其拖出
 There is no room for the pictures	没有空间存放图片
-There is no room to work in	没有可用的工作空间
+There is no room to work in	无法创建临时文件夹
 There is no update	没有可用更新
 There is no wallpaper of your own to go back to	没有可恢复的你自己的壁纸
 These never pop up	这些应用的通知永不弹出
