@@ -12,8 +12,10 @@ pub fn set_value(text: &str, table: &str, key: &str, value: &str) -> String {
     let start = if table.is_empty() {
         Some(0)
     } else {
-        let h = format!("[{table}]");
-        lines.iter().position(|l| l.split('#').next().unwrap_or("").trim() == h).map(|i| i + 1)
+        lines.iter().position(|l| {
+            let head = l.split('#').next().unwrap_or("").trim();
+            head.strip_prefix('[').and_then(|s| s.strip_suffix(']')).is_some_and(|s| s.trim() == table)
+        }).map(|i| i + 1)
     };
     let Some(start) = start else {
         let mut out = text.to_string();
@@ -182,5 +184,11 @@ mod tests {
     fn matching_keys_in_a_neighbouring_table_are_left_alone() {
         let t = "[a]\n[b] # x = 2\nx = 2\n";
         assert_eq!(set_value(t, "a", "x", "1"), "[a]\nx = 1\n[b] # x = 2\nx = 2\n");
+    }
+
+    #[test]
+    fn a_spaced_header_stays_as_written() {
+        let t = "[  island\t]  # layout\r\n  dodge = true\r\n";
+        assert_eq!(set_value(t, "island", "dodge", "false"), "[  island\t]  # layout\r\n  dodge = false\r\n");
     }
 }
