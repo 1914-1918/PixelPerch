@@ -206,7 +206,7 @@ It couldn't be saved	Không thể lưu
 It couldn't be started: {}	Không thể khởi động: {}
 It is in {}	Nó ở trong {}
 It starts with Windows, for this account only.	Chạy cùng Windows, chỉ cho tài khoản này.
-It stays on your PC. Off in Settings, Tabs.	Dữ liệu chỉ ở trên máy bạn. Tắt trong Cài đặt, Tab.
+It stays on your PC. Off in Settings, Tabs.	Dữ liệu chỉ lưu trên máy. Bạn có thể tắt tính năng này trong Cài đặt › Tab.
 Items to keep	Số mục lưu giữ
 Its settings and history are gone too.	Cài đặt và lịch sử của nó cũng đã bị xóa.
 Its settings are kept for the next time.	Cài đặt của nó được giữ lại cho lần sau.
@@ -306,7 +306,7 @@ Notch	Notch
 Notes	Ghi chú
 Nothing came out of that file	Không lấy được gì từ tệp đó
 Nothing copied yet	Chưa sao chép gì
-Nothing counted here yet	Chưa đếm được gì ở đây
+Nothing counted here yet	Chưa ghi nhận thời gian sử dụng
 Nothing on this day	Không có gì trong ngày này
 Nothing playing	Không có gì đang phát
 Notification access is off	Quyền truy cập thông báo đang tắt
@@ -320,7 +320,7 @@ Notifications: set up	Thông báo: đã thiết lập
 Ocean	Đại dương
 Of the words in the island, the dock and Settings	Ngôn ngữ của island, dock và Cài đặt
 Off	Tắt
-Off: nothing is counted. It never leaves your PC.	Tắt: không đếm gì cả. Dữ liệu không bao giờ rời khỏi máy bạn.
+Off: nothing is counted. It never leaves your PC.	Khi tắt, thời gian sử dụng không được ghi lại. Dữ liệu chỉ lưu trên máy.
 Office couldn't be started	Không thể khởi động Office
 Office couldn't convert that file	Office không thể chuyển đổi tệp đó
 Office took too long	Office mất quá nhiều thời gian
