@@ -41,16 +41,11 @@ pub fn steady_position(last_shown: Option<u64>, estimate: u64, playing: bool) ->
 /// the one Windows calls current, else the most recently active.
 pub fn pick_session(list: &[SessionState], current: Option<&str>) -> Option<usize> {
     let is_current = |s: &SessionState| current.is_some_and(|id| id.eq_ignore_ascii_case(&s.id));
-    let most_recent = |playing_only: bool| {
-        list.iter()
-            .enumerate()
-            .filter(|(_, s)| !playing_only || s.playing)
-            .max_by_key(|(_, s)| (s.last_active_ms, is_current(s)))
-            .map(|(i, _)| i)
-    };
-    most_recent(true)
-        .or_else(|| list.iter().position(is_current))
-        .or_else(|| most_recent(false))
+    // Windows decides between paused players. During playback it only breaks ties.
+    list.iter().enumerate().max_by_key(|(_, s)| {
+        let active = is_current(s);
+        (s.playing, !s.playing && active, s.last_active_ms, active)
+    }).map(|(i, _)| i)
 }
 
 /// The session of the player the user chose (#27), when it has one: among
@@ -220,5 +215,13 @@ mod tests {
         let list = [s("Tunes.EXE", false, 1), s("other", false, 2)];
         assert_eq!(pick_session(&list, Some("tunes.exe")), Some(0));
         assert_eq!(pick_session(&list, Some("closed")), Some(1));
+    }
+
+    #[test]
+    fn a_paused_current_session_does_not_win_against_active_playback() {
+        let list = [s("browser", false, 100), s("music", true, 2), s("other", true, 1)];
+        assert_eq!(pick_session(&list, Some("browser")), Some(1));
+        assert_eq!(pick_session(&list, None), Some(1));
+        assert_eq!(pick_session(&[], Some("browser")), None);
     }
 }
