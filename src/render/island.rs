@@ -136,7 +136,7 @@ fn spring3(c: &windows::UI::Composition::Compositor, pace: f32, v: Vector3) -> R
 fn fade(c: &windows::UI::Composition::Compositor, pace: f32, to: f32, ms: i64) -> Result<windows::UI::Composition::ScalarKeyFrameAnimation> {
     let a = c.CreateScalarKeyFrameAnimation()?;
     a.InsertKeyFrame(1.0, to)?;
-    a.SetDuration(TimeSpan { duration: (ms as f32 * pace) as i64 * 10_000 })?;
+    a.SetDuration(TimeSpan { duration: ((ms as f32 * pace) as i64).max(1) * 10_000 })?;
     Ok(a)
 }
 
@@ -364,12 +364,23 @@ impl IslandVisual {
         self.highlight(r, radius, col, false)
     }
 
+    /// The highlight under the pointer in the open island: it appears where
+    /// the pointer is and never travels. Without `animate` (Windows' own
+    /// animation switch is off) it also appears and goes at once.
+    pub fn set_hover(&mut self, r: Option<crate::layout::RectF>, radius: f32, col: Rgba, animate: bool) -> Result<()> {
+        self.highlight_fading(r, radius, col, false, if animate { HIGHLIGHT_FADE_MS } else { 1 })
+    }
+
     fn highlight(&mut self, r: Option<crate::layout::RectF>, radius: f32, col: Rgba, glide: bool) -> Result<()> {
+        self.highlight_fading(r, radius, col, glide, HIGHLIGHT_FADE_MS)
+    }
+
+    fn highlight_fading(&mut self, r: Option<crate::layout::RectF>, radius: f32, col: Rgba, glide: bool, fade_ms: i64) -> Result<()> {
         let c = &self.dev_compositor;
         let Some(r) = r else {
             if self.hl_on {
                 self.hl_on = false;
-                self.hl.StartAnimation(&HSTRING::from("Opacity"), &fade(c, self.pace, 0.0, HIGHLIGHT_FADE_MS)?)?;
+                self.hl.StartAnimation(&HSTRING::from("Opacity"), &fade(c, self.pace, 0.0, fade_ms)?)?;
             }
             return Ok(());
         };
@@ -386,7 +397,7 @@ impl IslandVisual {
             self.hl.StartAnimation(&HSTRING::from("Offset"), &at_once3(c, off)?)?;
             self.hl.StartAnimation(&HSTRING::from("Size"), &at_once2(c, size)?)?;
             if !self.hl_on {
-                self.hl.StartAnimation(&HSTRING::from("Opacity"), &fade(c, self.pace, 1.0, HIGHLIGHT_FADE_MS)?)?;
+                self.hl.StartAnimation(&HSTRING::from("Opacity"), &fade(c, self.pace, 1.0, fade_ms)?)?;
             }
             self.hl_on = true;
         }

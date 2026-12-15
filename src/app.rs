@@ -52,6 +52,9 @@ use crate::window::tray::{Tray, TrayCommand};
 use crate::window::hotkeys::{Hotkeys, JOBS, Job, Refused};
 use crate::window::{foreground, overlay};
 
+/// How strong the highlight under the pointer is (alpha of the text colour).
+const HOVER_ALPHA: u8 = 0x1C;
+
 const TIMER_COLLAPSE: usize = 1;
 const TIMER_POLL: usize = 2;
 const TIMER_POPUP: usize = 3;
@@ -154,6 +157,8 @@ pub struct App {
     panels: Vec<Box<dyn Panel>>,
     active: usize,
     hits: Vec<HitRegion>,
+    /// What the pointer is over in the open island, lit by the compositor.
+    hover: crate::ui::hover::Hover,
     /// The seek bar being dragged (DIP rect), while the button is down.
     /// A slider or seek bar being dragged: its rect and its action.
     dragging: Option<(RectF, Action)>,
@@ -460,6 +465,7 @@ impl App {
             panels,
             active: 0,
             hits: Vec::new(),
+            hover: Default::default(),
             dragging: None,
             recheck_looks: 0,
             tab_drag: None,
@@ -1022,7 +1028,29 @@ impl App {
             log::debug(&format!("redraw failed: {e}"));
         }
         self.hits = hits;
+        // What is under a pointer that stands still may have changed.
+        self.apply_hover();
         self.update_tick();
+    }
+
+    /// Lights what the pointer is over (or puts the light out), from the hit
+    /// regions of the last drawing.
+    fn apply_hover(&mut self) {
+        if self.size != SizeClass::Expanded {
+            self.hover.set_pointer(None);
+        }
+        let (cw, ch) = island_size_dip(&self.cfg.current.island, self.size);
+        self.hover.set_area(RectF { x: 0.0, y: 0.0, w: cw, h: ch });
+        if !self.hover.sync(&self.hits) {
+            return;
+        }
+        let s = self.monitor.scale;
+        let text = self.cfg.current.active_theme().text;
+        let lit = self.hover.rect().map(|r| (RectF { x: r.x * s, y: r.y * s, w: r.w * s, h: r.h * s }, crate::ui::hover::radius(r) * s));
+        let (r, radius) = lit.unzip();
+        if let Err(e) = self.visual.set_hover(r, radius.unwrap_or(0.0), crate::config::Rgba(text.0, text.1, text.2, HOVER_ALPHA), crate::ui::hover::animations_on()) {
+            log::debug(&format!("hover failed: {e}"));
+        }
     }
 
     /// Whether the closed island shows the time, which then moves on each
@@ -2066,10 +2094,17 @@ impl App {
                     let _ = KillTimer(Some(self.hwnd()), TIMER_COLLAPSE);
                 }
                 self.track_leave();
+                if self.size == SizeClass::Expanded && !touch::from_finger() {
+                    let (x, y) = self.dip_from_lparam(lparam);
+                    self.hover.set_pointer(Some((x, y)));
+                    self.apply_hover();
+                }
                 Some(LRESULT(0))
             }
             WM_MOUSELEAVE => {
                 self.tracking_leave = false;
+                self.hover.set_pointer(None);
+                self.apply_hover();
                 self.schedule_collapse();
                 Some(LRESULT(0))
             }
