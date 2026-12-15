@@ -127,6 +127,10 @@ Every file starts with a `//!` comment saying what it is for. Read that first.
 - **Pins** are imported from Windows once, then kept in the config.
 - `[taskbar] preview = true` draws the dock over Windows' taskbar without
   hiding it. Use that to look at changes.
+- **Icons on hover**: some apps ship another drawing for large sizes
+  (DBeaver). The zoom takes the largest size with the dock icon's outline,
+  else that icon made larger (`icons::zoom_pixels`); `audit_icon_sizes_match`
+  checks every pin and window.
 
 The island and dock must survive "minimise all" and "show desktop": while that
 happens, the desktop briefly looks like a fullscreen window, so both look again
