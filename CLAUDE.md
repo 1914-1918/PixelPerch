@@ -270,6 +270,15 @@ it.
 - **Contributors' PRs are run locally and tried by the owner before merging.**
   A Calculator tab (#77) and Tidy desktop (#52) stay open until users ask:
   the tab row is full enough, and Windows and Search already cover sums.
+- **Declined in December 2026:** hover previews on the real desktop (Aero Peek,
+  #75), more dock shortcuts and a default tab (#105: they make it messy), a
+  Fences-style organiser (#106), Windows 10 (#111), and starting before
+  Windows' own startup list (#109: it needs administrator rights). Files in
+  `package\` that sign or pack never come from a pull request.
+- **Welcome as pull requests:** jump lists (discussion #101: the documented
+  `IApplicationDocumentLists` where it goes, the files read only on a
+  right-click, and no section at all when one can't be read) and previews
+  through Windows' own preview handlers, out of process (#117).
 
 ## Style
 
@@ -359,6 +368,11 @@ suggestions: fix what is reported, and build something new only when asked.
 Since then, work follows GitHub issues: each fix is its own commit naming the
 issue, the issue is closed with "coming in the next update", and releases
 gather several days of fixes.
+
+Latest release: 1.2.10 (2026-12-15). Next, first of all: a reported crash when
+the dock goes from the top back to the bottom, then the Show desktop strip,
+which is small and hard to hit (both #108). The wiki is a git repository of its
+own (`PixelPerch.wiki.git`); when the README or a decision changes, so does it.
 
 ## Not proven yet
 
