@@ -970,14 +970,17 @@ impl App {
         let clock_on = self.cfg.current.music.clock;
         let panels = &mut self.panels;
         let mut hits = Vec::new();
+        let mut shapes = Vec::new();
         let res = draw_on(self.visual.content_surface(), &self.dev.dwrite, &self.text, &theme, self.monitor.scale, |p| {
             match size {
                 SizeClass::Expanded => {
+                    p.keep_shapes();
                     let area = draw_tabs(p, full, &order, order[active], marker, &mut hits);
                     if matches!(update::status(), Status::Ready(_)) {
                         draw_update(p, full, order.len(), &mut hits);
                     }
                     panels[active].draw(p, area, &mut hits);
+                    shapes = p.take_shapes();
                 }
                 SizeClass::Slim => {
                     // No room for art here: the line may glow in the music's colour.
@@ -1028,6 +1031,7 @@ impl App {
             log::debug(&format!("redraw failed: {e}"));
         }
         self.hits = hits;
+        self.hover.set_shapes(shapes);
         // What is under a pointer that stands still may have changed.
         self.apply_hover();
         self.update_tick();
@@ -1046,7 +1050,7 @@ impl App {
         }
         let s = self.monitor.scale;
         let text = self.cfg.current.active_theme().text;
-        let lit = self.hover.rect().map(|r| (RectF { x: r.x * s, y: r.y * s, w: r.w * s, h: r.h * s }, crate::ui::hover::radius(r) * s));
+        let lit = self.hover.lit().map(|(r, radius)| (RectF { x: r.x * s, y: r.y * s, w: r.w * s, h: r.h * s }, radius * s));
         let (r, radius) = lit.unzip();
         if let Err(e) = self.visual.set_hover(r, radius.unwrap_or(0.0), crate::config::Rgba(text.0, text.1, text.2, HOVER_ALPHA), crate::ui::hover::animations_on()) {
             log::debug(&format!("hover failed: {e}"));

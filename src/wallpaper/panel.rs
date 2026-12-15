@@ -202,6 +202,7 @@ impl WallPanel {
             let w = p.text_width(name, &st).ceil() + 2.0 * pad;
             let chip = RectF { x, y: r.y + (r.h - CHIP_H) / 2.0, w, h: CHIP_H };
             let here = section == self.section;
+            p.light_as(chip, CHIP_H / 2.0);
             if here {
                 p.round_rect(chip, CHIP_H / 2.0, Rgba(theme.text.0, theme.text.1, theme.text.2, 0x28));
             }
