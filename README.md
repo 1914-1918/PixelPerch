@@ -14,6 +14,9 @@
 
 ### [⬇ Download PixelPerch-Setup.exe](https://github.com/Rover1218/PixelPerch/releases/latest/download/PixelPerch-Setup.exe)
 
+> **PixelPerch 1.3.0 is the most stable version so far**, and the smallest in a
+> while: about 3 MB. If you have an older one, please update.
+>
 > **Free here on GitHub, forever.** The Microsoft Store version is changing to
 > a one-time price of **1.99 USD**. It is the same app with the same features
 > and the same updates. The price is for the convenience: Microsoft checks
