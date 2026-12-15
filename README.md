@@ -128,7 +128,15 @@ network joined or left, and a Bluetooth device going away, can too: both are
 off at first, in **Settings, Popups**.
 
 **Colours**: in **Settings, Appearance** there are several sets. "Wallpaper"
-takes its colour from your desktop picture and changes with it.
+takes its colour from your desktop picture and changes with it. **Windows accent
+colour** uses the one you picked in Windows, and **Opacity** sets how much of
+what is behind shows through the island and the dock.
+
+**When nothing is playing**, the closed island can show a clock, a thin line, an
+empty pill, or nothing at all until you point at it (**Hidden**, good for OLED
+screens). That is in **Settings** too.
+
+**Drives** in Widgets open in File Explorer with a click.
 
 *The pictures are drawn by the app itself with made-up content.*
 
@@ -216,7 +224,8 @@ Off at first. Switch it on in **Settings, Taskbar**, and it takes the place of
 Windows' taskbar:
 
 - your pinned apps, running apps, and live previews of their windows
-- tray icons, battery, microphone, and a clock if you want one
+- tray icons (on the main screen or on every one), battery, microphone, and a
+  clock if you want one
 - unread notifications counted on the apps
 - at the bottom, top, left or right, on one screen or all
 - hanging from the edge like the island, or floating
@@ -236,7 +245,9 @@ ever stops unexpectedly, Windows' taskbar comes back by itself.
 ## File preview
 
 Select a file in Explorer or on the desktop and press **Space**. The arrow keys
-go on to the next file; Space or Esc closes it.
+go on to the next file; Space or Esc closes it. Pictures and text always work;
+other files, such as PDF and Office ones, work when Windows has a preview for
+them.
 
 ## Updates
 
