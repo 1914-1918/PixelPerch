@@ -558,7 +558,11 @@ impl Host {
         let anchor = self.bars[i].part_on_screen(BarHit::Task(g));
         let base_lines = task_lines(group.pin.is_some(), group.windows.len(), windows_offers_end_task());
         let fixed_items = 1 + base_lines.len();
-        let section_meta: Vec<(usize, bool)> = jl.sections.iter().map(|s| (s.items.len(), s.title == "Tasks")).collect();
+        let section_meta: Vec<(usize, bool, bool)> = jl
+            .sections
+            .iter()
+            .map(|s| (s.items.len(), s.title == "Tasks", !s.title.is_empty()))
+            .collect();
         let keep = if let Some(a) = anchor {
             let max_h = flyout::menu_max_height(a, self.bars[i].monitor.rect, self.bars[i].monitor.scale, self.bars[i].side);
             flyout::fit_jump_sections(&section_meta, fixed_items, max_h)
@@ -586,7 +590,9 @@ impl Host {
             if idx > 0 {
                 items.push(MenuItem::separator());
             }
-            items.push(MenuItem::header(section_title(&section.title)));
+            if !section.title.is_empty() {
+                items.push(MenuItem::header(section_title(&section.title)));
+            }
             for item in section.items {
                 let icon = if std::time::Instant::now() < deadline {
                     jumplist::load_item_icon(&self.dev, &item, icon_px).or_else(|| app_icon.clone())

@@ -149,19 +149,18 @@ pub fn menu_max_height(anchor: RectI, monitor: RectI, scale: f32, side: Side) ->
     (px as f32 / scale - 2.0 * GAP).max(0.0)
 }
 
-/// Trims Jump List `sections` (`(item_count, is_tasks)`) so the menu fits
+/// Trims Jump List `sections` (`(item_count, is_tasks, has_header)`) so the menu fits
 /// within `max_h` DIP alongside `fixed_items`. Drops lines from the longest
 /// non-Tasks section first, dropping Tasks only when nothing else remains.
-pub fn fit_jump_sections(sections: &[(usize, bool)], fixed_items: usize, max_h: f32) -> Vec<usize> {
+pub fn fit_jump_sections(sections: &[(usize, bool, bool)], fixed_items: usize, max_h: f32) -> Vec<usize> {
     let mut keep: Vec<usize> = sections.iter().map(|s| s.0).collect();
     let total_h = |k: &[usize]| -> f32 {
-        let non_empty = k.iter().filter(|n| **n > 0).count();
-        let jump_items: usize = k.iter().sum();
-        let jump_h = if non_empty > 0 {
-            non_empty as f32 * (MENU_HEADER_H + MENU_SEP_H) + jump_items as f32 * MENU_ROW_H
-        } else {
-            0.0
-        };
+        let mut jump_h = 0.0;
+        for (i, &n) in k.iter().enumerate() {
+            if n > 0 {
+                jump_h += MENU_SEP_H + if sections[i].2 { MENU_HEADER_H } else { 0.0 } + n as f32 * MENU_ROW_H;
+            }
+        }
         2.0 * PAD + fixed_items as f32 * MENU_ROW_H + jump_h
     };
     while total_h(&keep) > max_h {
@@ -440,7 +439,7 @@ mod tests {
 
     #[test]
     fn fit_jump_sections_drops_longest_non_tasks_first_and_tasks_last() {
-        let sections = [(5, false), (5, false), (2, true)];
+        let sections = [(5, false, true), (5, false, true), (2, true, true)];
         // Full height: 12 + 3*32 + 3*(26+9) + 12*32 = 12 + 96 + 105 + 384 = 597
         assert_eq!(fit_jump_sections(&sections, 3, 600.0), vec![5, 5, 2], "fits");
         assert_eq!(fit_jump_sections(&sections, 3, 505.0), vec![4, 3, 2], "lower longest non-tasks trimmed first");
@@ -448,6 +447,11 @@ mod tests {
         assert_eq!(fit_jump_sections(&sections, 3, 210.0), vec![0, 0, 2], "tasks kept until last");
         assert_eq!(fit_jump_sections(&sections, 3, 180.0), vec![0, 0, 1], "tasks trimmed if still too tall");
         assert_eq!(fit_jump_sections(&sections, 3, 100.0), vec![0, 0, 0], "all trimmed on tiny space");
+
+        // Headerless section omits MENU_HEADER_H (26): 12 + 3*32 + (9 + 2*32) = 181
+        let headerless = [(2, false, false)];
+        assert_eq!(fit_jump_sections(&headerless, 3, 181.0), vec![2], "headerless height skips header row");
+        assert_eq!(fit_jump_sections(&headerless, 3, 180.0), vec![1]);
     }
 
     #[test]

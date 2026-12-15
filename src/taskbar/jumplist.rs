@@ -49,9 +49,10 @@ const CRC64_POLY: u64 = 0x92C6_4265_D321_39A4;
 /// Category separator at the end of each block in `.customDestinations-ms`.
 const CUSTOM_FOOTER: u32 = 0xBABF_FBAB;
 const CUSTOM_VERSION: u32 = 2;
-/// Maximum items shown from Recent/Frequent and overall so the menu stays compact.
+/// Maximum items shown from Recent/Frequent and custom/overall sections so the menu stays compact.
 const MAX_KNOWN_ITEMS: usize = 5;
-const MAX_TOTAL_ITEMS: usize = 10;
+const MAX_CUSTOM_ITEMS: usize = 10;
+const MAX_TOTAL_ITEMS: usize = 15;
 /// Fail-safe caps: skip oversized Jump List files and stop reading if slow.
 const MAX_FILE_BYTES: u64 = 2 * 1024 * 1024;
 pub const LOAD_BUDGET: Duration = Duration::from_millis(120);
@@ -164,46 +165,61 @@ pub fn candidate_app_ids(
     exe: &str,
     folders: &[(String, &str)],
 ) -> Vec<String> {
-    let mut out = Vec::new();
-    let mut push = |s: &str| {
-        if !s.is_empty() && !out.iter().any(|x: &String| x.eq_ignore_ascii_case(s)) {
+    fn push_unique(out: &mut Vec<String>, s: &str) {
+        if !s.is_empty() && !out.iter().any(|x| x.eq_ignore_ascii_case(s)) {
             out.push(s.to_string());
         }
-    };
+    }
+    fn push_aumid(out: &mut Vec<String>, id: &str) {
+        push_unique(out, id);
+        // Sub-profiled Store apps (e.g. `MSTeams_8wekyb3d8bbwe!MSTeams.Work`) keep
+        // their Jump List under the base `<Family>!<AppId>` before any `.Suffix`.
+        if let Some((family, mut app)) = id.split_once('!') {
+            while let Some((base, _)) = app.rsplit_once('.') {
+                if base.is_empty() {
+                    break;
+                }
+                push_unique(out, &format!("{family}!{base}"));
+                app = base;
+            }
+        }
+    }
+
+    let mut out = Vec::new();
     if let Some(id) = win_aumid {
-        push(id);
+        push_aumid(&mut out, id);
     }
     if let Some(entry) = pin_entry {
         match pins::pin_target(entry) {
-            PinTarget::App(id) => push(&id),
+            PinTarget::App(id) => push_aumid(&mut out, &id),
             PinTarget::Path(p) => {
                 if p.to_lowercase().ends_with(".lnk") {
                     let keys = pins::keys_for(&p);
                     if let Some(id) = keys.aumid.as_deref() {
-                        push(id);
+                        push_aumid(&mut out, id);
                     }
                     if let Some(target_exe) = keys.exe.as_deref() {
                         if let Some(norm) = normalize_known_folder(target_exe, folders) {
-                            push(&norm);
+                            push_unique(&mut out, &norm);
                         }
-                        push(target_exe);
+                        push_unique(&mut out, target_exe);
                     }
                 } else {
                     if let Some(norm) = normalize_known_folder(&p, folders) {
-                        push(&norm);
+                        push_unique(&mut out, &norm);
                     }
-                    push(&p);
+                    push_unique(&mut out, &p);
                 }
             }
         }
     }
     if exe.rsplit('\\').next().is_some_and(|n| n.eq_ignore_ascii_case("explorer.exe")) {
-        push("Microsoft.Windows.Explorer");
+        push_unique(&mut out, "Microsoft.Windows.Explorer");
     }
     if let Some(norm) = normalize_known_folder(exe, folders) {
-        push(&norm);
+        push_unique(&mut out, &norm);
     }
-    push(exe);
+    push_unique(&mut out, exe);
     out
 }
 
@@ -380,22 +396,21 @@ pub fn combine_sections(
     let mut sections: Vec<JumpSection> = Vec::new();
     let mut seen: HashSet<String> = HashSet::new();
 
-    let mut non_task_cats = Vec::new();
+    let mut non_task_cats: Vec<(String, Vec<JumpItem>, usize)> = Vec::new();
     let mut tasks_sections = Vec::new();
     let mut had_known = false;
     for cat in custom {
         match cat {
             CustomCategory::Named { title, items } => {
-                let title = if title.is_empty() { "Recent".to_string() } else { title };
-                non_task_cats.push((title, items));
+                non_task_cats.push((title.trim().to_string(), items, MAX_CUSTOM_ITEMS));
             }
             CustomCategory::Known(KnownCategory::Recent) => {
                 had_known = true;
-                non_task_cats.push(("Recent".to_string(), recent.clone()));
+                non_task_cats.push(("Recent".to_string(), recent.clone(), MAX_KNOWN_ITEMS));
             }
             CustomCategory::Known(KnownCategory::Frequent) => {
                 had_known = true;
-                non_task_cats.push(("Frequent".to_string(), frequent.clone()));
+                non_task_cats.push(("Frequent".to_string(), frequent.clone(), MAX_KNOWN_ITEMS));
             }
             CustomCategory::Tasks(items) => {
                 tasks_sections.push(items);
@@ -439,8 +454,8 @@ pub fn combine_sections(
     if !pinned.is_empty() {
         push_section(&mut sections, &mut seen, &mut non_task_used, non_task_budget, "Pinned".to_string(), pinned, MAX_KNOWN_ITEMS);
     }
-    for (title, items) in non_task_cats {
-        push_section(&mut sections, &mut seen, &mut non_task_used, non_task_budget, title, items, MAX_KNOWN_ITEMS);
+    for (title, items, limit) in non_task_cats {
+        push_section(&mut sections, &mut seen, &mut non_task_used, non_task_budget, title, items, limit);
     }
     if !has_custom_file && !had_known && !recent.is_empty() {
         push_section(&mut sections, &mut seen, &mut non_task_used, non_task_budget, "Recent".to_string(), recent, MAX_KNOWN_ITEMS);
@@ -1404,6 +1419,10 @@ mod tests {
                 r"C:\Windows\explorer.exe",
             ]
         );
+        assert_eq!(
+            candidate_app_ids(Some("MSTeams_8wekyb3d8bbwe!MSTeams.Work"), None, "", &folders),
+            vec!["MSTeams_8wekyb3d8bbwe!MSTeams.Work", "MSTeams_8wekyb3d8bbwe!MSTeams"]
+        );
     }
 
     #[test]
@@ -1530,6 +1549,26 @@ mod tests {
     }
 
     #[test]
+    fn headerless_custom_category_keeps_empty_title_and_custom_items() {
+        let presence: Vec<JumpItem> = (0..8).map(|i| test_item(&format!("Status {i}"), &format!("--status-{i}"))).collect();
+        let up_next = vec![test_item("Meeting", "meet")];
+        let tasks = vec![test_item("New chat", "chat"), test_item("Settings", "settings")];
+        let custom = vec![
+            CustomCategory::Named { title: " ".into(), items: presence },
+            CustomCategory::Named { title: "Up next".into(), items: up_next },
+            CustomCategory::Named { title: "Tasks".into(), items: tasks },
+        ];
+        let list = combine_sections(custom, true, Vec::new(), Vec::new(), Vec::new());
+        assert_eq!(list.sections.len(), 3);
+        assert_eq!(list.sections[0].title, "");
+        assert_eq!(list.sections[0].items.len(), 8);
+        assert_eq!(list.sections[1].title, "Up next");
+        assert_eq!(list.sections[1].items.len(), 1);
+        assert_eq!(list.sections[2].title, "Tasks");
+        assert_eq!(list.sections[2].items.len(), 2);
+    }
+
+    #[test]
     fn raw_protocol_uris_are_recognized_and_filtered() {
         assert!(is_raw_uri("slack://channel/?id=C12345"));
         assert!(is_raw_uri("https://example.com/path"));
@@ -1628,6 +1667,16 @@ mod tests {
         let wa_uwp = wa_items.iter().filter(|it| matches!(it.action, JumpAction::Uwp { .. })).count();
         let wa_icons = wa_items.iter().filter(|it| it.icon_location.is_some()).count();
         println!("whatsapp: sections={}, items={}, uwp={}, icons={}", wa.sections.len(), wa_items.len(), wa_uwp, wa_icons);
+
+        let teams_win = TaskWindow {
+            hwnd: 4,
+            title: String::new(),
+            aumid: Some("MSTeams_8wekyb3d8bbwe!MSTeams.Work".into()),
+            exe: String::new(),
+        };
+        let teams = load_for_group(Some(&teams_win), None);
+        let teams_items: usize = teams.sections.iter().map(|s| s.items.len()).sum();
+        println!("teams: sections={}, items={}", teams.sections.len(), teams_items);
     }
 
     /// Audits every Jump List file on this PC (run with --ignored): counts only,
