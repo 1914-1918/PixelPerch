@@ -186,6 +186,7 @@ Hang from the edge like the notch, or float above it
 Hanging
 Hanging joins the top edge like a laptop notch
 Heavy rain
+Hidden
 Hidden (password). Click to copy it again.
 Hidden on screen and encrypted for your Windows account
 Hide in fullscreen

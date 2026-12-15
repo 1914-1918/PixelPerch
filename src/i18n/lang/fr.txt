@@ -715,3 +715,4 @@ Bluetooth devices disconnecting	Appareils Bluetooth qui se déconnectent
 Frequent	Fréquents
 Pinned	Épinglés
 Tray icons	Icônes de notification
+Hidden	Masqué

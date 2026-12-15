@@ -715,3 +715,4 @@ Bluetooth devices disconnecting	Bluetooth デバイスの切断
 Frequent	よく使う
 Pinned	ピン留め済み
 Tray icons	トレイアイコン
+Hidden	非表示

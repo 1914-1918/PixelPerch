@@ -74,6 +74,9 @@ pub enum Idle {
     Line,
     /// The empty pill.
     Pill,
+    /// Nothing at all, over maximised windows too: no part of the screen
+    /// stays lit (OLED, #136). The pointer at the top still opens it.
+    Hidden,
 }
 
 /// What the collapsed island does when a maximized window is under it.

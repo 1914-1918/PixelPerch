@@ -715,3 +715,4 @@ Bluetooth devices disconnecting	ब्लूटूथ डिवाइस डि�
 Frequent	बार-बार
 Pinned	पिन किए गए
 Tray icons	ट्रे आइकन
+Hidden	छिपा हुआ

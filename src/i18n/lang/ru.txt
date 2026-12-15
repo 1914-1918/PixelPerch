@@ -715,3 +715,4 @@ Bluetooth devices disconnecting	Отключение устройств Bluetoot
 Frequent	Частые
 Pinned	Закреплённые
 Tray icons	Значки в трее
+Hidden	Скрыт

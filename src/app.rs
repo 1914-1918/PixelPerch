@@ -37,7 +37,7 @@ use crate::popups::volume_keys::{self, VolumeKeys};
 use crate::setup::identity::Outcome;
 use crate::popups::{self as popup, PopupKind, PopupQueue};
 use crate::preview::{Preview, Signal};
-use crate::presence::{HoverDwell, Presence, catch_zone, hover_zone, presence, rest_size};
+use crate::presence::{HoverDwell, Presence, catch_zone, hover_zone, presence, rest_size, unseen};
 use crate::render::device::RenderDevice;
 use crate::render::island::IslandVisual;
 use crate::search::panel::SearchAction;
@@ -860,17 +860,24 @@ impl App {
         self.tx.hwnd()
     }
 
-    /// The size the island takes while closed.
-    fn rest_size(&self) -> SizeClass {
-        let live = self.panels.iter().any(|p| p.live().is_some());
-        let island = &self.cfg.current.island;
-        rest_size(self.presence, live, island.idle, island.music_line, island.music_title)
+    /// Whether something (music) is going on.
+    fn is_live(&self) -> bool {
+        self.panels.iter().any(|p| p.live().is_some())
     }
 
-    /// Whether music started or ended while closed, for another size.
+    /// The size the island takes while closed.
+    fn rest_size(&self) -> SizeClass {
+        let island = &self.cfg.current.island;
+        rest_size(self.presence, self.is_live(), island.idle, island.music_line, island.music_title)
+    }
+
+    /// Whether music started or ended while closed, for another size, or to
+    /// be seen or not at the same one.
     fn rest_changed(&self) -> bool {
         let closed = self.size != SizeClass::Expanded && !self.size.is_popup();
-        closed && !self.paused && self.presence != Presence::Hidden && self.size != self.rest_size()
+        let rest = self.rest_size();
+        let seen = !unseen(rest, self.is_live(), self.cfg.current.island.idle);
+        closed && !self.paused && self.presence != Presence::Hidden && (self.size != rest || self.visual.is_seen() != seen)
     }
 
     /// The closed island takes its new size.
@@ -903,6 +910,7 @@ impl App {
         let area = self.island_area();
         let target = island_rect(area, scale, island, size);
         let (radius, hang, shoulder) = shape_of(island, size, scale);
+        let seen = !unseen(size, self.is_live(), island.idle);
         let tsize = Vector2 { x: target.width() as f32, y: target.height() as f32 };
         let frame = frame_rect(area, scale, island);
         let moved = self.window_rect != frame;
@@ -913,6 +921,7 @@ impl App {
         }
         let offset = Vector2 { x: (target.left - frame.left) as f32, y: (target.top - frame.top) as f32 };
         self.visual.set_shape(tsize, offset, radius, hang, shoulder, animate && !moved)?;
+        self.visual.set_seen(seen, animate && !moved)?;
         self.size = size;
         self.target_rect = target;
         self.area = area;

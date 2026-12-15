@@ -715,3 +715,4 @@ Bluetooth devices disconnecting	Bluetooth cihazlarının bağlantısı kesildiğ
 Frequent	Sık kullanılanlar
 Pinned	Sabitlenenler
 Tray icons	Tepsi simgeleri
+Hidden	Gizli

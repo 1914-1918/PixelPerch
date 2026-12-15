@@ -715,3 +715,4 @@ Bluetooth devices disconnecting	蓝牙设备断开连接
 Frequent	常用
 Pinned	已固定
 Tray icons	托盘图标
+Hidden	隐藏

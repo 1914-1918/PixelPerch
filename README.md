@@ -27,7 +27,8 @@ settings and more. If you like, it also replaces the taskbar with a glass dock.
 - **Private.** No account and no tracking. What it keeps stays in one folder on
   your PC.
 - **Out of the way.** It hides for games and fullscreen videos, and shrinks to
-  a thin line over maximised windows.
+  a thin line over maximised windows. It can also hide completely until you
+  point at it, which is good for OLED screens.
 
 ![The closed island](docs/pictures/closed.png)
 
