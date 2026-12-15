@@ -42,9 +42,12 @@ pub const LIST_W: f32 = 280.0;
 /// How long a closed flyout takes to fade before it is dropped (ms); a
 /// little longer than the fade itself.
 pub const FADE_MS: u32 = 160;
-/// A glass menu (DIP): its width and row height.
+/// A glass menu (DIP): its width and row heights.
 pub const MENU_W: f32 = 220.0;
+pub const MENU_TASK_W: f32 = 260.0;
 pub const MENU_ROW_H: f32 = 32.0;
+pub const MENU_HEADER_H: f32 = 26.0;
+pub const MENU_SEP_H: f32 = 9.0;
 /// The hover highlight, as on the dock.
 const HOVER_RADIUS: f32 = 8.0;
 const HOVER_ALPHA: u8 = 0x24;
@@ -87,6 +90,24 @@ pub fn list_height(n: usize) -> f32 {
     2.0 * PAD + n as f32 * ROW_H
 }
 
+/// Kind of row inside a glass menu.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MenuRowKind {
+    Item,
+    Header,
+    Separator,
+}
+
+impl MenuRowKind {
+    pub fn height(self) -> f32 {
+        match self {
+            MenuRowKind::Item => MENU_ROW_H,
+            MenuRowKind::Header => MENU_HEADER_H,
+            MenuRowKind::Separator => MENU_SEP_H,
+        }
+    }
+}
+
 /// The rows of a menu of `n` items.
 pub fn menu_rows(n: usize) -> Vec<RectF> {
     (0..n).map(|i| RectF { x: PAD, y: PAD + i as f32 * MENU_ROW_H, w: MENU_W - 2.0 * PAD, h: MENU_ROW_H }).collect()
@@ -95,6 +116,26 @@ pub fn menu_rows(n: usize) -> Vec<RectF> {
 /// A menu's size (DIP).
 pub fn menu_size(n: usize) -> (f32, f32) {
     (MENU_W, 2.0 * PAD + n as f32 * MENU_ROW_H)
+}
+
+/// Computes row rectangles and total `(width, height)` in DIP for mixed menu rows.
+pub fn menu_layout(kinds: &[MenuRowKind], width: f32) -> (Vec<RectF>, (f32, f32)) {
+    let mut rects = Vec::with_capacity(kinds.len());
+    let mut y = PAD;
+    let w = width - 2.0 * PAD;
+    for kind in kinds {
+        let h = kind.height();
+        rects.push(RectF { x: PAD, y, w, h });
+        y += h;
+    }
+    (rects, (width, y + PAD))
+}
+
+/// Hit-tests menu rows, ignoring non-interactive headers and separators.
+pub fn menu_hit_kinds(rows: &[RectF], kinds: &[MenuRowKind], x: f32, y: f32) -> Option<usize> {
+    rows.iter()
+        .zip(kinds)
+        .position(|(r, k)| *k == MenuRowKind::Item && r.contains(x, y))
 }
 
 /// The tray icons kept off the dock: a grid of square cells.
@@ -208,7 +249,12 @@ impl Flyout {
         register_class();
         let s = mon.scale;
         let (w, h) = ((size_dip.0 * s).round() as i32, (size_dip.1 * s).round() as i32);
-        let r = geometry::flyout_rect(anchor, w, h, mon.rect, (GAP * s).round() as i32, side);
+        let gap = (GAP * s).round() as i32;
+        let r = if matches!(kind, FlyoutKind::Menu(MenuOf::Task(_))) {
+            geometry::beside(anchor, w, h, mon.rect, gap, side)
+        } else {
+            geometry::flyout_rect(anchor, w, h, mon.rect, gap, side)
+        };
         let (ox, oy) = pop_origin(r, anchor);
         let hwnd = unsafe {
             CreateWindowExW(
@@ -327,6 +373,21 @@ mod tests {
         assert_eq!(menu_hit(&rows, 20.0, 40.0), Some(1));
         assert_eq!(menu_hit(&rows, 2.0, 40.0), None);
         assert_eq!(menu_hit(&rows, 20.0, 71.0), None);
+    }
+
+    #[test]
+    fn mixed_menu_layout_sizes_and_skips_headers_and_separators_on_hit() {
+        let kinds = [MenuRowKind::Header, MenuRowKind::Item, MenuRowKind::Separator, MenuRowKind::Item];
+        let (rows, size) = menu_layout(&kinds, MENU_TASK_W);
+        assert_eq!(size, (MENU_TASK_W, 6.0 + 26.0 + 32.0 + 9.0 + 32.0 + 6.0));
+        assert_eq!(rows[0], RectF { x: 6.0, y: 6.0, w: 248.0, h: 26.0 });
+        assert_eq!(rows[1], RectF { x: 6.0, y: 32.0, w: 248.0, h: 32.0 });
+        assert_eq!(rows[2], RectF { x: 6.0, y: 64.0, w: 248.0, h: 9.0 });
+        assert_eq!(rows[3], RectF { x: 6.0, y: 73.0, w: 248.0, h: 32.0 });
+        assert_eq!(menu_hit_kinds(&rows, &kinds, 20.0, 15.0), None, "header ignored");
+        assert_eq!(menu_hit_kinds(&rows, &kinds, 20.0, 42.0), Some(1));
+        assert_eq!(menu_hit_kinds(&rows, &kinds, 20.0, 68.0), None, "separator ignored");
+        assert_eq!(menu_hit_kinds(&rows, &kinds, 20.0, 82.0), Some(3));
     }
 
     #[test]

@@ -14,7 +14,8 @@ use windows::Win32::Graphics::Imaging::{
 };
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
-use windows::Win32::UI::Shell::{ExtractIconExW, IShellItem, IShellItemImageFactory, SHCreateItemFromParsingName, SIGDN_NORMALDISPLAY, SIIGBF, SIIGBF_ICONONLY, SIIGBF_THUMBNAILONLY};
+use windows::Win32::UI::Shell::Common::ITEMIDLIST;
+use windows::Win32::UI::Shell::{ExtractIconExW, IShellItem, IShellItemImageFactory, SHCreateItemFromIDList, SHCreateItemFromParsingName, SIGDN_NORMALDISPLAY, SIIGBF, SIIGBF_ICONONLY, SIIGBF_THUMBNAILONLY};
 use windows::Win32::UI::WindowsAndMessaging::{
     DestroyIcon, GCLP_HICON, GCLP_HICONSM, GetClassLongPtrW, HICON, IDI_APPLICATION, IMAGE_ICON, LR_DEFAULTCOLOR, LoadIconW, LoadImageW, SMTO_ABORTIFHUNG,
     SendMessageTimeoutW, WM_GETICON,
@@ -288,11 +289,51 @@ fn own_icon(wic: &IWICImagingFactory, px: i32) -> Result<(u32, u32, Vec<u8>)> {
     }
 }
 
+/// Converts a borrowed `HICON` into a crisp, premultiplied `px`-square D2D bitmap.
+pub(super) fn hicon_bitmap(dev: &RenderDevice, icon: HICON, px: i32) -> Result<ID2D1Bitmap1> {
+    let side = px.max(1) as u32;
+    unsafe {
+        let wic: IWICImagingFactory = CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER)?;
+        let src = wic.CreateBitmapFromHICON(icon)?;
+        let conv = wic.CreateFormatConverter()?;
+        conv.Initialize(&src, &GUID_WICPixelFormat32bppPBGRA, WICBitmapDitherTypeNone, None, 0.0, WICBitmapPaletteTypeMedianCut)?;
+        let (w, h, buf) = pixels_of(&conv.cast()?)?;
+        let (w, h, buf) = resized(&wic, (w, h, premultiplied(buf)), side)?;
+        upload_pbgra(dev, w, h, &buf)
+    }
+}
+
+/// Decodes an image file (`.png`, `.jpg`, etc.) into a `px`-square D2D bitmap.
+pub(super) fn image_file_bitmap(dev: &RenderDevice, path: &str, px: i32) -> Result<ID2D1Bitmap1> {
+    let side = px.max(1) as u32;
+    let bytes = std::fs::read(path).map_err(|_| windows::core::Error::from_hresult(E_FAIL))?;
+    let (w, h, buf) = crate::render::image::decode_pixels(&bytes, side)?;
+    let wic: IWICImagingFactory = unsafe { CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER)? };
+    let (w, h, buf) = resized(&wic, (w, h, buf), side)?;
+    upload_pbgra(dev, w, h, &buf)
+}
+
+/// Loads the shell icon for a serialized PIDL using `IShellItemImageFactory`.
+pub(super) fn pidl_icon(dev: &RenderDevice, pidl: &[u8], px: i32) -> Result<ID2D1Bitmap1> {
+    let side = px.max(1) as u32;
+    let mut aligned = vec![0u16; pidl.len() / 2 + 2];
+    unsafe { std::ptr::copy_nonoverlapping(pidl.as_ptr(), aligned.as_mut_ptr().cast::<u8>(), pidl.len()) };
+    let factory: IShellItemImageFactory = unsafe { SHCreateItemFromIDList(aligned.as_ptr().cast::<ITEMIDLIST>()) }?;
+    let wic: IWICImagingFactory = unsafe { CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER)? };
+    let (w, h, buf) = factory_pixels(&wic, &factory, px, SIIGBF_ICONONLY)?;
+    let (w, h, buf) = resized(&wic, (w, h, buf), side)?;
+    upload_pbgra(dev, w, h, &buf)
+}
+
 /// The shell's icon, asked for at exactly `px` (the app's own image of that
 /// size when it has one), as premultiplied pixels.
 fn shell_pixels(wic: &IWICImagingFactory, source: &str, px: i32, what: SIIGBF) -> Result<(u32, u32, Vec<u8>)> {
+    let factory: IShellItemImageFactory = unsafe { SHCreateItemFromParsingName(&HSTRING::from(source), None)? };
+    factory_pixels(wic, &factory, px, what)
+}
+
+fn factory_pixels(wic: &IWICImagingFactory, factory: &IShellItemImageFactory, px: i32, what: SIIGBF) -> Result<(u32, u32, Vec<u8>)> {
     unsafe {
-        let factory: IShellItemImageFactory = SHCreateItemFromParsingName(&HSTRING::from(source), None)?;
         let hbm = factory.GetImage(SIZE { cx: px, cy: px }, what)?;
         // The bytes exactly as the shell made them.
         let bmp = wic.CreateBitmapFromHBITMAP(hbm, HPALETTE::default(), WICBitmapUsePremultipliedAlpha);
