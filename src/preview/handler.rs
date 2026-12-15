@@ -9,13 +9,16 @@
 //! its own, so one that hangs can't hold up the island and the dock.
 
 use std::path::Path;
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicIsize, AtomicU32, AtomicUsize, Ordering};
 use std::sync::{Arc, Once};
 
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::Graphics::Dwm::{DWM_WINDOW_CORNER_PREFERENCE, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUNDSMALL, DwmSetWindowAttribute};
 use windows::Win32::Graphics::Gdi::{BLACK_BRUSH, GetStockObject, HBRUSH};
 use windows::Win32::System::Com::{CLSCTX_LOCAL_SERVER, CLSIDFromString, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx, CoUninitialize, STGM_READ, STGM_SHARE_DENY_NONE};
+use windows::Win32::System::Registry::{
+    HKEY_CLASSES_ROOT, REG_ROUTINE_FLAGS, RRF_NOEXPAND, RRF_RT_REG_EXPAND_SZ, RRF_RT_REG_SZ, RRF_SUBKEY_WOW6432KEY, RRF_SUBKEY_WOW6464KEY, RegGetValueW,
+};
 use windows::Win32::System::Threading::GetCurrentThreadId;
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Shell::PropertiesSystem::{IInitializeWithFile, IInitializeWithStream};
@@ -25,7 +28,7 @@ use windows::Win32::UI::Shell::{
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetMessageW, HWND_TOPMOST, IDC_ARROW, LoadCursorW, MA_NOACTIVATE, MSG, PM_NOREMOVE,
-    PeekMessageW, PostThreadMessageW, RegisterClassExW, SWP_NOACTIVATE, SWP_SHOWWINDOW, SetWindowPos, TranslateMessage, WM_MOUSEACTIVATE, WM_QUIT, WNDCLASSEXW,
+    PeekMessageW, PostThreadMessageW, RegisterClassExW, SWP_ASYNCWINDOWPOS, SWP_HIDEWINDOW, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SWP_SHOWWINDOW, SetWindowPos, TranslateMessage, WM_MOUSEACTIVATE, WM_QUIT, WNDCLASSEXW,
     WS_CLIPCHILDREN, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
 };
 use windows::core::{GUID, HSTRING, Interface, PCWSTR, PWSTR, Result, w};
@@ -45,7 +48,18 @@ pub fn handler_for(path: &str) -> Option<GUID> {
     if found.is_err() {
         return None;
     }
-    unsafe { CLSIDFromString(PCWSTR(buf.as_ptr())) }.ok()
+    let clsid = unsafe { CLSIDFromString(PCWSTR(buf.as_ptr())) }.ok()?;
+    runs_apart(&clsid).then_some(clsid)
+}
+
+/// Whether Windows can run handler `clsid` in a process of its own; one it
+/// can't would only leave a large empty page.
+fn runs_apart(clsid: &GUID) -> bool {
+    let key = format!("CLSID\\{{{clsid:?}}}");
+    let has = |sub: &str, value: PCWSTR, view: REG_ROUTINE_FLAGS| unsafe {
+        RegGetValueW(HKEY_CLASSES_ROOT, &HSTRING::from(sub), value, RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ | RRF_NOEXPAND | view, None, None, None).is_ok()
+    };
+    [RRF_SUBKEY_WOW6464KEY, RRF_SUBKEY_WOW6432KEY].into_iter().any(|v| has(&key, w!("AppID"), v) || has(&format!("{key}\\LocalServer32"), PCWSTR::null(), v))
 }
 
 fn register_class() {
@@ -82,6 +96,29 @@ pub struct Shown {
     stop: Arc<AtomicBool>,
     /// The thread's id, once it can take messages.
     thread: Arc<AtomicU32>,
+    /// The handler's window, while it is up.
+    host: Arc<AtomicIsize>,
+}
+
+/// Handler threads running now. One whose handler hangs never ends; past
+/// `MOST_RUNNING` a file just shows its thumbnail.
+static RUNNING: AtomicUsize = AtomicUsize::new(0);
+const MOST_RUNNING: usize = 4;
+
+/// One place among the running threads, given back when it goes.
+struct Place;
+
+impl Place {
+    fn take() -> Option<Place> {
+        let more = |n| (n < MOST_RUNNING).then_some(n + 1);
+        RUNNING.try_update(Ordering::SeqCst, Ordering::SeqCst, more).ok().map(|_| Place)
+    }
+}
+
+impl Drop for Place {
+    fn drop(&mut self) {
+        RUNNING.fetch_sub(1, Ordering::SeqCst);
+    }
 }
 
 impl Shown {
@@ -90,14 +127,20 @@ impl Shown {
     pub fn open(clsid: GUID, path: String, r: RECT) -> Shown {
         let stop = Arc::new(AtomicBool::new(false));
         let thread = Arc::new(AtomicU32::new(0));
-        let (s, t) = (stop.clone(), thread.clone());
+        let host = Arc::new(AtomicIsize::new(0));
+        let Some(place) = Place::take() else {
+            crate::log::debug("preview handler: too many still running");
+            return Shown { stop, thread, host };
+        };
+        let (s, t, up) = (stop.clone(), thread.clone(), host.clone());
         let spawned = std::thread::Builder::new().name("preview handler".into()).spawn(move || unsafe {
+            let _place = place;
             let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
             let mut m = MSG::default();
             // Its message queue, so it can be told to stop.
             let _ = PeekMessageW(&mut m, None, 0, 0, PM_NOREMOVE);
             t.store(GetCurrentThreadId(), Ordering::SeqCst);
-            match show(&clsid, &path, r, &s) {
+            match show(&clsid, &path, r, &s, &up) {
                 Ok((host, handler)) => {
                     while !s.load(Ordering::SeqCst) && GetMessageW(&mut m, None, 0, 0).as_bool() {
                         let _ = TranslateMessage(&m);
@@ -105,6 +148,7 @@ impl Shown {
                     }
                     let _ = handler.Unload();
                     drop(handler);
+                    up.store(0, Ordering::SeqCst);
                     let _ = DestroyWindow(host);
                 }
                 Err(e) => crate::log::debug(&format!("preview handler failed: {e}")),
@@ -114,12 +158,12 @@ impl Shown {
         if let Err(e) = spawned {
             crate::log::debug(&format!("preview handler thread failed: {e}"));
         }
-        Shown { stop, thread }
+        Shown { stop, thread, host }
     }
 }
 
 /// Makes the handler's window and has it draw there, shown once it has.
-unsafe fn show(clsid: &GUID, path: &str, r: RECT, stop: &AtomicBool) -> Result<(HWND, IPreviewHandler)> {
+unsafe fn show(clsid: &GUID, path: &str, r: RECT, stop: &AtomicBool, up: &AtomicIsize) -> Result<(HWND, IPreviewHandler)> {
     register_class();
     let ex = WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TOPMOST;
     let (w, h) = (r.right - r.left, r.bottom - r.top);
@@ -139,6 +183,7 @@ unsafe fn show(clsid: &GUID, path: &str, r: RECT, stop: &AtomicBool) -> Result<(
                 let round = DWMWCP_ROUNDSMALL;
                 let _ = DwmSetWindowAttribute(host, DWMWA_WINDOW_CORNER_PREFERENCE, (&round as *const DWM_WINDOW_CORNER_PREFERENCE).cast(), size_of_val(&round) as u32);
                 let _ = SetWindowPos(host, Some(HWND_TOPMOST), r.left, r.top, w, h, SWP_NOACTIVATE | SWP_SHOWWINDOW);
+                up.store(host.0 as isize, Ordering::SeqCst);
                 Ok((host, handler))
             }
             made => {
@@ -172,6 +217,15 @@ fn init(handler: &IPreviewHandler, path: &str) -> Result<()> {
 impl Drop for Shown {
     fn drop(&mut self) {
         self.stop.store(true, Ordering::SeqCst);
+        // Off the screen first: unloading a handler can take its time. Not
+        // waited for, as its thread may be stuck in it.
+        let host = self.host.load(Ordering::SeqCst);
+        if host != 0 {
+            let flags = SWP_HIDEWINDOW | SWP_ASYNCWINDOWPOS | SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER;
+            unsafe {
+                let _ = SetWindowPos(HWND(host as *mut _), None, 0, 0, 0, 0, flags);
+            }
+        }
         let t = self.thread.load(Ordering::SeqCst);
         if t != 0 {
             unsafe {
@@ -184,6 +238,20 @@ impl Drop for Shown {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_so_many_handlers_run_at_once() {
+        let mut taken: Vec<Place> = (0..MOST_RUNNING).filter_map(|_| Place::take()).collect();
+        assert_eq!(taken.len(), MOST_RUNNING);
+        assert!(Place::take().is_none());
+        taken.pop();
+        assert!(Place::take().is_some(), "one that ended makes room");
+    }
+
+    #[test]
+    fn a_handler_windows_does_not_know_is_not_used() {
+        assert!(!runs_apart(&GUID::from_u128(0x1234)));
+    }
 
     /// Live: the handler for a file of each kind found in Downloads,
     /// Documents…, and how much of its window it drew (pictures of it go to
