@@ -354,6 +354,19 @@ pub fn pages() -> Vec<Page> {
                         },
                     },
                 ),
+                row(
+                    k!("Tray icons"),
+                    k!("With more than one screen"),
+                    Control::Choice {
+                        table: "taskbar",
+                        key: "tray",
+                        options: &[("primary", k!("Main screen")), ("all", k!("Every screen"))],
+                        get: |c| match c.taskbar.tray {
+                            BarMonitors::Primary => "primary",
+                            BarMonitors::All => "all",
+                        },
+                    },
+                ),
                 row(k!("Unread badges"), k!("Counts an app's new notifications on its icon"), toggle("taskbar", "badges", |c| c.taskbar.badges)).apart(),
                 row(
                     k!("Start button"),
@@ -618,7 +631,7 @@ mod tests {
             .collect();
         assert_eq!(
             keys,
-            ["enabled", "shape", "width", "edge", "autohide", "hide", "under", "monitors", "apps", "badges", "start_logo", "start", "search", "mic", "network", "net_speed", "sound", "language", "battery", "quick", "clock", "wheel_volume", "desktop", "desktop_line", "zoom", "speed", "height", "icons", "gap"]
+            ["enabled", "shape", "width", "edge", "autohide", "hide", "under", "monitors", "apps", "tray", "badges", "start_logo", "start", "search", "mic", "network", "net_speed", "sound", "language", "battery", "quick", "clock", "wheel_volume", "desktop", "desktop_line", "zoom", "speed", "height", "icons", "gap"]
         );
     }
 

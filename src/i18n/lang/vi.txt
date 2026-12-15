@@ -712,3 +712,4 @@ When a network connects or disconnects	Khi mạng được kết nối hoặc ng
 Bluetooth devices disconnecting	Thiết bị Bluetooth ngắt kết nối
 Frequent	Thường dùng
 Pinned	Đã ghim
+Tray icons	Biểu tượng khay hệ thống

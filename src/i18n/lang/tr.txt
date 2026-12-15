@@ -712,3 +712,4 @@ When a network connects or disconnects	Bir ağa bağlanıldığında veya bağla
 Bluetooth devices disconnecting	Bluetooth cihazlarının bağlantısı kesildiğinde
 Frequent	Sık kullanılanlar
 Pinned	Sabitlenenler
+Tray icons	Tepsi simgeleri

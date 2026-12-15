@@ -712,3 +712,4 @@ When a network connects or disconnects	Wenn ein Netzwerk verbunden oder getrennt
 Bluetooth devices disconnecting	Bluetooth-Geräte werden getrennt
 Frequent	Häufig
 Pinned	Angeheftet
+Tray icons	Tray-Symbole

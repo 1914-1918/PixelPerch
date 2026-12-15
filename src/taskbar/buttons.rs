@@ -436,7 +436,7 @@ impl Host {
 
     /// Win and a digit: app `n`, on the main dock.
     pub(super) fn on_number(&mut self, n: usize, new_window: bool) {
-        let Some(i) = self.tray_bar() else { return };
+        let Some(i) = self.main_bar() else { return };
         let Some(g) = self.bar_groups(i).get(n).cloned() else { return };
         self.close_peek();
         match tasks::number_action(&g, self.tasks.active()) {
@@ -685,11 +685,14 @@ impl Host {
     fn toggle_menu(&mut self, i: usize, of: MenuOf, items: Vec<MenuItem>, anchor: Option<RectI>, width: f32) {
         let Some(anchor) = anchor else { return };
         let kind = FlyoutKind::Menu(of);
-        if self.flyout.as_ref().is_some_and(|f| f.flyout.kind == kind) {
+        if let Some(f) = self.flyout.as_ref().filter(|f| f.flyout.kind == kind) {
+            let same = f.bar == i;
             self.close_flyout();
-            return;
+            if same {
+                return;
+            }
         }
-        let last = self.last_close.as_ref().map(|(k, t)| (k, *t));
+        let last = self.last_close.as_ref().filter(|(_, b, _)| *b == i).map(|(k, _, t)| (k, *t));
         if !flyout::should_reopen(last, &kind, now_ms()) {
             return;
         }
@@ -859,11 +862,14 @@ impl Host {
     /// when it's already open (or only just closed).
     fn toggle_windows_flyout(&mut self, i: usize, key: &str, anchor: RectI) {
         let kind = FlyoutKind::Windows(key.to_string());
-        if self.flyout.as_ref().is_some_and(|f| f.flyout.kind == kind) {
+        if let Some(f) = self.flyout.as_ref().filter(|f| f.flyout.kind == kind) {
+            let same = f.bar == i;
             self.close_flyout();
-            return;
+            if same {
+                return;
+            }
         }
-        let last = self.last_close.as_ref().map(|(k, t)| (k, *t));
+        let last = self.last_close.as_ref().filter(|(_, b, _)| *b == i).map(|(k, _, t)| (k, *t));
         if flyout::should_reopen(last, &kind, now_ms()) {
             self.show_windows_flyout(i, key, anchor);
         }
@@ -954,11 +960,12 @@ impl Host {
     pub(super) fn close_flyout(&mut self) {
         if let Some(f) = self.flyout.take() {
             let was_tray = f.is_overflow();
-            self.last_close = Some((f.flyout.kind.clone(), now_ms()));
+            let bar = f.bar;
+            self.last_close = Some((f.flyout.kind.clone(), bar, now_ms()));
             self.fade(f.flyout);
             // The "^" points back into the screen.
-            if was_tray && let Some(i) = self.tray_bar() {
-                self.redraw(i);
+            if was_tray && bar < self.bars.len() {
+                self.redraw(bar);
             }
         }
     }

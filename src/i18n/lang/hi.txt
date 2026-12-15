@@ -712,3 +712,4 @@ When a network connects or disconnects	जब कोई नेटवर्क �
 Bluetooth devices disconnecting	ब्लूटूथ डिवाइस डिस्कनेक्ट होने पर
 Frequent	बार-बार
 Pinned	पिन किए गए
+Tray icons	ट्रे आइकन

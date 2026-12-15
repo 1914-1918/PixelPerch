@@ -296,8 +296,8 @@ struct Host {
     watching: Option<isize>,
     icons: icons::IconCache,
     flyout: Option<buttons::OpenFlyout>,
-    /// The last flyout to close, and when (ms since boot).
-    last_close: Option<(flyout::FlyoutKind, u64)>,
+    /// The last flyout to close, which bar it was on, and when (ms since boot).
+    last_close: Option<(flyout::FlyoutKind, usize, u64)>,
     /// Closed flyouts still fading out.
     fading: Vec<flyout::Flyout>,
     /// Receives apps' tray icons while ours replaces Windows' bar.
@@ -388,6 +388,9 @@ fn sync_slot(slot: &mut Option<Host>, cfg: &Config, dev: &RenderDevice, tx: &Eve
         h.set_theme(cfg.active_theme());
         h.lang = shown_lang(h.cfg.language);
         h.refresh_tray();
+        if h.flyout.as_ref().is_some_and(|f| f.flyout.kind == flyout::FlyoutKind::TrayOverflow && !h.bar_has_tray(f.bar)) {
+            h.close_flyout();
+        }
         h.arm_live_speed();
         h.redraw_all();
         h.keep_space();
@@ -626,9 +629,7 @@ impl Host {
             // On every screen's dock.
             return self.redraw_all();
         }
-        if let Some(i) = self.tray_bar() {
-            self.redraw(i);
-        }
+        self.redraw_tray_bars();
     }
 
     fn add_bars(&mut self, mons: Vec<MonitorInfo>) {
@@ -787,8 +788,8 @@ impl Host {
         }
         let scene = self.scene(i);
         self.bars[i].draw(&self.dev, &self.text, &self.theme, scene);
-        if self.tray_bar() == Some(i) {
-            self.publish_tray_rects();
+        if self.main_bar() == Some(i) {
+            self.publish_tray_rects_for(Some(i));
         }
     }
 
@@ -1265,14 +1266,14 @@ impl Host {
             WM_LBUTTONDBLCLK => {
                 let (x, y) = point(lp);
                 if let Some(BarHit::Tray(k)) = self.bars[i].hit(x, y) {
-                    self.click_tray(k, msg);
+                    self.click_tray(i, k, msg);
                 }
             }
             WM_LBUTTONUP => {
                 self.tip.hide();
                 let (x, y) = point(lp);
                 match self.bars[i].hit(x, y) {
-                    Some(BarHit::Tray(k)) => self.click_tray(k, msg),
+                    Some(BarHit::Tray(k)) => self.click_tray(i, k, msg),
                     Some(BarHit::Chevron) => self.toggle_overflow(i),
                     Some(h @ BarHit::Task(g)) => {
                         let anchor = self.bars[i].part_on_screen(h);
@@ -1302,7 +1303,7 @@ impl Host {
                 match right_menu(self.bars[i].hit(x, y)) {
                     RightMenu::WinX => send_keys(&WIN_X),
                     RightMenu::Task(g) => self.task_menu(i, g),
-                    RightMenu::Tray(k) => self.click_tray(k, msg),
+                    RightMenu::Tray(k) => self.click_tray(i, k, msg),
                     RightMenu::Nothing => {}
                     RightMenu::Dock => self.dock_menu(i, x, y),
                 }

@@ -712,3 +712,4 @@ When a network connects or disconnects	Когда сеть подключает�
 Bluetooth devices disconnecting	Отключение устройств Bluetooth
 Frequent	Частые
 Pinned	Закреплённые
+Tray icons	Значки в трее

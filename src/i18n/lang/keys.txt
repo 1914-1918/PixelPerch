@@ -573,6 +573,7 @@ Tools
 Top
 Touchpad
 Town or city
+Tray icons
 Troubleshoot
 Try again
 Try another word, or another tab
