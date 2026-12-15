@@ -32,7 +32,7 @@ PixelPerch sits at the top of your screen as a small pill with the time. Point
 at it and it opens: music, search, clipboard history, notes, reminders, quick
 settings and more. If you like, it also replaces the taskbar with a glass dock.
 
-- **Light.** The download is about 5 MB. It usually takes 15 to 40 MB of memory
+- **Light.** The download is about 3 MB. It usually takes 15 to 40 MB of memory
   and next to no processor time.
 - **Private.** No account and no tracking. What it keeps stays in one folder on
   your PC.
@@ -47,7 +47,7 @@ settings and more. If you like, it also replaces the taskbar with a glass dock.
 [Install](#install) · [The island](#the-island) · [The dock](#the-dock) ·
 [File preview](#file-preview) · [Updates](#updates) · [Uninstall](#uninstall) ·
 [What goes online](#what-goes-online) · [Your data](#your-data) ·
-[Questions](#questions) · [Build it yourself](#build-it-yourself) · [Licence](#licence)
+[Questions](#questions) · [Build it yourself](#build-it-yourself) · [Contributing](#contributing) · [Licence](#licence)
 
 ## Install
 
@@ -330,6 +330,19 @@ cargo build --release
 `target\release\pixelperch.exe` is the app. Renamed to `PixelPerch-Setup.exe`
 it is the setup. How the code is put together and how releases are made is in
 [CLAUDE.md](CLAUDE.md), for people as well as for coding agents.
+
+## Contributing
+
+Want to help? Thank you! Here is how it works:
+
+1. Pick an [open issue](https://github.com/Rover1218/PixelPerch/issues), or
+   open one first if yours isn't there.
+2. Open a pull request that names it (`Fixes #123`). It gets checked, tested
+   and merged if all is well.
+3. **Keep it small: one fix or one feature per pull request**, not 10 or 15
+   issues together. Small ones are checked and merged much sooner.
+4. Fill in the pull request template and follow
+   [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 
