@@ -1425,6 +1425,46 @@ impl Drop for Host {
 mod tests {
     use super::*;
 
+    /// A preview dock goes from edge to edge in every shape (#108). A crash
+    /// ends the test run. Run: cargo test live_the_dock_changes_edges -- --ignored
+    #[test]
+    #[ignore = "shows docks on screen for a while"]
+    fn live_the_dock_changes_edges() {
+        use crate::config::BarEdge::{Bottom, Left, Right, Top};
+        use crate::config::BarShape;
+        use windows::Win32::UI::WindowsAndMessaging::{DispatchMessageW, MSG, PM_REMOVE, PeekMessageW, TranslateMessage};
+        let pump = |ms| {
+            let until = std::time::Instant::now() + std::time::Duration::from_millis(ms);
+            let mut m = MSG::default();
+            while std::time::Instant::now() < until {
+                while unsafe { PeekMessageW(&mut m, None, 0, 0, PM_REMOVE) }.as_bool() {
+                    unsafe {
+                        let _ = TranslateMessage(&m);
+                        DispatchMessageW(&m);
+                    }
+                }
+                std::thread::sleep(std::time::Duration::from_millis(5));
+            }
+        };
+        let _queue = crate::ui_thread().unwrap();
+        let dev = RenderDevice::new().unwrap();
+        let (tx, _rx) = EventSender::new(HWND::default());
+        let mut cfg = Config::default();
+        cfg.taskbar.preview = true;
+        for shape in [BarShape::Notch, BarShape::Island] {
+            for hide in [false, true] {
+                for (n, edge) in [Top, Bottom, Left, Top, Right, Top, Bottom].into_iter().enumerate() {
+                    cfg.taskbar = TaskbarCfg { shape, edge, autohide: hide, ..cfg.taskbar.clone() };
+                    sync(&cfg, &dev, &tx);
+                    // Also changed again before it has settled.
+                    pump(if n % 2 == 0 { 40 } else { 500 });
+                    assert!(HOST.with_borrow(|h| h.as_ref().is_some_and(|h| !h.bars.is_empty())), "{shape:?} {edge:?}");
+                }
+            }
+        }
+        shutdown();
+    }
+
     #[test]
     fn the_dock_timers_never_share_an_id() {
         let ids = [TIMER_CLOCK, TIMER_FADE, TIMER_EXPLORER, TIMER_LENS, TIMER_LOOK, TIMER_SPACE, TIMER_DEAD, TIMER_LANG, TIMER_NET, TIMER_LANG_WATCH, TIMER_NET_LIVE];
