@@ -16,7 +16,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     DeregisterShellHookWindow, EVENT_OBJECT_CLOAKED, EVENT_OBJECT_UNCLOAKED, EnumWindows, FindWindowExW, GA_ROOT,
     GW_OWNER, GWL_EXSTYLE, GetAncestor, GetClassNameW, GetForegroundWindow, GetPropW, GetWindow, GetWindowLongPtrW,
     GetWindowTextLengthW, GetWindowTextW, GetWindowThreadProcessId, IsWindowVisible, OBJID_WINDOW, PostMessageW,
-    IsIconic, RegisterShellHookWindow, RegisterWindowMessageW, SW_MINIMIZE, SW_RESTORE, SetForegroundWindow, ShowWindow,
+    IsIconic, IsZoomed, RegisterShellHookWindow, RegisterWindowMessageW, SW_MAXIMIZE, SW_MINIMIZE, SW_RESTORE, SetForegroundWindow, ShowWindow,
     GetWindowRect, SWP_NOACTIVATE, SWP_NOSIZE, SWP_NOZORDER, SetWindowPos, SwitchToThisWindow, WINEVENT_OUTOFCONTEXT, WINEVENT_SKIPOWNPROCESS, WM_CLOSE, WS_EX_APPWINDOW, WS_EX_NOACTIVATE,
     WS_EX_TOOLWINDOW,
 };
@@ -167,13 +167,32 @@ pub fn is_minimised(h: isize) -> bool {
     unsafe { IsIconic(HWND(h as *mut _)).as_bool() }
 }
 
-/// Brings a window forward, restoring it if minimised. The dock just took
+/// Where Windows puts minimised windows.
+const PARKED_AT: i32 = -32000;
+
+/// Whether a window is where the minimised ones are without being minimised:
+/// Visual Studio can end up there maximised, out of every screen (#131).
+fn is_parked(hwnd: HWND) -> bool {
+    let mut r = RECT::default();
+    unsafe { !IsIconic(hwnd).as_bool() && GetWindowRect(hwnd, &mut r).is_ok() && parked_at(r.left, r.top) }
+}
+
+fn parked_at(left: i32, top: i32) -> bool {
+    left <= PARKED_AT && top <= PARKED_AT
+}
+
+/// Brings a window forward, restoring it if minimised or left off-screen. The dock just took
 /// the user's click, so Windows lets us set the foreground.
 pub fn activate(h: isize) {
     let hwnd = HWND(h as *mut _);
     unsafe {
-        if IsIconic(hwnd).as_bool() {
+        let parked = is_parked(hwnd);
+        if IsIconic(hwnd).as_bool() || parked {
+            let maximised = parked && IsZoomed(hwnd).as_bool();
             let _ = ShowWindow(hwnd, SW_RESTORE);
+            if maximised {
+                let _ = ShowWindow(hwnd, SW_MAXIMIZE);
+            }
         }
         if SetForegroundWindow(hwnd).as_bool() {
             return;
@@ -333,6 +352,30 @@ pub fn stop(hwnd: HWND) {
 mod tests {
     use super::*;
     use crate::taskbar::tasks::TaskList;
+
+    #[test]
+    fn only_a_window_where_minimised_ones_go_is_parked() {
+        assert!(parked_at(-32000, -32000));
+        // Maximised on this screen, and on ones left of and above it.
+        assert!(!parked_at(-8, -8) && !parked_at(-1928, -56) && !parked_at(-32000, 0));
+    }
+
+    /// A maximised window of ours put off-screen comes back maximised.
+    #[test]
+    #[ignore = "opens a window for a moment"]
+    fn live_a_parked_window_comes_back() {
+        use windows::Win32::UI::WindowsAndMessaging::{CreateWindowExW, DestroyWindow, WINDOW_EX_STYLE, WS_MAXIMIZE, WS_OVERLAPPEDWINDOW, WS_VISIBLE};
+        unsafe {
+            let h = CreateWindowExW(WINDOW_EX_STYLE(0), w!("STATIC"), w!("PixelPerch test"), WS_OVERLAPPEDWINDOW | WS_VISIBLE | WS_MAXIMIZE, 100, 100, 400, 300, None, None, None, None).unwrap();
+            let _ = ShowWindow(h, SW_MAXIMIZE);
+            let _ = SetWindowPos(h, None, PARKED_AT, PARKED_AT, 160, 28, SWP_NOZORDER | SWP_NOACTIVATE);
+            assert!(is_parked(h) && IsZoomed(h).as_bool(), "set up as reported");
+            activate(h.0 as isize);
+            let (parked, zoomed) = (is_parked(h), IsZoomed(h).as_bool());
+            let _ = DestroyWindow(h);
+            assert!(!parked && zoomed, "parked {parked}, maximised {zoomed}");
+        }
+    }
 
     /// Live check on this PC (run with --ignored): counts only, never titles
     /// or program names.
