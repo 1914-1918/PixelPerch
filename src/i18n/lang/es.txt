@@ -232,6 +232,7 @@ Look for updates	Comprobar actualizaciones
 Looking outside…	Mirando fuera…
 Looking…	Buscando…
 Looking… Windows may ask for your location first	Buscando… Windows puede pedirte tu ubicación antes
+Lower shows more of what is behind the island and the dock	Más baja deja ver más lo que hay detrás de la isla y el dock
 Lyrics and colours while something plays	Letras y colores mientras suena algo
 Magnifier	Lupa
 Main screen	Pantalla principal
@@ -330,6 +331,7 @@ One moment	Un momento
 Only icons on the buttons	Solo iconos en los botones
 Only read: PixelPerch never changes your calendar.	Solo lectura: PixelPerch nunca cambia tu calendario.
 Only that screen's	Solo las de esa pantalla
+Opacity	Opacidad
 Open	Abrir
 Open Google Calendar's settings with the button below.	Abre la configuración de Google Calendar con el botón de abajo.
 Open Outlook's shared calendar settings with the button below.	Abre la configuración de calendarios compartidos de Outlook con el botón de abajo.
