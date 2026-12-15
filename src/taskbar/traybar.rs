@@ -17,6 +17,7 @@ use super::tray::parse::TrayId;
 use super::tray::settings::{self, IconSetting};
 use super::tray::{in_order, is_mic_sign, order_key, sign_page, split_icons};
 use super::{Host, clock, icons};
+use crate::config::BarMonitors;
 use crate::layout::RectI;
 use crate::log;
 use crate::render::image::icon_bitmap;
@@ -85,9 +86,7 @@ impl Host {
         let after: Vec<TrayId> = self.tray_view.shown.iter().map(|i| i.id).collect();
         if before != after {
             self.refresh_overflow();
-            if let Some(i) = self.tray_bar() {
-                self.redraw(i);
-            }
+            self.redraw_tray_bars();
         }
     }
 
@@ -139,29 +138,46 @@ impl Host {
         b
     }
 
-    /// The dock that carries the tray: the primary monitor's (as Windows').
-    pub(super) fn tray_bar(&self) -> Option<usize> {
+    /// The main dock: the primary monitor's (or the first when none is marked).
+    pub(super) fn main_bar(&self) -> Option<usize> {
         self.bars.iter().position(|b| b.monitor.primary).or((!self.bars.is_empty()).then_some(0))
     }
 
+    /// Whether dock `i` shows the tray icons and "^" button.
+    pub(super) fn bar_has_tray(&self, i: usize) -> bool {
+        bar_shows_tray(self.cfg.tray, self.main_bar(), i)
+    }
+
+    /// Redraws every dock that shows the tray.
+    pub(super) fn redraw_tray_bars(&mut self) {
+        for i in 0..self.bars.len() {
+            if self.bar_has_tray(i) {
+                self.redraw(i);
+            }
+        }
+    }
+
     /// What dock `i` shows of the tray: its icons' pictures, and the "^"
-    /// button (whether its flyout is open) when some are kept off it.
+    /// button (whether its flyout is open on this dock) when some are kept off it.
     pub(super) fn tray_scene(&mut self, i: usize) -> (Vec<Option<ID2D1Bitmap1>>, Option<bool>) {
-        if self.tray_bar() != Some(i) {
+        if !self.bar_has_tray(i) {
             return (Vec::new(), None);
         }
         let scale = self.bars[i].monitor.scale;
         let shown = self.tray_view.shown.clone();
         let cells = shown.iter().map(|ic| self.tray_bitmap(ic, scale)).collect();
-        let open = self.flyout.as_ref().is_some_and(|f| f.flyout.kind == FlyoutKind::TrayOverflow);
+        let open = self.flyout.as_ref().is_some_and(|f| f.flyout.kind == FlyoutKind::TrayOverflow && f.bar == i);
         (cells, (!self.tray_view.more.is_empty()).then_some(open))
     }
 
     /// Tells the receiver where the shown icons are, for apps that ask.
-    pub(super) fn publish_tray_rects(&self) {
+    /// When `bar` is given (e.g. a click or hover on another screen), its
+    /// rects are reported so apps open their popups on that screen.
+    pub(super) fn publish_tray_rects_for(&self, bar: Option<usize>) {
         let Some(t) = &self.tray else { return };
         let mut rects = Vec::new();
-        if let Some(i) = self.tray_bar() {
+        let target = bar.filter(|&i| i < self.bars.len() && self.bar_has_tray(i)).or_else(|| self.main_bar());
+        if let Some(i) = target {
             for (k, ic) in self.tray_view.shown.iter().enumerate() {
                 rects.extend(self.bars[i].part_on_screen(BarHit::Tray(k)).map(|r| (ic.id, r)));
             }
@@ -179,15 +195,15 @@ impl Host {
         t.set_rects(rects);
     }
 
-    /// A click on the dock's tray icon `k`.
-    pub(super) fn click_tray(&mut self, k: usize, msg: u32) {
+    /// A click on dock `i`'s tray icon `k`.
+    pub(super) fn click_tray(&mut self, i: usize, k: usize, msg: u32) {
         if let Some(icon) = self.tray_view.shown.get(k).cloned() {
-            self.tray_click(&icon, msg);
+            self.tray_click(i, &icon, msg);
         }
     }
 
-    /// Passes a button message on an icon to its app as Windows does.
-    fn tray_click(&mut self, icon: &Icon, msg: u32) {
+    /// Passes a button message on an icon on dock `i` to its app as Windows does.
+    fn tray_click(&mut self, i: usize, icon: &Icon, msg: u32) {
         let click = match msg {
             WM_LBUTTONDBLCLK => {
                 self.tray_view.swallow_up = true;
@@ -205,6 +221,7 @@ impl Host {
             }
             return;
         }
+        self.publish_tray_rects_for(Some(i));
         let silent = self.tray.as_ref().is_some_and(|t| t.is_silent(icon.id));
         if !post_click(icon, click, cursor()) {
             // Its app is gone without saying so.
@@ -213,17 +230,17 @@ impl Host {
             }
             self.on_tray_changed();
         } else if silent {
-            self.click_silent(icon, click);
+            self.click_silent(i, icon, click);
         }
     }
 
     /// A click whose app hasn't said where clicks go: it is asked once more,
     /// and meanwhile its program can be opened.
-    fn click_silent(&mut self, icon: &Icon, click: TrayClick) {
+    fn click_silent(&mut self, bar: usize, icon: &Icon, click: TrayClick) {
         if let Some(t) = &self.tray {
             t.ask_silent();
         }
-        let Some(i) = self.tray_bar() else { return };
+        let Some(i) = (bar < self.bars.len()).then_some(bar).or_else(|| self.main_bar()) else { return };
         if click == TrayClick::Right {
             let on_dock = self.tray_view.shown.iter().position(|s| s.id == icon.id);
             let anchor = self.bars[i].part_on_screen(on_dock.map_or(BarHit::Chevron, BarHit::Tray));
@@ -236,13 +253,15 @@ impl Host {
     /// "^": opens the flyout with the icons kept off the dock, or closes it.
     pub(super) fn toggle_overflow(&mut self, i: usize) {
         let kind = FlyoutKind::TrayOverflow;
-        if self.flyout.as_ref().is_some_and(|f| f.flyout.kind == kind) {
+        if let Some(f) = self.flyout.as_ref().filter(|f| f.flyout.kind == kind) {
+            let same = f.bar == i;
             self.close_flyout();
-            self.redraw(i);
-            return;
+            if same {
+                return;
+            }
         }
         self.sweep_tray();
-        let last = self.last_close.as_ref().map(|(k, t)| (k, *t));
+        let last = self.last_close.as_ref().filter(|(_, b, _)| *b == i).map(|(k, _, t)| (k, *t));
         if !flyout::should_reopen(last, &kind, super::buttons::now_ms()) || self.tray_view.more.is_empty() {
             return;
         }
@@ -257,6 +276,7 @@ impl Host {
                 open.flyout.show();
                 self.replace_flyout(open);
                 self.redraw(i);
+                self.publish_tray_rects_for(Some(i));
             }
             Err(e) => log::debug(&format!("taskbar tray flyout failed: {e}")),
         }
@@ -305,11 +325,12 @@ impl Host {
     /// A button message in the "^" flyout (client px).
     pub(super) fn overflow_click(&mut self, msg: u32, lp: windows::Win32::Foundation::LPARAM) {
         let Some(f) = self.flyout.as_ref() else { return };
+        let bar = f.bar;
         let (px, py) = point(lp);
         let (x, y) = f.flyout.to_dip(px, py);
         let cells = flyout::overflow_cells(f.tray.len());
         if let Some(icon) = flyout::menu_hit(&cells, x, y).and_then(|k| f.tray.get(k).cloned()) {
-            self.tray_click(&icon, msg);
+            self.tray_click(bar, &icon, msg);
         }
     }
 
@@ -341,10 +362,11 @@ impl Host {
             return;
         }
         let text = match part {
-            BarHit::Tray(k) => match self.tray_view.shown.get(k) {
+            BarHit::Tray(k) => match self.tray_view.shown.get(k).cloned() {
                 Some(ic) => {
-                    post_click(ic, TrayClick::Hover, cursor());
-                    ic.tip.clone()
+                    self.publish_tray_rects_for(Some(i));
+                    post_click(&ic, TrayClick::Hover, cursor());
+                    ic.tip
                 }
                 None => String::new(),
             },
@@ -389,6 +411,14 @@ fn sound_words(volume: Option<(f32, bool)>) -> String {
     }
 }
 
+/// Whether dock `i` shows the tray icons and "^" button.
+pub(super) fn bar_shows_tray(mode: BarMonitors, main: Option<usize>, i: usize) -> bool {
+    match mode {
+        BarMonitors::All => true,
+        BarMonitors::Primary => main == Some(i),
+    }
+}
+
 /// Whether Windows' own "microphone in use" icon leaves the dock's tray:
 /// when the dock's mic is off in Settings (no mic shows at all), or when
 /// the dock's own mic button already says it.
@@ -415,5 +445,17 @@ mod tests {
         assert!(hides_windows_mic(true, true));
         // On, but this PC has no mic button: Windows' sign stays.
         assert!(!hides_windows_mic(true, false));
+    }
+
+    #[test]
+    fn tray_shows_only_on_main_screen_or_on_every_screen() {
+        assert!(bar_shows_tray(BarMonitors::Primary, Some(0), 0));
+        assert!(!bar_shows_tray(BarMonitors::Primary, Some(0), 1));
+        assert!(bar_shows_tray(BarMonitors::Primary, Some(1), 1));
+        assert!(!bar_shows_tray(BarMonitors::Primary, Some(1), 0));
+        assert!(!bar_shows_tray(BarMonitors::Primary, None, 0));
+        assert!(bar_shows_tray(BarMonitors::All, Some(0), 0));
+        assert!(bar_shows_tray(BarMonitors::All, Some(0), 1));
+        assert!(bar_shows_tray(BarMonitors::All, Some(1), 0));
     }
 }

@@ -712,3 +712,4 @@ When a network connects or disconnects	Quando uma rede se conecta ou se desconec
 Bluetooth devices disconnecting	Dispositivos Bluetooth desconectando
 Frequent	Frequentes
 Pinned	Fixados
+Tray icons	Ícones da bandeja

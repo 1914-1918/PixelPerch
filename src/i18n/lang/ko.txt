@@ -712,3 +712,4 @@ When a network connects or disconnects	네트워크가 연결되거나 끊길 �
 Bluetooth devices disconnecting	Bluetooth 장치 연결 끊김
 Frequent	자주 사용
 Pinned	고정됨
+Tray icons	트레이 아이콘

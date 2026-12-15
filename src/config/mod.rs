@@ -390,7 +390,7 @@ impl Default for NotificationsCfg {
     }
 }
 
-/// Which monitors get a taskbar.
+/// Which monitors get a taskbar (or its tray icons).
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum BarMonitors {
@@ -543,6 +543,8 @@ pub struct TaskbarCfg {
     /// When it hides, with `autohide` on.
     pub hide: BarHide,
     pub apps: BarApps,
+    /// Which screens show the tray icons and "^" button (#112).
+    pub tray: BarMonitors,
     /// Unread notifications counted on the app icons.
     pub badges: bool,
     /// Icons grow under the pointer.
@@ -607,6 +609,7 @@ impl Default for TaskbarCfg {
             under: false,
             hide: BarHide::Maximized,
             apps: BarApps::All,
+            tray: BarMonitors::Primary,
             badges: true,
             zoom: true,
             speed: BarSpeed::Normal,
@@ -1054,6 +1057,13 @@ speed = \"quick\"
     fn the_tray_icon_shows_until_it_is_turned_off() {
         assert!(parse("").unwrap().general.show_tray_icon);
         assert!(!parse("[general]\nshow_tray_icon = false\n").unwrap().general.show_tray_icon);
+    }
+
+    #[test]
+    fn taskbar_tray_defaults_to_primary_and_parses_all() {
+        assert_eq!(parse("").unwrap().taskbar.tray, BarMonitors::Primary);
+        assert_eq!(parse("[taskbar]\ntray = \"all\"\n").unwrap().taskbar.tray, BarMonitors::All);
+        assert_eq!(parse("[taskbar]\ntray = \"primary\"\n").unwrap().taskbar.tray, BarMonitors::Primary);
     }
 
     #[test]
