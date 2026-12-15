@@ -14,6 +14,16 @@
 
 ### [⬇ Download PixelPerch-Setup.exe](https://github.com/Rover1218/PixelPerch/releases/latest/download/PixelPerch-Setup.exe)
 
+> **Free here on GitHub, forever.** The Microsoft Store version is changing to
+> a one-time price of **1.99 USD**. It is the same app with the same features
+> and the same updates. The price is for the convenience: Microsoft checks
+> and signs it, so Windows shows no warning, and the Store updates it for you.
+>
+> **Updates about once a week.** Open issues and pull requests are looked at
+> every 7 days, and if something needs fixing, a new version follows. The
+> [latest release](https://github.com/Rover1218/PixelPerch/releases/latest) is
+> always the main, stable one.
+
 ![The island opens with music, a reminder is typed, a file is dropped on the shelf, and the pointer goes along the dock](docs/pictures/film.webp)
 
 </div>
@@ -41,16 +51,16 @@ settings and more. If you like, it also replaces the taskbar with a glass dock.
 
 ## Install
 
-You need Windows 11. There are two ways, and both are free. Pick one, not both:
+You need Windows 11. There are two ways. Pick one, not both:
 only one copy runs at a time, and each has its own settings.
 
-### From the Microsoft Store
+### From the Microsoft Store (changing to 1.99 USD)
 
 Open [PixelPerch in the Microsoft Store](https://apps.microsoft.com/detail/9P2959VB9726)
 and click **Get** or **Install**. Windows shows no warning, and the Store keeps
 it up to date.
 
-### With the setup file
+### With the setup file (free)
 
 1. Download
    [PixelPerch-Setup.exe](https://github.com/Rover1218/PixelPerch/releases/latest/download/PixelPerch-Setup.exe)
@@ -226,6 +236,10 @@ Select a file in Explorer or on the desktop and press **Space**. The arrow keys
 go on to the next file; Space or Esc closes it.
 
 ## Updates
+
+A new version comes about once a week, when there is something to fix or add.
+It is the same for both; the Store's can be a few days later, because
+Microsoft checks each one first.
 
 **From the Microsoft Store:** the Store updates it.
 
