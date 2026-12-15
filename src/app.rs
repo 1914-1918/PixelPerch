@@ -89,6 +89,9 @@ const RECHECK_LOOKS: u32 = 6;
 const TIMER_KEYS: usize = 10;
 /// A second look at the work area: Windows can finish moving it a little later.
 const TIMER_AREA: usize = 13;
+/// Windows has changed its colours: a look at the accent once they have settled.
+const TIMER_ACCENT: usize = 15;
+const ACCENT_WAIT_MS: u32 = 300;
 /// A turn of the wheel is spread over frames, a frame every this long (ms).
 /// The timer runs only while a turn is still being given out.
 const TIMER_SCROLL: usize = 14;
@@ -1548,6 +1551,19 @@ impl App {
         crate::settings::window::reread();
     }
 
+    /// Windows' accent colour may have changed: the themes that follow it get
+    /// the new one, with no restart.
+    fn follow_windows_accent(&mut self) {
+        if !self.cfg.current.general.windows_accent || !config::accent::set(config::accent::read()) {
+            return;
+        }
+        if self.cfg.reload(&self.config_text).is_ok() {
+            self.apply_config();
+            self.redraw();
+        }
+        crate::settings::window::reread();
+    }
+
     /// Looks whether the island's colours still are the desktop's.
     fn look_at_wallpaper(&self, changed: bool) {
         if self.cfg.current.theme == config::WALLPAPER_THEME {
@@ -1905,6 +1921,17 @@ impl App {
             WM_SETTINGCHANGE => {
                 // Transparency effects switched on/off: glass or dense tint.
                 self.set_island_theme();
+                // The colours changed (the accent too): look again in a moment.
+                if colours_changed(lparam) {
+                    if self.cfg.current.general.windows_accent {
+                        unsafe {
+                            SetTimer(Some(self.hwnd()), TIMER_ACCENT, ACCENT_WAIT_MS, None);
+                        }
+                    } else {
+                        // Forgotten, so switching the option on later reads the new one.
+                        config::accent::set(None);
+                    }
+                }
                 if wparam.0 == SPI_SETDESKWALLPAPER.0 as usize {
                     self.look_at_wallpaper(true);
                 }
@@ -1996,6 +2023,13 @@ impl App {
                 unsafe {
                     SetTimer(Some(self.hwnd()), TIMER_CLIP, CLIP_SETTLE_MS, None);
                 }
+                Some(LRESULT(0))
+            }
+            WM_TIMER if wparam.0 == TIMER_ACCENT => {
+                unsafe {
+                    let _ = KillTimer(Some(self.hwnd()), TIMER_ACCENT);
+                }
+                self.follow_windows_accent();
                 Some(LRESULT(0))
             }
             WM_TIMER if wparam.0 == TIMER_SCROLL => {
@@ -2460,6 +2494,14 @@ fn open_settings_file() {
     unsafe {
         ShellExecuteW(None, w!("open"), &HSTRING::from(path.as_os_str()), None, None, SW_SHOWNORMAL);
     }
+}
+
+/// `WM_SETTINGCHANGE` says "ImmersiveColorSet" when Windows' colours change.
+fn colours_changed(lparam: LPARAM) -> bool {
+    if lparam.0 == 0 {
+        return false;
+    }
+    unsafe { windows::core::PCWSTR(lparam.0 as *const u16).to_string().is_ok_and(|s| s == "ImmersiveColorSet") }
 }
 
 /// Loads config at startup; on error returns defaults plus the error.
