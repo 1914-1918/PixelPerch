@@ -114,6 +114,14 @@ Every file starts with a `//!` comment saying what it is for. Read that first.
   front of ours (at sign-in, when everything starts at once); `held.rs` adopts
   them. An adopted icon doesn't say where its clicks go, so until its app has
   answered `ask_silent` it is "silent": a click opens its program instead.
+- **Space previews** (`preview/handler.rs`): pictures and text are drawn by
+  us; any other file goes to the preview handler Windows has for its kind
+  (the one Explorer's Alt+P pane uses), nothing named. Out of process only
+  (`CLSCTX_LOCAL_SERVER`, never loaded into ours), driven from a thread of its
+  own so a hung handler can't stop the island, and unloaded when the preview
+  closes. `cargo test live_preview_handlers -- --ignored --nocapture` opens a
+  file of each kind from Downloads, Documents… (`PREVIEW_ONLY=pdf`,
+  `PREVIEW_WAIT=15` for slow ones) and saves what was drawn in `.tmp/handlers`.
 - **Apps that leave the taskbar and come back** (`tray/host.rs`): an app that
   goes to the tray calls `ITaskbarList::DeleteTab`, and later `AddTab`. Windows
   finds the taskbar for that through the `TaskbandHWND` property of the first
