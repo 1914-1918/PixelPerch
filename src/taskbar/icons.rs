@@ -306,7 +306,13 @@ pub(super) fn hicon_bitmap(dev: &RenderDevice, icon: HICON, px: i32) -> Result<I
 /// Decodes an image file (`.png`, `.jpg`, etc.) into a `px`-square D2D bitmap.
 pub(super) fn image_file_bitmap(dev: &RenderDevice, path: &str, px: i32) -> Result<ID2D1Bitmap1> {
     let side = px.max(1) as u32;
-    let bytes = std::fs::read(path).map_err(|_| windows::core::Error::from_hresult(E_FAIL))?;
+    // An icon is small; anything larger isn't one and would hold up the menu.
+    const MOST: u64 = 4 << 20;
+    let fail = || windows::core::Error::from_hresult(E_FAIL);
+    if std::fs::metadata(path).map_err(|_| fail())?.len() > MOST {
+        return Err(fail());
+    }
+    let bytes = std::fs::read(path).map_err(|_| fail())?;
     let (w, h, buf) = crate::render::image::decode_pixels(&bytes, side)?;
     let wic: IWICImagingFactory = unsafe { CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER)? };
     let (w, h, buf) = resized(&wic, (w, h, buf), side)?;

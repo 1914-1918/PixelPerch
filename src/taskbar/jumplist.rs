@@ -4,13 +4,13 @@
 //! `.automaticDestinations-ms` (pinned items) on demand with size and time
 //! caps, launching items through their shell link or shell item.
 
-use std::collections::HashSet;
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use windows::Win32::Foundation::{ERROR_INSUFFICIENT_BUFFER, ERROR_SUCCESS, PROPERTYKEY};
 use windows::Win32::Graphics::Direct2D::ID2D1Bitmap1;
-use windows::Win32::Storage::FileSystem::FILE_FLAGS_AND_ATTRIBUTES;
+use windows::Win32::Storage::FileSystem::{FILE_FLAGS_AND_ATTRIBUTES, GetDriveTypeW};
 use windows::Win32::Storage::Packaging::Appx::{GetPackagePathByFullName, GetPackagesByPackageFamily};
 use windows::Win32::System::Com::StructuredStorage::{IStorage, PROPVARIANT, PropVariantToBoolean, StgOpenStorage};
 use windows::Win32::System::Com::{
@@ -383,6 +383,28 @@ pub fn is_raw_uri(s: &str) -> bool {
         && scheme.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'-' | b'.'))
 }
 
+/// The items listed so far, so one found in two places shows once.
+#[derive(Default)]
+struct Seen(HashMap<String, Vec<Option<String>>>);
+
+impl Seen {
+    /// Whether `it` isn't listed yet. Two files of the same name in different
+    /// folders are two items; where a file isn't known, its name decides.
+    fn is_new(&mut self, it: &JumpItem) -> bool {
+        let name = match &it.action {
+            JumpAction::Uwp { args, .. } if !args.is_empty() => format!("{}|{}", it.label.to_lowercase(), args.to_lowercase()),
+            _ => it.label.to_lowercase(),
+        };
+        let file = it.icon_target.as_ref().map(|t| t.to_lowercase());
+        let listed = self.0.entry(name).or_default();
+        if listed.iter().any(|l| l.is_none() || file.is_none() || *l == file) {
+            return false;
+        }
+        listed.push(file);
+        true
+    }
+}
+
 /// Combines parsed CustomDestinations categories and Recent/Pinned/Frequent items
 /// into the sections Windows shows (Pinned -> Custom/Known -> Tasks), reserving
 /// space for Tasks first so Recent/Frequent lists never crowd them out.
@@ -394,7 +416,7 @@ pub fn combine_sections(
     frequent: Vec<JumpItem>,
 ) -> JumpList {
     let mut sections: Vec<JumpSection> = Vec::new();
-    let mut seen: HashSet<String> = HashSet::new();
+    let mut seen = Seen::default();
 
     let mut non_task_cats: Vec<(String, Vec<JumpItem>, usize)> = Vec::new();
     let mut tasks_sections = Vec::new();
@@ -424,7 +446,7 @@ pub fn combine_sections(
         .sum();
     let non_task_budget = MAX_TOTAL_ITEMS.saturating_sub(task_count.min(MAX_TOTAL_ITEMS));
 
-    let push_section = |out: &mut Vec<JumpSection>, seen: &mut HashSet<String>, used: &mut usize, budget: usize, title: String, items: Vec<JumpItem>, limit: usize| {
+    let push_section = |out: &mut Vec<JumpSection>, seen: &mut Seen, used: &mut usize, budget: usize, title: String, items: Vec<JumpItem>, limit: usize| {
         if *used >= budget {
             return;
         }
@@ -436,11 +458,7 @@ pub fn combine_sections(
             if it.label.is_empty() {
                 continue;
             }
-            let key = match &it.action {
-                JumpAction::Uwp { args, .. } if !args.is_empty() => format!("{}|{}", it.label.to_lowercase(), args.to_lowercase()),
-                _ => it.label.to_lowercase(),
-            };
-            if seen.insert(key) {
+            if seen.is_new(&it) {
                 kept.push(it);
                 *used += 1;
             }
@@ -998,7 +1016,7 @@ pub fn resolve_ms_appdata(uri: &str, local_app_data: &str, family: &str) -> Opti
         _ => return None,
     };
     let clean_rel = percent_decode(rel).replace('/', "\\");
-    if clean_rel.is_empty() || clean_rel.contains("..") {
+    if !stays_inside(&clean_rel) {
         return None;
     }
     Some(PathBuf::from(local_app_data).join("Packages").join(family).join(folder).join(clean_rel))
@@ -1014,7 +1032,24 @@ pub fn ms_appx_rel(uri: &str) -> Option<String> {
         rest.split_once('/')?.1
     };
     let clean = percent_decode(rel.trim_start_matches('/')).replace('/', "\\");
-    (!clean.is_empty() && !clean.contains("..")).then_some(clean)
+    stays_inside(&clean).then_some(clean)
+}
+
+/// Whether `rel`, put after a folder, names something in that folder: joining
+/// a path with a drive or a leading `\` would replace the folder instead.
+fn stays_inside(rel: &str) -> bool {
+    !rel.is_empty() && !rel.contains("..") && !rel.contains(':') && !rel.starts_with('\\')
+}
+
+/// Whether `path` is on one of this PC's own drives. One on the network can
+/// take seconds to answer, and the dock would stand still meanwhile.
+fn on_this_pc(path: &str) -> bool {
+    let mut c = path.chars();
+    let (Some(d), Some(':')) = (c.next().filter(char::is_ascii_alphabetic), c.next()) else {
+        return !path.starts_with(['\\', '/']);
+    };
+    const DRIVE_REMOTE: u32 = 4;
+    unsafe { GetDriveTypeW(&HSTRING::from(format!("{d}:\\"))) != DRIVE_REMOTE }
 }
 
 /// Generates MRT scale/targetsize asset candidates for a package image path.
@@ -1224,6 +1259,10 @@ unsafe fn invoke_shell_link(bytes: &[u8]) -> bool {
 /// Loads a `px`-sized bitmap icon for a Jump List item, returning `None` if unavailable
 /// so the caller can fall back to the app's own icon instead of a blank page icon.
 pub fn load_item_icon(dev: &RenderDevice, item: &JumpItem, px: i32) -> Option<ID2D1Bitmap1> {
+    let icon_path = item.icon_location.as_ref().map(|(p, _)| p);
+    if icon_path.into_iter().chain(&item.icon_target).any(|p| !on_this_pc(p)) {
+        return None;
+    }
     if let Some((path, index)) = &item.icon_location {
         let ext = Path::new(path).extension().and_then(|e| e.to_str()).unwrap_or("");
         if matches!(ext.to_ascii_lowercase().as_str(), "png" | "jpg" | "jpeg" | "webp" | "bmp") {
@@ -1501,6 +1540,36 @@ mod tests {
     }
 
     #[test]
+    fn files_of_one_name_in_two_folders_are_both_listed() {
+        let file = |target: Option<&str>| JumpItem {
+            label: "index.html".into(),
+            icon_location: None,
+            icon_target: target.map(Into::into),
+            icon_pidl: None,
+            action: JumpAction::Pidl(vec![1]),
+        };
+        let recent = vec![file(Some("C:\\a\\index.html")), file(Some("C:\\b\\index.html")), file(Some("c:\\A\\index.html")), file(None)];
+        let list = combine_sections(Vec::new(), false, Vec::new(), recent, Vec::new());
+        assert_eq!(list.sections[0].items.len(), 2);
+    }
+
+    #[test]
+    fn a_package_path_never_leaves_its_folder() {
+        assert!(stays_inside("Assets\\logo.png"));
+        for bad in ["", "..\\x.png", "C:\\x.png", "\\\\host\\share\\x.png", "\\x.png"] {
+            assert!(!stays_inside(bad), "{bad}");
+        }
+        assert_eq!(ms_appx_rel("ms-appx:///C:/x.png"), None);
+        assert_eq!(resolve_ms_appdata("ms-appdata:///local///host/x.png", "C:\\L", "fam"), None);
+    }
+
+    #[test]
+    fn network_paths_are_not_waited_for() {
+        assert!(!on_this_pc("\\\\server\\share\\a.docx") && !on_this_pc("//server/a"));
+        assert!(on_this_pc("C:\\Windows\\explorer.exe") && on_this_pc("shell32.dll"));
+    }
+
+    #[test]
     fn custom_destinations_known_category_splices_and_deduplicates() {
         let custom = vec![
             CustomCategory::Known(KnownCategory::Recent),
@@ -1691,7 +1760,7 @@ mod tests {
         let custom_dir = recent.join("CustomDestinations");
         let auto_dir = recent.join("AutomaticDestinations");
 
-        let mut hashes: HashSet<String> = HashSet::new();
+        let mut hashes = std::collections::HashSet::<String>::new();
         for (dir, ext) in [(&custom_dir, ".customDestinations-ms"), (&auto_dir, ".automaticDestinations-ms")] {
             if let Ok(entries) = std::fs::read_dir(dir) {
                 for e in entries.flatten() {

@@ -553,8 +553,9 @@ impl Host {
     pub(super) fn task_menu(&mut self, i: usize, g: usize) {
         let Some(group) = self.bar_groups(i).get(g).cloned() else { return };
         let key = group.key.clone();
-        let deadline = std::time::Instant::now() + jumplist::LOAD_BUDGET;
         let jl = jumplist::load_for_group(self.first_window(&group), self.pin_entry(&group).as_deref());
+        // The icons have their own time: a slow list doesn't take it.
+        let deadline = std::time::Instant::now() + jumplist::LOAD_BUDGET;
         let anchor = self.bars[i].part_on_screen(BarHit::Task(g));
         let base_lines = task_lines(group.pin.is_some(), group.windows.len(), windows_offers_end_task());
         let fixed_items = 1 + base_lines.len();
