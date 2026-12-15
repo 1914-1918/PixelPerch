@@ -70,18 +70,33 @@ fn same(a: &str, b: &str) -> bool {
     !a.is_empty() && a.to_lowercase() == b.to_lowercase()
 }
 
+/// The pin a window goes under: the one with its own app id, else the first
+/// of its program. Two profiles of a browser share the program.
+fn pin_of(w: &TaskWindow, pins: &[PinKeys]) -> Option<usize> {
+    let by_id = |p: &PinKeys| matches!((p.aumid.as_deref(), w.aumid.as_deref()), (Some(a), Some(b)) if same(a, b));
+    pins.iter().position(by_id).or_else(|| pins.iter().position(|p| matches_pin(w, p)))
+}
+
 pub fn matches_pin(w: &TaskWindow, p: &PinKeys) -> bool {
     let by_id = matches!((p.aumid.as_deref(), w.aumid.as_deref()), (Some(a), Some(b)) if same(a, b));
     // A browser's installed web app runs from the browser's program but is
     // an app of its own (#54): only its id joins it to a pin.
     let web_app = w.aumid.as_deref().is_some_and(is_web_app);
-    by_id || (!web_app && p.exe.as_deref().is_some_and(|e| same_program(e, &w.exe)))
+    // A pin of one browser profile isn't another profile's (#128).
+    let other_profile = p.aumid.as_deref().is_some_and(is_profile) && w.aumid.is_some();
+    by_id || (!web_app && !other_profile && p.exe.as_deref().is_some_and(|e| same_program(e, &w.exe)))
 }
 
 /// A website installed as an app from Chrome, Edge or another Chromium
 /// browser: its id is the browser's with `_crx_` and the app's own id.
 pub fn is_web_app(aumid: &str) -> bool {
     aumid.contains("_crx_")
+}
+
+/// The id of one profile of a Chromium browser, other than its first: the
+/// browser's, then `.UserData.` and the profile's name.
+fn is_profile(aumid: &str) -> bool {
+    aumid.contains(".UserData.")
 }
 
 /// `<root>\app-<version>\<name>`, lowercased: an app that updates itself
@@ -289,7 +304,7 @@ impl TaskList {
             .map(|(i, p)| Group { key: pin_key(i, p), pin: Some(i), windows: Vec::new(), flashing: false })
             .collect();
         for w in &self.windows {
-            if let Some(i) = self.pins.iter().position(|p| matches_pin(w, p)) {
+            if let Some(i) = pin_of(w, &self.pins) {
                 groups[i].windows.push(w.hwnd);
                 continue;
             }
@@ -433,6 +448,26 @@ mod tests {
         assert!(!matches_pin(&w(3, edge, Some("MSEdge._crx_abcdefghijklmnop")), &pin_exe(edge)));
         assert!(matches_pin(&w(4, edge, None), &pin_exe(edge)));
         assert!(is_web_app("Chrome._crx_abc") && !is_web_app("Chrome"));
+    }
+
+    #[test]
+    fn each_pinned_browser_profile_has_its_own_windows() {
+        let edge = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe";
+        let pin = |id: &str| PinKeys { aumid: Some(id.into()), exe: Some(edge.into()) };
+        let (main, work, home) = ("MSEdge", "MSEdge.UserData.Profile1", "MSEdge.UserData.Profile2");
+        let windows = |pins: Vec<PinKeys>| {
+            let mut t = TaskList::new();
+            t.set_pins(pins);
+            t.upsert(w(1, edge, Some(work)));
+            t.upsert(w(2, edge, Some(main)));
+            t.upsert(w(3, edge, Some(home)));
+            t.groups().iter().map(|g| (g.pin.is_some(), g.windows.clone())).collect::<Vec<_>>()
+        };
+        assert_eq!(windows(vec![pin(main), pin(work), pin(home)]), [(true, vec![2]), (true, vec![1]), (true, vec![3])]);
+        // One profile pinned: the others aren't its windows.
+        assert_eq!(windows(vec![pin(work)]), [(true, vec![1]), (false, vec![2]), (false, vec![3])]);
+        // Only the browser pinned: it takes them all, as before.
+        assert_eq!(windows(vec![pin(main)]), [(true, vec![1, 2, 3])]);
     }
 
     fn keys(t: &TaskList) -> Vec<String> {
