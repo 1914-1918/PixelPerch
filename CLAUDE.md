@@ -108,6 +108,15 @@ Every file starts with a `//!` comment saying what it is for. Read that first.
   (`general.show_tray_icon`, on by default; its menu stays while shown). It
   is visible whenever the dock is off, whatever the switch says: then it is
   the only way to Settings and Quit.
+- **Jump Lists** (`jumplist.rs`): read on demand when an app is right-clicked,
+  capped in file size (2 MB) and time (120 ms). Recent and Frequent items come
+  from `IApplicationDocumentLists` where Windows provides them; tasks, custom
+  categories and pinned items come from `.customDestinations-ms` and
+  `.automaticDestinations-ms`. Items launch through their shell link, PIDL or
+  activation manager, never raw command lines, and any missing or malformed file
+  is skipped so the rest of the menu stays usable. Tall menus drop lines from
+  the longest non-Tasks list first (Tasks last) to fit the screen
+  (`flyout::fit_jump_sections`).
 - **Tray icons** (`tray/`): our own `Shell_TrayWnd` window gets them first and
   passes everything on to Windows' taskbar. Icons of programs run as
   administrator never reach us, nor do those added while Windows' taskbar is in

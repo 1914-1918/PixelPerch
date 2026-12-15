@@ -24,6 +24,7 @@ pub mod flyout;
 pub mod geometry;
 pub mod hide;
 pub mod icons;
+pub mod jumplist;
 pub mod layout;
 pub mod lang;
 pub mod lens;
