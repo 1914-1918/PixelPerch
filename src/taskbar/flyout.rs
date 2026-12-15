@@ -138,6 +138,44 @@ pub fn menu_hit_kinds(rows: &[RectF], kinds: &[MenuRowKind], x: f32, y: f32) -> 
         .position(|(r, k)| *k == MenuRowKind::Item && r.contains(x, y))
 }
 
+/// Maximum menu height in DIP between `anchor` and the screen's `monitor` edge
+/// along `side`, keeping a `GAP` on both ends.
+pub fn menu_max_height(anchor: RectI, monitor: RectI, scale: f32, side: Side) -> f32 {
+    let px = match side {
+        Side::Bottom => anchor.top - monitor.top,
+        Side::Top => monitor.bottom - anchor.bottom,
+        Side::Left | Side::Right => monitor.bottom - monitor.top,
+    };
+    (px as f32 / scale - 2.0 * GAP).max(0.0)
+}
+
+/// Trims Jump List `sections` (`(item_count, is_tasks)`) so the menu fits
+/// within `max_h` DIP alongside `fixed_items`. Drops lines from the longest
+/// non-Tasks section first, dropping Tasks only when nothing else remains.
+pub fn fit_jump_sections(sections: &[(usize, bool)], fixed_items: usize, max_h: f32) -> Vec<usize> {
+    let mut keep: Vec<usize> = sections.iter().map(|s| s.0).collect();
+    let total_h = |k: &[usize]| -> f32 {
+        let non_empty = k.iter().filter(|n| **n > 0).count();
+        let jump_items: usize = k.iter().sum();
+        let jump_h = if non_empty > 0 {
+            non_empty as f32 * (MENU_HEADER_H + MENU_SEP_H) + jump_items as f32 * MENU_ROW_H
+        } else {
+            0.0
+        };
+        2.0 * PAD + fixed_items as f32 * MENU_ROW_H + jump_h
+    };
+    while total_h(&keep) > max_h {
+        let longest = |tasks: bool| {
+            (0..keep.len())
+                .filter(|&i| sections[i].1 == tasks && keep[i] > 0)
+                .max_by_key(|&i| (keep[i], i))
+        };
+        let Some(i) = longest(false).or_else(|| longest(true)) else { break };
+        keep[i] -= 1;
+    }
+    keep
+}
+
 /// The tray icons kept off the dock: a grid of square cells.
 pub const OVERFLOW_COLS: usize = 5;
 pub const OVERFLOW_CELL: f32 = 36.0;
@@ -388,6 +426,28 @@ mod tests {
         assert_eq!(menu_hit_kinds(&rows, &kinds, 20.0, 42.0), Some(1));
         assert_eq!(menu_hit_kinds(&rows, &kinds, 20.0, 68.0), None, "separator ignored");
         assert_eq!(menu_hit_kinds(&rows, &kinds, 20.0, 82.0), Some(3));
+    }
+
+    #[test]
+    fn menu_max_height_respects_anchor_edge_and_scale() {
+        let screen = RectI { left: 0, top: 0, right: 1920, bottom: 1080 };
+        let bottom = RectI { left: 900, top: 1032, right: 948, bottom: 1080 };
+        assert_eq!(menu_max_height(bottom, screen, 1.0, Side::Bottom), 1016.0);
+        assert_eq!(menu_max_height(bottom, screen, 1.5, Side::Bottom), 672.0);
+        let top = RectI { left: 900, top: 0, right: 948, bottom: 48 };
+        assert_eq!(menu_max_height(top, screen, 1.0, Side::Top), 1016.0);
+    }
+
+    #[test]
+    fn fit_jump_sections_drops_longest_non_tasks_first_and_tasks_last() {
+        let sections = [(5, false), (5, false), (2, true)];
+        // Full height: 12 + 3*32 + 3*(26+9) + 12*32 = 12 + 96 + 105 + 384 = 597
+        assert_eq!(fit_jump_sections(&sections, 3, 600.0), vec![5, 5, 2], "fits");
+        assert_eq!(fit_jump_sections(&sections, 3, 505.0), vec![4, 3, 2], "lower longest non-tasks trimmed first");
+        // With 1 section (Tasks=2) + 3 fixed: 12 + 96 + 35 + 64 = 207
+        assert_eq!(fit_jump_sections(&sections, 3, 210.0), vec![0, 0, 2], "tasks kept until last");
+        assert_eq!(fit_jump_sections(&sections, 3, 180.0), vec![0, 0, 1], "tasks trimmed if still too tall");
+        assert_eq!(fit_jump_sections(&sections, 3, 100.0), vec![0, 0, 0], "all trimmed on tiny space");
     }
 
     #[test]

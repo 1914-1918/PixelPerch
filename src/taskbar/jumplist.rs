@@ -122,7 +122,8 @@ pub struct DestEntry {
 }
 
 /// Windows' AppID CRC-64 hash: reflected polynomial `0x92C64265D32139A4`,
-/// initialised to `u64::MAX`, no final XOR, over uppercase UTF-16LE bytes.
+/// initialised to `u64::MAX`, no final XOR, over uppercase UTF-16LE bytes,
+/// formatted in hex without leading zeros.
 pub fn appid_hash(app_id: &str) -> String {
     let mut crc = u64::MAX;
     for unit in app_id.to_uppercase().encode_utf16() {
@@ -133,7 +134,7 @@ pub fn appid_hash(app_id: &str) -> String {
             }
         }
     }
-    format!("{crc:016x}")
+    format!("{crc:x}")
 }
 
 /// Replaces the longest matching known-folder prefix in `exe` with `{GUID}`.
@@ -301,7 +302,6 @@ pub fn parse_dest_list(bytes: &[u8]) -> Option<Vec<DestEntry>> {
     let mut pos = 32usize;
     let mut out = Vec::with_capacity(count.min(256));
     let prefix = if version <= 1 { 112usize } else { 128usize };
-    let tail = if version <= 1 { 0usize } else { 4usize };
     for _ in 0..count {
         if pos + prefix + 2 > bytes.len() {
             break;
@@ -314,7 +314,17 @@ pub fn parse_dest_list(bytes: &[u8]) -> Option<Vec<DestEntry>> {
         let chars = read_u16(bytes, pos + prefix)? as usize;
         let str_start = pos + prefix + 2;
         let str_end = str_start.checked_add(chars.checked_mul(2)?)?;
-        let next = str_end.checked_add(tail)?;
+        let next = if version <= 1 {
+            str_end
+        } else {
+            let Some(extra) = read_u32(bytes, str_end).map(|n| n as usize) else {
+                break;
+            };
+            let Some(end) = str_end.checked_add(4).and_then(|n| n.checked_add(extra)) else {
+                break;
+            };
+            end
+        };
         if next > bytes.len() {
             break;
         }
@@ -1355,6 +1365,10 @@ mod tests {
         assert_eq!(appid_hash("microsoft.windows.explorer"), "f01b4d95cf55d32a");
         assert_eq!(appid_hash("Chrome"), "5d696d521de238c3");
         assert_eq!(appid_hash("308046B0AF4A39CB"), "6824f4a902c78fbd");
+        // Windows omits leading zeros in Jump List filenames when the top nibble is 0.
+        let short = (0..1000).map(|n| format!("app{n}")).find(|s| appid_hash(s).len() < 16).expect("has <16 hex hash");
+        let h = appid_hash(&short);
+        assert!(h.len() < 16 && !h.starts_with('0'), "unexpected hash: {h}");
     }
 
     #[test]
@@ -1433,6 +1447,38 @@ mod tests {
         assert_eq!(frequent[0].entry_id, 0x10);
 
         assert!(parse_dest_list(&[1, 2, 3]).is_none());
+    }
+
+    #[test]
+    fn dest_list_v3_skips_extra_property_block_for_web_documents() {
+        let mut buf = Vec::new();
+        buf.extend_from_slice(&6u32.to_le_bytes());
+        buf.extend_from_slice(&2u32.to_le_bytes());
+        buf.extend_from_slice(&0u32.to_le_bytes());
+        buf.extend_from_slice(&[0u8; 20]);
+
+        let push_entry = |out: &mut Vec<u8>, id: u64, name: &str, extra_len: u32| {
+            let start = out.len();
+            out.resize(start + 130, 0);
+            out[start + 88..start + 96].copy_from_slice(&id.to_le_bytes());
+            out[start + 108..start + 112].copy_from_slice(&(-1i32).to_le_bytes());
+            let units: Vec<u16> = name.encode_utf16().collect();
+            out[start + 128..start + 130].copy_from_slice(&(units.len() as u16).to_le_bytes());
+            for u in units {
+                out.extend_from_slice(&u.to_le_bytes());
+            }
+            out.extend_from_slice(&extra_len.to_le_bytes());
+            out.resize(out.len() + extra_len as usize, 0xAB);
+        };
+
+        push_entry(&mut buf, 0x11, "https://contoso.sharepoint.com/doc.docx", 24);
+        push_entry(&mut buf, 0x22, r"C:\Docs\after.docx", 0);
+
+        let parsed = parse_dest_list(&buf).expect("valid dest list with extra property block");
+        assert_eq!(parsed.len(), 2);
+        assert_eq!(parsed[0].entry_id, 0x11);
+        assert_eq!(parsed[1].entry_id, 0x22);
+        assert_eq!(parsed[1].label, r"C:\Docs\after.docx");
     }
 
     #[test]

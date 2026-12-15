@@ -555,12 +555,34 @@ impl Host {
         let key = group.key.clone();
         let deadline = std::time::Instant::now() + jumplist::LOAD_BUDGET;
         let jl = jumplist::load_for_group(self.first_window(&group), self.pin_entry(&group).as_deref());
-        let has_jump = !jl.sections.is_empty();
+        let anchor = self.bars[i].part_on_screen(BarHit::Task(g));
+        let base_lines = task_lines(group.pin.is_some(), group.windows.len(), windows_offers_end_task());
+        let fixed_items = 1 + base_lines.len();
+        let section_meta: Vec<(usize, bool)> = jl.sections.iter().map(|s| (s.items.len(), s.title == "Tasks")).collect();
+        let keep = if let Some(a) = anchor {
+            let max_h = flyout::menu_max_height(a, self.bars[i].monitor.rect, self.bars[i].monitor.scale, self.bars[i].side);
+            flyout::fit_jump_sections(&section_meta, fixed_items, max_h)
+        } else {
+            section_meta.iter().map(|s| s.0).collect()
+        };
+        let fitted: Vec<_> = jl
+            .sections
+            .into_iter()
+            .zip(keep)
+            .filter_map(|(mut s, k)| {
+                if k == 0 {
+                    return None;
+                }
+                s.items.truncate(k);
+                Some(s)
+            })
+            .collect();
+        let has_jump = !fitted.is_empty();
         let icon_px = icons::native_icon_px(MENU_ICON, self.bars[i].monitor.scale);
         let app_icon = self.icons.get(&self.dev, &group.key, &self.icon_sources(&group), icon_px);
 
         let mut items = Vec::new();
-        for (idx, section) in jl.sections.into_iter().enumerate() {
+        for (idx, section) in fitted.into_iter().enumerate() {
             if idx > 0 {
                 items.push(MenuItem::separator());
             }
@@ -578,7 +600,7 @@ impl Host {
             items.push(MenuItem::separator());
         }
         items.push(MenuItem::item(self.app_menu_name(&group), None, app_icon, false, MenuCmd::Launch(key.clone())));
-        for l in task_lines(group.pin.is_some(), group.windows.len(), windows_offers_end_task()) {
+        for l in base_lines {
             let cmd = match l {
                 TaskLine::Pin | TaskLine::Unpin => MenuCmd::TogglePin(key.clone()),
                 TaskLine::CloseOne | TaskLine::CloseAll => MenuCmd::CloseAll(key.clone()),
@@ -587,7 +609,6 @@ impl Host {
             items.push(MenuItem::item(tr(l.label()).to_string(), Some(l.glyph()), None, false, cmd));
         }
 
-        let anchor = self.bars[i].part_on_screen(BarHit::Task(g));
         let width = if has_jump { flyout::MENU_TASK_W } else { flyout::MENU_W };
         self.toggle_menu(i, MenuOf::Task(key), items, anchor, width);
     }
