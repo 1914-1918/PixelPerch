@@ -276,6 +276,8 @@ struct Host {
     battery: Option<(u8, bool)>,
     /// Windows' quick settings had focus as the battery was pressed.
     quick_was_open: bool,
+    /// Whether Windows' Search was open when its button was pressed.
+    search_was_open: bool,
     /// The network as its button last showed it.
     net: Net,
     /// The network's speed, while its popup shows.
@@ -530,6 +532,7 @@ impl Host {
             lang: shown_lang(cfg.taskbar.language),
             battery: crate::controls::system::battery(),
             quick_was_open: false,
+            search_was_open: false,
             net: net::link(),
             speed: None,
             live: None,
@@ -1241,6 +1244,7 @@ impl Host {
             WM_LBUTTONDOWN => {
                 let (x, y) = point(lp);
                 self.quick_was_open = matches!(self.bars[i].hit(x, y), Some(BarHit::Battery | BarHit::Quick | BarHit::Sound)) && quick::is_open();
+                self.search_was_open = self.bars[i].hit(x, y) == Some(BarHit::Search) && winwatch::search_is_open();
                 self.on_press(i, x, y);
             }
             WM_MOUSEMOVE => {
@@ -1277,6 +1281,7 @@ impl Host {
                     Some(BarHit::More) => self.more_menu(i),
                     Some(BarHit::Lang) => self.lang_menu(i),
                     Some(BarHit::Net) => self.toggle_speed(i),
+                    Some(BarHit::Search) if self.search_was_open => winwatch::close_search(),
                     Some(h) => click(h, &self.tx, self.cfg.battery, self.quick_was_open),
                     None => {}
                 }

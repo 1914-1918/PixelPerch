@@ -250,6 +250,18 @@ pub fn open_search() {
     crate::controls::system::send_keys(&[VK_LWIN.0, u16::from(b'S')]);
 }
 
+pub fn search_is_open() -> bool {
+    shell_panel_in_front() == Some(ShellPanel::Search)
+}
+
+/// Closes Search, if the press on its button hasn't already (#132). Escape
+/// goes to it alone: nothing else is in front.
+pub fn close_search() {
+    if search_is_open() {
+        crate::controls::system::send_keys(&[VK_ESCAPE.0]);
+    }
+}
+
 /// Moves Search, when it is in front, to `spot` (its new top-left, physical
 /// px). Windows keeps it there the next times it opens.
 pub fn move_search(spot: impl FnOnce(RectI) -> Option<(i32, i32)>) {
