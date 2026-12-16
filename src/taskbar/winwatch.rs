@@ -198,6 +198,8 @@ pub fn activate(h: isize) {
             }
         }
         if SetForegroundWindow(hwnd).as_bool() {
+            // ShowWindow does nothing to the windows of a program run as
+            // administrator: it would be in front, and still minimised.
             if IsIconic(hwnd).as_bool() {
                 SwitchToThisWindow(hwnd, true);
             }
