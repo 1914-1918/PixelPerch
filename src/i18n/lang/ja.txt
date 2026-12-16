@@ -332,6 +332,7 @@ On the island, 10 minutes before each one starts	各予定の 10 分前にアイ
 On the left, under “Settings for my calendars”, pick a calendar.	左側の「マイカレンダーの設定」でカレンダーを選びます。
 One moment	お待ちください
 Only icons on the buttons	ボタンにはアイコンのみ
+Only open apps	開いているアプリのみ
 Only read: PixelPerch never changes your calendar.	読み取りのみ：PixelPerch がカレンダーを変更することはありません。
 Only that screen's	その画面のアプリのみ
 Opacity	不透明度
@@ -699,6 +700,7 @@ Looking for apps on this PC…	この PC のアプリを探しています…
 No AI apps found on this PC.	この PC に AI アプリは見つかりませんでした。
 Nothing to do	やることはありません
 Or copy a website's link or a program's path, then press Paste link.	または Web サイトのリンクかプログラムのパスをコピーして「リンクを貼り付け」を押してください。
+Other screen	別の画面
 Player to follow	優先するプレーヤー
 The AI tab is full: hide one to add another.	AI タブがいっぱいです。追加するには、別のアシスタントを非表示にしてください。
 The clipboard has no link or program path.	クリップボードにリンクやプログラムのパスがありません。

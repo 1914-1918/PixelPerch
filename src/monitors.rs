@@ -87,6 +87,7 @@ pub fn pick_monitor<'a>(
         FollowMode::Follow => by_id(cursor_monitor),
         FollowMode::Fixed => by_id(fixed),
         FollowMode::Primary => None,
+        FollowMode::Other => monitors.iter().find(|m| !m.primary),
     };
     preferred
         .or_else(|| monitors.iter().find(|m| m.primary))
@@ -169,6 +170,14 @@ mod tests {
     fn pick_monitor_primary_ignores_cursor() {
         let m = mons();
         assert_eq!(pick_monitor(FollowMode::Primary, None, Some(r"\.\DISPLAY2"), &m).unwrap().id, r"\.\DISPLAY1");
+    }
+
+    #[test]
+    fn pick_monitor_other_is_not_the_main_one_while_there_is_another() {
+        let m = mons();
+        assert_eq!(pick_monitor(FollowMode::Other, None, Some(r"\.\DISPLAY1"), &m).unwrap().id, r"\.\DISPLAY2");
+        let alone = vec![m[0].clone()];
+        assert_eq!(pick_monitor(FollowMode::Other, None, None, &alone).unwrap().id, r"\.\DISPLAY1");
     }
 
     #[test]

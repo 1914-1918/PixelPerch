@@ -332,6 +332,7 @@ On the island, 10 minutes before each one starts	आइलैंड पर, ह�
 On the left, under “Settings for my calendars”, pick a calendar.	बाईं ओर, “Settings for my calendars” के नीचे एक कैलेंडर चुनें।
 One moment	एक क्षण
 Only icons on the buttons	बटनों पर केवल आइकन
+Only open apps	केवल खुले ऐप
 Only read: PixelPerch never changes your calendar.	केवल पढ़ता है: PixelPerch आपका कैलेंडर कभी नहीं बदलता।
 Only that screen's	केवल उस स्क्रीन के
 Opacity	अपारदर्शिता
@@ -699,6 +700,7 @@ Looking for apps on this PC…	इस पीसी पर ऐप खोजे �
 No AI apps found on this PC.	इस पीसी पर कोई AI ऐप नहीं मिला।
 Nothing to do	कोई कार्य नहीं
 Or copy a website's link or a program's path, then press Paste link.	या किसी वेबसाइट का लिंक या किसी प्रोग्राम का पाथ कॉपी करें, फिर लिंक पेस्ट करें दबाएँ।
+Other screen	दूसरी स्क्रीन
 Player to follow	पसंदीदा प्लेयर
 The AI tab is full: hide one to add another.	AI टैब भरा हुआ है। नया असिस्टेंट जोड़ने के लिए पहले किसी असिस्टेंट को छिपाएँ।
 The clipboard has no link or program path.	क्लिपबोर्ड में कोई लिंक या प्रोग्राम पाथ नहीं है।

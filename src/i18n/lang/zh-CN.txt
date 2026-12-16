@@ -332,6 +332,7 @@ On the island, 10 minutes before each one starts	在每个日程开始前 10 分
 On the left, under “Settings for my calendars”, pick a calendar.	在左侧“我的日历的设置”下，选择一个日历。
 One moment	请稍候
 Only icons on the buttons	按钮上仅显示图标
+Only open apps	仅已打开的应用
 Only read: PixelPerch never changes your calendar.	只读：PixelPerch 绝不会更改你的日历。
 Only that screen's	仅该屏幕上的
 Opacity	不透明度
@@ -699,6 +700,7 @@ Looking for apps on this PC…	正在查找此电脑上的应用…
 No AI apps found on this PC.	此电脑上未找到 AI 应用。
 Nothing to do	没有待办
 Or copy a website's link or a program's path, then press Paste link.	或复制网站链接或程序路径，然后按“粘贴链接”。
+Other screen	其他屏幕
 Player to follow	优先显示的播放器
 The AI tab is full: hide one to add another.	AI 标签页已满。请先隐藏一个助手，再添加新助手。
 The clipboard has no link or program path.	剪贴板中没有链接或程序路径。

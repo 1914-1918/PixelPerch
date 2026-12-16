@@ -51,6 +51,8 @@ pub enum FollowMode {
     #[default]
     Follow,
     Primary,
+    /// The first screen that isn't the main one.
+    Other,
     Fixed,
 }
 
@@ -589,6 +591,8 @@ pub enum BarApps {
     All,
     /// Only those with a window on that screen (and the pinned ones).
     Screen,
+    /// Only those with a window on that screen, pinned or not.
+    Open,
 }
 
 /// How the dock meets its screen edge.

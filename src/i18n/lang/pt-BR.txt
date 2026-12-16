@@ -332,6 +332,7 @@ On the island, 10 minutes before each one starts	Na ilha, 10 minutos antes de ca
 On the left, under “Settings for my calendars”, pick a calendar.	À esquerda, em “Configurações das minhas agendas”, escolha uma agenda.
 One moment	Um momento
 Only icons on the buttons	Apenas ícones nos botões
+Only open apps	Só os abertos
 Only read: PixelPerch never changes your calendar.	Somente leitura: o PixelPerch nunca altera seu calendário.
 Only that screen's	Só os daquela tela
 Opacity	Opacidade
@@ -699,6 +700,7 @@ Looking for apps on this PC…	Procurando apps neste PC…
 No AI apps found on this PC.	Nenhum app de IA encontrado neste PC.
 Nothing to do	Nada a fazer
 Or copy a website's link or a program's path, then press Paste link.	Ou copie o link de um site ou o caminho de um programa e pressione Colar link.
+Other screen	Outra tela
 Player to follow	Player preferido
 The AI tab is full: hide one to add another.	A guia IA está cheia. Oculte um assistente para adicionar outro.
 The clipboard has no link or program path.	A área de transferência não tem um link nem caminho de programa.

@@ -371,6 +371,7 @@ On the island, 10 minutes before each one starts
 On the left, under “Settings for my calendars”, pick a calendar.
 One moment
 Only icons on the buttons
+Only open apps
 Only read: PixelPerch never changes your calendar.
 Only that screen's
 Opacity
@@ -390,6 +391,7 @@ Open {}
 Opens Windows' search
 Opens the Search tab from any app
 Or copy a website's link or a program's path, then press Paste link.
+Other screen
 Over maximised windows
 PC screen only
 Paired

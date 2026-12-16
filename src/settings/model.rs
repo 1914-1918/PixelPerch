@@ -154,9 +154,10 @@ pub fn pages() -> Vec<Page> {
                     Control::Choice {
                         table: "general",
                         key: "follow",
-                        options: &[("follow", k!("Follow mouse")), ("primary", k!("Main screen"))],
+                        options: &[("follow", k!("Follow mouse")), ("primary", k!("Main screen")), ("other", k!("Other screen"))],
                         get: |c| match c.general.follow {
                             FollowMode::Primary => "primary",
+                            FollowMode::Other => "other",
                             _ => "follow",
                         },
                     },
@@ -394,10 +395,11 @@ pub fn pages() -> Vec<Page> {
                     Control::Choice {
                         table: "taskbar",
                         key: "apps",
-                        options: &[("all", k!("All apps")), ("screen", k!("Only that screen's"))],
+                        options: &[("all", k!("All apps")), ("screen", k!("Only that screen's")), ("open", k!("Only open apps"))],
                         get: |c| match c.taskbar.apps {
                             BarApps::All => "all",
                             BarApps::Screen => "screen",
+                            BarApps::Open => "open",
                         },
                     },
                 ),

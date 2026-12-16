@@ -402,7 +402,7 @@ impl Host {
 
     /// Whether each dock shows only its own screen's windows.
     pub(super) fn apart(&self) -> bool {
-        self.cfg.apps == BarApps::Screen && self.bars.len() > 1
+        self.cfg.apps != BarApps::All && self.bars.len() > 1
     }
 
     /// The apps dock `i` shows, in order (a button's number is its index).
@@ -412,7 +412,7 @@ impl Host {
         }
         let id = &self.bars[i].monitor.id;
         // A window not placed yet shows everywhere rather than nowhere.
-        tasks::on_screen(self.tasks.groups(), |w| self.screens.get(&w).is_none_or(|s| s == id))
+        tasks::on_screen(self.tasks.groups(), self.cfg.apps == BarApps::Screen, |w| self.screens.get(&w).is_none_or(|s| s == id))
     }
 
     /// The ids (lower case) an app's notifications can carry.

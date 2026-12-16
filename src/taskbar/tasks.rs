@@ -363,12 +363,12 @@ impl TaskList {
 }
 
 /// `groups` as the dock of one screen shows them: only windows `here`, and
-/// only apps pinned or with such a window.
-pub fn on_screen(groups: &[Group], here: impl Fn(isize) -> bool) -> Vec<Group> {
+/// only apps with such a window or, with `pins`, pinned.
+pub fn on_screen(groups: &[Group], pins: bool, here: impl Fn(isize) -> bool) -> Vec<Group> {
     groups
         .iter()
         .map(|g| Group { windows: g.windows.iter().copied().filter(|w| here(*w)).collect(), ..g.clone() })
-        .filter(|g| g.pin.is_some() || !g.windows.is_empty())
+        .filter(|g| (pins && g.pin.is_some()) || !g.windows.is_empty())
         .collect()
 }
 
@@ -656,8 +656,15 @@ mod tests {
     fn a_screens_dock_shows_its_own_windows_and_every_pin() {
         let g = |key: &str, pin, windows: &[isize]| Group { key: key.into(), pin, windows: windows.to_vec(), flashing: false };
         let all = [g("p", Some(0), &[1]), g("a", None, &[2, 3]), g("b", None, &[4])];
-        let here = on_screen(&all, |w| w == 3);
+        let here = on_screen(&all, true, |w| w == 3);
         assert_eq!(here, vec![g("p", Some(0), &[]), g("a", None, &[3])]);
+    }
+
+    #[test]
+    fn a_screens_dock_can_leave_out_pins_not_open_there() {
+        let g = |key: &str, pin, windows: &[isize]| Group { key: key.into(), pin, windows: windows.to_vec(), flashing: false };
+        let all = [g("p", Some(0), &[1]), g("q", Some(1), &[3]), g("r", Some(2), &[]), g("a", None, &[4])];
+        assert_eq!(on_screen(&all, false, |w| w == 3), vec![g("q", Some(1), &[3])]);
     }
 
     #[test]
