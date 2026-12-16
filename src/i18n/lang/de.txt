@@ -115,6 +115,8 @@ Data & about	Daten & Info
 Data folder	Datenordner
 Data usage	Datennutzung
 Date and time	Datum und Uhrzeit
+Date on the island's clock	Datum auf der Uhr der Insel
+Day and month	Tag und Monat
 Default apps	Standard-Apps
 Delete it?	Löschen?
 Delete settings and history too	Auch Einstellungen und Verlauf löschen
@@ -429,6 +431,7 @@ Show notch	Notch anzeigen
 Show notifications	Benachrichtigungen anzeigen
 Show tray icon	Tray-Symbol anzeigen
 Showers	Schauer
+Shown beside the time; Windows means your short date	Steht neben der Uhrzeit; Windows ist Ihr kurzes Datum
 Shows when it's muted or in use; a click opens its settings	Bei Stummschaltung oder Nutzung sichtbar. Ein Klick öffnet die Mikrofoneinstellungen
 Shrink to a thin line so it never covers tabs	Schrumpft zu einer dünnen Linie, damit sie keine Tabs verdeckt
 Side	Seite
@@ -701,6 +704,7 @@ The AI tab is full: hide one to add another.	Der KI-Tab ist voll. Blenden Sie zu
 The clipboard has no link or program path.	Die Zwischenablage enthält keinen Link und keinen Programmpfad.
 The one playing	Aktiver Player
 Website	Website
+Weekday	Wochentag
 When several apps have music, the island shows this one	Wenn mehrere Apps Musik abspielen, zeigt die Insel diesen Player an
 Which assistants the AI tab shows	Welche Assistenten der KI-Tab zeigt
 Pop up when Windows' banners are off	Pop-ups auch ohne Windows-Banner

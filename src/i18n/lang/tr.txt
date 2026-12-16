@@ -117,6 +117,8 @@ Data & about	Veriler ve hakkında
 Data folder	Veri klasörü
 Data usage	Veri kullanımı
 Date and time	Tarih ve saat
+Date on the island's clock	Adadaki saatte tarih
+Day and month	Gün ve ay
 Default apps	Varsayılan uygulamalar
 Delete it?	Silinsin mi?
 Delete settings and history too	Ayarları ve geçmişi de sil
@@ -449,6 +451,7 @@ Show notch	Çentiği göster
 Show notifications	Bildirimleri göster
 Show tray icon	Tepsi simgesini göster
 Showers	Sağanak
+Shown beside the time; Windows means your short date	Saatin yanında görünür; Windows, kısa tarih biçiminizdir
 Shown when you have more than one; a click switches	Birden fazla klavye dili varsa görünür. Dili değiştirmek için tıklayın
 Shows when it's muted or in use; a click opens its settings	Mikrofon sessizdeyken veya kullanımdayken görünür. Ayarları açmak için tıklayın
 Shrink to a thin line so it never covers tabs	Sekmelerin üzerini örtmemek için ince bir çizgiye dönüşür
@@ -699,6 +702,7 @@ The AI tab is full: hide one to add another.	Yapay zekâ sekmesi dolu. Yeni asis
 The clipboard has no link or program path.	Panoda bağlantı veya program yolu yok.
 The one playing	Çalan
 Website	Web sitesi
+Weekday	Gün
 When several apps have music, the island shows this one	Birden çok uygulamada müzik varken ada bunu gösterir
 Which assistants the AI tab shows	Yapay zekâ sekmesinin gösterdiği asistanlar
 Pop up when Windows' banners are off	Windows bildirim bantları kapalıyken de göster

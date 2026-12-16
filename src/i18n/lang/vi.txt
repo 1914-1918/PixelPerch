@@ -115,6 +115,8 @@ Data & about	Dữ liệu và thông tin ứng dụng
 Data folder	Thư mục dữ liệu
 Data usage	Mức sử dụng dữ liệu
 Date and time	Ngày & giờ
+Date on the island's clock	Ngày trên đồng hồ của island
+Day and month	Ngày và tháng
 Default apps	Ứng dụng mặc định
 Delete it?	Xóa mục này?
 Delete settings and history too	Xóa cả cài đặt và lịch sử
@@ -431,6 +433,7 @@ Show notch	Hiện notch
 Show notifications	Hiện thông báo
 Show tray icon	Hiện biểu tượng khay hệ thống
 Showers	Mưa rào
+Shown beside the time; Windows means your short date	Hiện cạnh giờ; Windows là dạng ngày ngắn của bạn
 Shows when it's muted or in use; a click opens its settings	Hiện khi micrô bị tắt tiếng hoặc đang được dùng. Nhấp để mở cài đặt micrô
 Shrink to a thin line so it never covers tabs	Thu nhỏ thành đường mỏng để không bao giờ che các tab
 Side	Cạnh
@@ -699,6 +702,7 @@ The AI tab is full: hide one to add another.	Thẻ AI đã đầy: ẩn bớt m�
 The clipboard has no link or program path.	Bộ nhớ tạm không có liên kết hay đường dẫn chương trình.
 The one playing	Ứng dụng đang phát nhạc
 Website	Trang web
+Weekday	Thứ
 When several apps have music, the island shows this one	Khi nhiều ứng dụng cùng phát nhạc, island sẽ hiển thị thông tin từ ứng dụng này
 Which assistants the AI tab shows	Thẻ AI hiện những trợ lý nào
 Pop up when Windows' banners are off	Vẫn bật lên khi biểu ngữ của Windows đã tắt

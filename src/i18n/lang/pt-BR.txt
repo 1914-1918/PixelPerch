@@ -115,6 +115,8 @@ Data & about	Dados e sobre
 Data folder	Pasta de dados
 Data usage	Uso de dados
 Date and time	Data e hora
+Date on the island's clock	Data no relógio da ilha
+Day and month	Dia e mês
 Default apps	Aplicativos padrão
 Delete it?	Excluir?
 Delete settings and history too	Excluir também configurações e histórico
@@ -429,6 +431,7 @@ Show notch	Mostrar notch
 Show notifications	Mostrar notificações
 Show tray icon	Mostrar ícone da bandeja
 Showers	Pancadas de chuva
+Shown beside the time; Windows means your short date	Aparece ao lado da hora; Windows é a sua data curta
 Shows when it's muted or in use; a click opens its settings	Aparece se o microfone estiver em uso ou sem som. Clique para abrir as configurações dele
 Shrink to a thin line so it never covers tabs	Encolher para uma linha fina e nunca cobrir abas
 Side	Lado
@@ -701,6 +704,7 @@ The AI tab is full: hide one to add another.	A guia IA está cheia. Oculte um as
 The clipboard has no link or program path.	A área de transferência não tem um link nem caminho de programa.
 The one playing	Player ativo
 Website	Site
+Weekday	Dia da semana
 When several apps have music, the island shows this one	Quando vários apps tocam música, a ilha mostra o player escolhido
 Which assistants the AI tab shows	Quais assistentes a guia IA mostra
 Pop up when Windows' banners are off	Mostrar avisos mesmo sem banners do Windows

@@ -115,6 +115,8 @@ Data & about	데이터 및 정보
 Data folder	데이터 폴더
 Data usage	데이터 사용량
 Date and time	날짜 및 시간
+Date on the island's clock	아일랜드 시계의 날짜
+Day and month	일과 월
 Default apps	기본 앱
 Delete it?	삭제할까요?
 Delete settings and history too	설정과 기록도 삭제
@@ -429,6 +431,7 @@ Show notch	노치 표시
 Show notifications	알림 표시
 Show tray icon	트레이 아이콘 표시
 Showers	소나기
+Shown beside the time; Windows means your short date	시간 옆에 표시됩니다. Windows는 간단한 날짜 형식입니다
 Shows when it's muted or in use; a click opens its settings	마이크가 음소거 상태이거나 사용 중일 때 표시됩니다. 클릭하면 마이크 설정이 열립니다
 Shrink to a thin line so it never covers tabs	탭을 가리지 않도록 얇은 선으로 줄어듭니다
 Side	위치
@@ -701,6 +704,7 @@ The AI tab is full: hide one to add another.	AI 탭이 가득 찼습니다. 새�
 The clipboard has no link or program path.	클립보드에 링크나 프로그램 경로가 없습니다.
 The one playing	재생 중인 앱
 Website	웹사이트
+Weekday	요일
 When several apps have music, the island shows this one	여러 앱에서 음악을 재생할 때 아일랜드에 표시할 플레이어를 선택합니다
 Which assistants the AI tab shows	AI 탭에 표시할 어시스턴트
 Pop up when Windows' banners are off	Windows 알림 배너를 꺼도 팝업 표시

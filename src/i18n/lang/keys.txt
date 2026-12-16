@@ -121,6 +121,8 @@ Data & about
 Data folder
 Data usage
 Date and time
+Date on the island's clock
+Day and month
 Default apps
 Delete it?
 Delete settings and history too
@@ -479,6 +481,7 @@ Show notch
 Show notifications
 Show tray icon
 Showers
+Shown beside the time; Windows means your short date
 Shown when you have more than one; a click switches
 Shows when it's muted or in use; a click opens its settings
 Shrink to a thin line so it never covers tabs
@@ -622,6 +625,7 @@ Wallpaper
 Wallpapers
 Weather
 Website
+Weekday
 What drops down from the island
 What the closed island shows
 What you copy, kept for later

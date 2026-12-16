@@ -115,6 +115,8 @@ Data & about	Données et infos
 Data folder	Dossier de données
 Data usage	Utilisation des données
 Date and time	Date et heure
+Date on the island's clock	Date sur l'horloge de l'îlot
+Day and month	Jour et mois
 Default apps	Applications par défaut
 Delete it?	Le supprimer ?
 Delete settings and history too	Supprimer aussi les paramètres et l'historique
@@ -429,6 +431,7 @@ Show notch	Afficher l'encoche
 Show notifications	Afficher les notifications
 Show tray icon	Afficher l'icône de notification
 Showers	Averses
+Shown beside the time; Windows means your short date	Affichée à côté de l'heure ; Windows est votre date courte
 Shows when it's muted or in use; a click opens its settings	Visible si le micro est coupé ou utilisé. Cliquez pour ouvrir ses paramètres
 Shrink to a thin line so it never covers tabs	Se réduit à une fine ligne pour ne jamais masquer les onglets
 Side	Côté
@@ -701,6 +704,7 @@ The AI tab is full: hide one to add another.	L’onglet IA est plein. Masquez un
 The clipboard has no link or program path.	Le presse-papiers ne contient ni lien ni chemin de programme.
 The one playing	Lecteur actif
 Website	Site web
+Weekday	Jour
 When several apps have music, the island shows this one	Si plusieurs applications diffusent de la musique, l’îlot affiche le lecteur choisi
 Which assistants the AI tab shows	Les assistants que montre l'onglet IA
 Pop up when Windows' banners are off	Afficher les alertes même sans bannière Windows

@@ -79,6 +79,23 @@ pub enum Idle {
     Hidden,
 }
 
+/// What stands beside the time on the closed island's clock (#163).
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum ClockDate {
+    /// Only the time.
+    None,
+    /// "Wed"
+    Weekday,
+    /// "Wed 16 Dec"
+    #[default]
+    Day,
+    /// The short date as Windows writes it.
+    Short,
+    /// "2026-12-16"
+    Iso,
+}
+
 /// What the collapsed island does when a maximized window is under it.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
@@ -151,6 +168,7 @@ pub struct IslandCfg {
     pub hide_in_fullscreen: bool,
     pub dodge: Dodge,
     pub idle: Idle,
+    pub clock_date: ClockDate,
     pub slim_w: f32,
     pub slim_h: f32,
     /// The closed island in its theme's colour, solid: what is behind it
@@ -198,6 +216,7 @@ impl Default for IslandCfg {
             hide_in_fullscreen: true,
             dodge: Dodge::Slim,
             idle: Idle::Clock,
+            clock_date: ClockDate::Day,
             slim_w: 120.0,
             slim_h: 6.0,
             solid: false,

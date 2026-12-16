@@ -3,7 +3,7 @@
 
 use std::ops::Range;
 
-use crate::config::{Backdrop, Rgba, BarApps, BatteryOpens, QuickButton, StartLogo, BarEdge, BarHide, BarMonitors, BarShape, BarSpeed, BarWidth, Config, Dodge, FollowMode, Idle, PANELS, Shape, SortBy, VerticalAlign, with_panel};
+use crate::config::{Backdrop, Rgba, BarApps, BatteryOpens, QuickButton, StartLogo, BarEdge, BarHide, BarMonitors, BarShape, BarSpeed, BarWidth, ClockDate, Config, Dodge, FollowMode, Idle, PANELS, Shape, SortBy, VerticalAlign, with_panel};
 use crate::i18n::Lang;
 use crate::layout::{OPEN_WIDTH_MIN, SLIM_H_MAX, SLIM_H_MIN};
 use crate::panels::PanelId;
@@ -189,6 +189,28 @@ pub fn pages() -> Vec<Page> {
                         },
                     },
                 ).apart(),
+                row(
+                    k!("Date on the island's clock"),
+                    k!("Shown beside the time; Windows means your short date"),
+                    Control::Choice {
+                        table: "island",
+                        key: "clock_date",
+                        options: &[
+                            ("none", k!("Off")),
+                            ("weekday", k!("Weekday")),
+                            ("day", k!("Day and month")),
+                            ("short", k!("Windows")),
+                            ("iso", "2026-12-31"),
+                        ],
+                        get: |c| match c.island.clock_date {
+                            ClockDate::None => "none",
+                            ClockDate::Weekday => "weekday",
+                            ClockDate::Day => "day",
+                            ClockDate::Short => "short",
+                            ClockDate::Iso => "iso",
+                        },
+                    },
+                ),
                 row(
                     k!("Thin line while music plays"),
                     k!("The closed island stays a thin line; hover it to see the music"),
@@ -692,7 +714,7 @@ mod tests {
 
     #[test]
     fn rows_are_grouped_into_cards() {
-        assert_eq!(cards_of("General"), [0..3, 3..8, 8..11, 11..12]);
+        assert_eq!(cards_of("General"), [0..3, 3..8, 8..12, 12..13]);
         // The theme cards stand alone; sizes and corners each have their own card.
         assert_eq!(cards_of("Appearance"), [0..1, 1..5, 5..10, 10..13]);
         let behaviour = cards_of("Behaviour");

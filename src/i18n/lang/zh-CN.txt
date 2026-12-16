@@ -115,6 +115,8 @@ Data & about	数据和关于
 Data folder	数据文件夹
 Data usage	数据使用量
 Date and time	日期和时间
+Date on the island's clock	灵动岛时钟上的日期
+Day and month	日和月
 Default apps	默认应用
 Delete it?	删除？
 Delete settings and history too	同时删除设置和历史记录
@@ -429,6 +431,7 @@ Show notch	显示刘海
 Show notifications	显示通知
 Show tray icon	显示托盘图标
 Showers	阵雨
+Shown beside the time; Windows means your short date	显示在时间旁边；Windows 即您的短日期格式
 Shows when it's muted or in use; a click opens its settings	麦克风静音或使用中时显示，单击可打开麦克风设置
 Shrink to a thin line so it never covers tabs	缩成细线，避免遮挡标签页
 Side	位置
@@ -701,6 +704,7 @@ The AI tab is full: hide one to add another.	AI 标签页已满。请先隐藏�
 The clipboard has no link or program path.	剪贴板中没有链接或程序路径。
 The one playing	正在播放的应用
 Website	网站
+Weekday	星期
 When several apps have music, the island shows this one	多个应用同时播放音乐时，灵动岛会显示所选播放器
 Which assistants the AI tab shows	AI 标签页显示哪些助手
 Pop up when Windows' banners are off	关闭 Windows 通知横幅后仍弹出提醒

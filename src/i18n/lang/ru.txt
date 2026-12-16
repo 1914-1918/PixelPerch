@@ -115,6 +115,8 @@ Data & about	Данные и сведения
 Data folder	Папка данных
 Data usage	Использование данных
 Date and time	Дата и время
+Date on the island's clock	Дата на часах острова
+Day and month	День и месяц
 Default apps	Приложения по умолчанию
 Delete it?	Удалить?
 Delete settings and history too	Также удалить параметры и журнал
@@ -429,6 +431,7 @@ Show notch	Показать вырез
 Show notifications	Показывать уведомления
 Show tray icon	Показывать значок в трее
 Showers	Ливни
+Shown beside the time; Windows means your short date	Рядом со временем; Windows — ваш краткий формат даты
 Shows when it's muted or in use; a click opens its settings	Виден, когда микрофон отключён или занят. Щелчок открывает параметры микрофона
 Shrink to a thin line so it never covers tabs	Сжимать в тонкую линию, чтобы не закрывать вкладки
 Side	Сторона
@@ -701,6 +704,7 @@ The AI tab is full: hide one to add another.	Вкладка ИИ заполне�
 The clipboard has no link or program path.	В буфере обмена нет ссылки или пути к программе.
 The one playing	Активный плеер
 Website	Сайт
+Weekday	День недели
 When several apps have music, the island shows this one	Если музыку воспроизводят несколько приложений, на острове виден выбранный плеер
 Which assistants the AI tab shows	Какие ассистенты показывает вкладка ИИ
 Pop up when Windows' banners are off	Показывать уведомления и без баннеров Windows

@@ -115,6 +115,8 @@ Data & about	データと情報
 Data folder	データ フォルダー
 Data usage	データ使用状況
 Date and time	日付と時刻
+Date on the island's clock	アイランドの時計の日付
+Day and month	日と月
 Default apps	既定のアプリ
 Delete it?	削除しますか？
 Delete settings and history too	設定と履歴も削除する
@@ -429,6 +431,7 @@ Show notch	ノッチを表示
 Show notifications	通知を表示
 Show tray icon	トレイアイコンを表示
 Showers	にわか雨
+Shown beside the time; Windows means your short date	時刻の横に表示。Windows は短い日付の形式です
 Shows when it's muted or in use; a click opens its settings	マイクのミュート中や使用中に表示し、クリックでマイクの設定を開きます
 Shrink to a thin line so it never covers tabs	細い線に縮めて、タブを隠さないようにします
 Side	位置
@@ -701,6 +704,7 @@ The AI tab is full: hide one to add another.	AI タブがいっぱいです。�
 The clipboard has no link or program path.	クリップボードにリンクやプログラムのパスがありません。
 The one playing	再生中のアプリ
 Website	Web サイト
+Weekday	曜日
 When several apps have music, the island shows this one	複数のアプリで音楽を再生しているときに、アイランドに表示するプレーヤーを選びます
 Which assistants the AI tab shows	AI タブに表示するアシスタント
 Pop up when Windows' banners are off	Windows の通知バナーがオフでもポップアップを表示

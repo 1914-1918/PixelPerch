@@ -5,6 +5,8 @@ use windows::Win32::Globalization::{DATE_LONGDATE, DATE_SHORTDATE, ENUM_DATE_FOR
 use windows::Win32::System::SystemInformation::GetLocalTime;
 use windows::core::{PCWSTR, w};
 
+use crate::config::ClockDate;
+
 const MINUTE_MS: u32 = 60_000;
 
 /// Milliseconds from `sec:ms` past the minute to the next minute (1..=60000).
@@ -51,10 +53,23 @@ fn date_text() -> String {
     wide_to_string(&buf, n)
 }
 
-/// Today in short, with its weekday ("Mon 7 Dec").
-pub fn day_text() -> String {
+/// Today as the closed island's clock shows it ("Mon 7 Dec"); empty when
+/// only the time is wanted.
+pub fn day_text(style: ClockDate) -> String {
+    match style {
+        ClockDate::None => String::new(),
+        ClockDate::Weekday => date_picture(None, w!("ddd")),
+        ClockDate::Day => date_picture(None, w!("ddd d MMM")),
+        ClockDate::Short => date_text(),
+        ClockDate::Iso => date_picture(None, w!("yyyy-MM-dd")),
+    }
+}
+
+/// `day` (today if none) written after `picture`, in the user's language.
+fn date_picture(day: Option<&SYSTEMTIME>, picture: PCWSTR) -> String {
     let mut buf = [0u16; 64];
-    let n = unsafe { GetDateFormatEx(PCWSTR::null(), ENUM_DATE_FORMATS_FLAGS(0), None, w!("ddd d MMM"), Some(&mut buf), PCWSTR::null()) };
+    let day = day.map(std::ptr::from_ref);
+    let n = unsafe { GetDateFormatEx(PCWSTR::null(), ENUM_DATE_FORMATS_FLAGS(0), day, picture, Some(&mut buf), PCWSTR::null()) };
     wide_to_string(&buf, n)
 }
 
@@ -96,6 +111,16 @@ mod tests {
         assert_eq!(ms_to_next_minute(15, 250), 44_750);
         assert_eq!(ms_to_next_minute(59, 999), 1);
         assert_eq!(ms_to_next_minute(0, 0), 60_000);
+    }
+
+    #[test]
+    fn the_islands_day_follows_the_chosen_format() {
+        assert_eq!(day_text(ClockDate::None), "", "only the time");
+        assert_eq!(day_text(ClockDate::Short), date_text());
+        let iso = day_text(ClockDate::Iso);
+        assert!(iso.len() == 10 && iso.chars().filter(|c| *c == '-').count() == 2, "{iso}");
+        let (weekday, day) = (day_text(ClockDate::Weekday), day_text(ClockDate::Day));
+        assert!(!weekday.is_empty() && day.starts_with(&weekday) && day.len() > weekday.len(), "{weekday} / {day}");
     }
 
     #[test]
