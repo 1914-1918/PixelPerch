@@ -2777,8 +2777,15 @@ mod tests {
                 app().expand();
             }
             app().select_tab(id);
-            wait(1500);
-            println!("{id:?}: {}", memory());
+            let mut most = (0.0f32, 0);
+            for at in 0..75 {
+                wait(20);
+                let mb = memory().split(' ').nth(1).and_then(|v| v.parse().ok()).unwrap_or(0.0);
+                if mb > most.0 {
+                    most = (mb, at * 20);
+                }
+            }
+            println!("{id:?}: {} (most {} MB after {} ms)", memory(), most.0, most.1);
         }
         let flush = || unsafe {
             let c = app().dev.d3d.GetImmediateContext().unwrap();
