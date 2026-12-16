@@ -383,8 +383,7 @@ crates did this until 1.2.10 and made the program 40% bigger; they are now in
 `[dev-dependencies]` only, where the tests compare our answers with theirs.
 Don't bring them back into the program. Rules with BYWEEKNO or BYHOUR, or more
 often than daily, are not worked out: such an event is shown once.
-A title is kept to 200 characters (`TITLE_MOST`) and drawn on up to about four
-lines (`Row::fit` in `calendar/panel.rs`). `calendar/feeds.rs`
+A title is kept whole (an `Arc<str>`) and drawn on up to about four lines (`Row::fit` in `calendar/panel.rs`). `calendar/feeds.rs`
 keeps the links sealed with DPAPI in `data\calendars.json`, fetches every 30
 minutes on its own thread and holds the events in memory only. The secret link
 is never logged or shown. Settings' page is `settings/calendars.rs`.
