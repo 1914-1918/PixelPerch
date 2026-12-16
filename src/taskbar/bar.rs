@@ -20,7 +20,7 @@ use windows::Win32::Graphics::Direct2D::ID2D1Bitmap1;
 use windows::Win32::Graphics::Dwm::{DWMWA_USE_HOSTBACKDROPBRUSH, DwmSetWindowAttribute};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::{
-    CS_DBLCLKS, CreateWindowExW, DefWindowProcW, DestroyWindow, HWND_TOPMOST, IDC_ARROW, LoadCursorW, MA_NOACTIVATE,
+    CS_DBLCLKS, CreateWindowExW, DefWindowProcW, DestroyWindow, GWL_EXSTYLE, GetWindowLongW, HWND_TOPMOST, SET_WINDOW_POS_FLAGS, SWP_NOZORDER, IDC_ARROW, LoadCursorW, MA_NOACTIVATE,
     RegisterClassExW, SWP_HIDEWINDOW, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SetWindowPos, WM_MOUSEACTIVATE, WNDCLASSEXW, WS_EX_NOACTIVATE,
     WS_EX_NOREDIRECTIONBITMAP, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
 };
@@ -266,6 +266,16 @@ pub struct TaskCell {
     pub flashing: bool,
 }
 
+/// Whether a dock is to come above other topmost windows: its strip always,
+/// the whole dock only after it has moved.
+fn comes_forward(place: Place, moved: bool) -> bool {
+    match place {
+        Place::Tucked => true,
+        Place::Out => moved,
+        Place::Gone => false,
+    }
+}
+
 pub struct Bar {
     pub hwnd: HWND,
     pub monitor: MonitorInfo,
@@ -279,6 +289,8 @@ pub struct Bar {
     scene: Option<BarScene>,
     /// The part the highlight is on, to keep it there as the parts move.
     hovered: Option<BarHit>,
+    /// Its window has moved since it last came in front (see `raise`).
+    moved: bool,
     /// The strip the dock has along its edge (physical px).
     pub area: RectI,
     /// The strip Windows holds for this dock as an app bar, if any.
@@ -453,7 +465,7 @@ impl Bar {
             visual,
             parts: DockParts::default(),
             hits: Vec::new(),
-            hovered: None,
+            hovered: None, moved: false,
             lens: Lens::default(),
             scene: None,
             area,
@@ -543,7 +555,13 @@ impl Bar {
         let r = if place == Place::Tucked { hide::strip_rect(r, self.monitor.rect, STRIP_PX, self.side) } else { r };
         self.rect = r;
         let show = if place == Place::Gone { SWP_HIDEWINDOW } else { SWP_SHOWWINDOW };
-        unsafe { SetWindowPos(self.hwnd, Some(HWND_TOPMOST), r.left, r.top, r.width(), r.height(), SWP_NOACTIVATE | show)? };
+        // It keeps its place among the topmost windows: Windows may just be
+        // bringing the windows back (Win+D), and one it puts behind a dock
+        // that has come in front of another topmost window would stay on top
+        // of everything (#194). `raise` follows once they have settled.
+        let order = if self.is_topmost() { SWP_NOZORDER } else { SET_WINDOW_POS_FLAGS(0) };
+        unsafe { SetWindowPos(self.hwnd, Some(HWND_TOPMOST), r.left, r.top, r.width(), r.height(), SWP_NOACTIVATE | show | order)? };
+        self.moved = true;
         self.clip(None);
         Ok(())
     }
@@ -577,11 +595,17 @@ impl Bar {
         Ok(())
     }
 
-    /// A tucked dock's strip goes above other topmost windows again: one of
-    /// them over it would take the pointer that calls the dock.
-    pub fn raise_strip(&self) {
+    fn is_topmost(&self) -> bool {
+        unsafe { GetWindowLongW(self.hwnd, GWL_EXSTYLE) as u32 & WS_EX_TOPMOST.0 != 0 }
+    }
+
+    /// Above other topmost windows again: a dock that has moved, and a tucked
+    /// one's strip, as a window over it would take the pointer that calls the
+    /// dock. Only once the windows have settled (see `set_window`).
+    pub fn raise(&mut self) {
+        let moved = std::mem::take(&mut self.moved);
         // Never over a game that holds the screen: it would minimise (#37).
-        if self.hiding.place() == Place::Tucked && !crate::monitors::game_holds_screen() {
+        if comes_forward(self.hiding.place(), moved) && !crate::monitors::game_holds_screen() {
             unsafe {
                 let _ = SetWindowPos(self.hwnd, Some(HWND_TOPMOST), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
             }
@@ -1270,6 +1294,40 @@ fn clock(p: &mut Painter, cell: RectF, theme: &Theme, (time, date): &(String, St
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_dock_comes_in_front_after_it_moved_and_its_strip_always() {
+        assert!(comes_forward(Place::Out, true) && !comes_forward(Place::Out, false));
+        assert!(comes_forward(Place::Tucked, true) && comes_forward(Place::Tucked, false));
+        // Nothing is shown over a fullscreen app.
+        assert!(!comes_forward(Place::Gone, true));
+    }
+
+    /// Why the dock keeps its place in front when it moves (#194): a window
+    /// put behind the first of two topmost ones becomes topmost itself.
+    /// cargo test live_a_window_put_between -- --ignored --nocapture
+    #[test]
+    #[ignore]
+    fn live_a_window_put_between_topmost_ones_stays_on_top() {
+        use windows::Win32::UI::WindowsAndMessaging::{GWL_EXSTYLE, GetWindowLongW, WINDOW_EX_STYLE, WS_EX_NOACTIVATE};
+        let make = |ex: WINDOW_EX_STYLE| unsafe { CreateWindowExW(ex | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, w!("Static"), w!(""), WS_POPUP, 0, 0, 1, 1, None, None, None, None).unwrap() };
+        let topmost = |h: HWND| unsafe { GetWindowLongW(h, GWL_EXSTYLE) } as u32 & WS_EX_TOPMOST.0 != 0;
+        let keep = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE;
+        let (dock, other, app) = (make(WS_EX_TOPMOST), make(WS_EX_TOPMOST), make(WINDOW_EX_STYLE(0)));
+        unsafe {
+            let first = |h: HWND| SetWindowPos(h, Some(HWND_TOPMOST), 0, 0, 0, 0, keep).unwrap();
+            first(dock);
+            first(other);
+            println!("at first topmost: {}", topmost(app));
+            // The dock jumps in front just before the window is put behind it.
+            first(dock);
+            SetWindowPos(app, Some(dock), 0, 0, 0, 0, keep).unwrap();
+            println!("behind the dock, with another below: topmost {}", topmost(app));
+            for h in [dock, other, app] {
+                DestroyWindow(h).unwrap();
+            }
+        }
+    }
+
     use super::*;
 
     const MIC_TEST_ACCENT: Rgba = Rgba(1, 2, 3, 0xFF);
