@@ -416,7 +416,7 @@ Updates come about once a week. Open issues and pull requests are looked at
 every 7 days. A pull request does one thing and names its issue (`Fixes #123`).
 
 The setup and the portable copy on GitHub stay free. The Microsoft Store's copy
-is changing to a one-time 1.99 USD: the same app with the same features, so
+costs a one-time 1.99 USD (since 2026-12-17): the same app with the same features, so
 never build anything for only one of them.
 
 The wiki is a git repository of its own (`PixelPerch.wiki.git`, branch

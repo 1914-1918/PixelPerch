@@ -17,8 +17,8 @@
 > **PixelPerch 1.3.0 is the most stable version so far**, and the smallest in a
 > while: about 3 MB. If you have an older one, please update.
 >
-> **Free here on GitHub, forever.** The Microsoft Store version is changing to
-> a one-time price of **1.99 USD**. It is the same app with the same features
+> **Free here on GitHub, forever.** The Microsoft Store version costs a
+> one-time **1.99 USD**. It is the same app with the same features
 > and the same updates. The price is for the convenience: Microsoft checks
 > and signs it, so Windows shows no warning, and the Store updates it for you.
 >
@@ -57,7 +57,7 @@ settings and more. If you like, it also replaces the taskbar with a glass dock.
 You need Windows 11. There are two ways. Pick one, not both:
 only one copy runs at a time, and each has its own settings.
 
-### From the Microsoft Store (changing to 1.99 USD)
+### From the Microsoft Store (1.99 USD)
 
 Open [PixelPerch in the Microsoft Store](https://apps.microsoft.com/detail/9P2959VB9726)
 and click **Get** or **Install**. Windows shows no warning, and the Store keeps

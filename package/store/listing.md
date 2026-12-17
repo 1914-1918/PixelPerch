@@ -5,7 +5,7 @@ names are the ones there. Copy the texts as they are.
 
 ## Pricing and availability
 
-Leave everything as it is. **Base price**: Free.
+Leave everything as it is. **Base price**: 1.99 USD, paid once.
 
 ## Properties
 
