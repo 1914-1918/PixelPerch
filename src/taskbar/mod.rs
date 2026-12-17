@@ -653,6 +653,10 @@ impl Host {
         self.cfg = cfg.taskbar.clone();
         self.side = geometry::resolve_side(self.cfg.edge, explorer::windows_side());
         self.close_flyout();
+        // Previews and the wait before them name a dock by its index, which
+        // may be gone (or another one) after the bars are made again.
+        self.peek = None;
+        self.aim_wait = None;
         self.hover = None;
         self.press = None;
         self.flyout_press = None;
