@@ -22,6 +22,8 @@ pub struct MediaSnapshot {
     pub rate: f64,
     /// Encoded thumbnail (PNG/JPEG), present when the track has art.
     pub art: Option<std::sync::Arc<Vec<u8>>>,
+    /// The player said it can't jump to another place in the track (#244).
+    pub no_seek: bool,
 }
 
 /// Things the music panel can ask the session to do.

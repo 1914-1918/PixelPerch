@@ -564,7 +564,7 @@ impl Panel for MusicPanel {
         };
         let seek_y = art.y + ART + SEEK_GAP;
         draw_seek(p, RectF { x: area.x, y: seek_y, w: area.w, h: 0.0 }, frac, phase, accent);
-        if duration > 0 {
+        if duration > 0 && !s.no_seek {
             hits.push(HitRegion {
                 rect: RectF { x: area.x, y: seek_y - 12.0, w: area.w, h: 24.0 },
                 action: Action::Music(MusicAction::Seek(0.0)),
@@ -813,6 +813,7 @@ mod tests {
             updated_at_ms: now_ms(),
             rate: 1.0,
             art: None,
+            no_seek: false,
         });
         m.art_accent = Some(Rgba(0xFF, 0xA8, 0x8C, 0xFF));
         m.volume = Some((0.62, false));
@@ -820,6 +821,24 @@ mod tests {
         let line = |at_ms, text: &str| LyricLine { at_ms, text: text.into() };
         m.lyrics.push_back((("Evening over the hills".into(), "The Paper Lanterns".into()), vec![line(80_000, "And the lights come on below"), line(88_000, "One by one by one")]));
         m
+    }
+
+    #[test]
+    fn a_player_that_cant_seek_has_no_bar_to_drag() {
+        let seek_bars = |no_seek: bool| {
+            let mut m = playing();
+            if let Some(s) = m.snap.as_mut() {
+                s.no_seek = no_seek;
+            }
+            let mut n = 0;
+            shot::tab(PanelId::Music, |p, area, hits| {
+                m.draw(p, area, hits);
+                n = hits.iter().filter(|h| matches!(h.action, Action::Music(MusicAction::Seek(_)))).count();
+            });
+            n
+        };
+        assert_eq!(seek_bars(false), 1, "a player that seeks: the bar can be dragged");
+        assert_eq!(seek_bars(true), 0, "one that can't (#244): the bar only shows where it is");
     }
 
     #[test]
