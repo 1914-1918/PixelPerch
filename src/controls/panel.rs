@@ -1610,7 +1610,7 @@ mod tests {
 
     #[test]
     fn an_app_slider_being_dragged_keeps_its_place() {
-        let app = |level| crate::controls::audio::AppVolume { key: "k".into(), name: "App".into(), level, muted: false };
+        let app = |level| crate::controls::audio::AppVolume { key: "k".into(), name: "App".into(), level, muted: false, active: false };
         let incoming = ControlsState { apps: vec![app(0.1)], ..state() };
         assert_eq!(merged(incoming, Some((Slider::App(0), 0.7))).apps[0].level, 0.7);
     }
@@ -1650,6 +1650,7 @@ mod tests {
             name: name.into(),
             level: 0.6,
             muted,
+            active: false,
         };
         let mut c = ControlsPanel::new();
         c.state = Some(ControlsState { apps: vec![app("a.exe", "Alpha", false), app("b.exe", "Beta", true)], ..state() });

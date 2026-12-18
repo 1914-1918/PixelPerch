@@ -316,12 +316,15 @@ pub fn app_name(app_id: &str) -> String {
 /// name: the session's AppUserModelID names it ("Spotify.exe", "Chrome",
 /// "SpotifyAB.SpotifyMusic_...!Spotify"), while a row's key is its exe path.
 /// None when nothing matches, and the caller keeps the master volume.
-fn player_row<'a>(apps: &'a [AppVolume], app_id: &str) -> Option<&'a AppVolume> {
+/// While music plays, a player that isn't heard itself is skipped: its sound
+/// comes from another program of its own, which only the main volume
+/// reaches (#236).
+fn player_row<'a>(apps: &'a [AppVolume], app_id: &str, playing: bool) -> Option<&'a AppVolume> {
     let id = app_id.to_ascii_lowercase();
     // Firefox publishes a hash of its install path instead of its name.
     let id = if id == "308046b0af4a39cb" { "firefox".to_string() } else { id };
     let tokens: Vec<&str> = id.split(|c: char| !c.is_ascii_alphanumeric()).filter(|t| !t.is_empty()).collect();
-    apps.iter().find(|a| {
+    apps.iter().filter(|a| a.active || !playing).find(|a| {
         let exe = a.key.rsplit(['\\', '/']).next().unwrap_or(&a.key).to_ascii_lowercase();
         let stem = exe.strip_suffix(".exe").unwrap_or(&exe);
         !stem.is_empty() && tokens.iter().any(|t| *t == stem || (stem.len() >= 4 && t.starts_with(stem)))
@@ -391,7 +394,7 @@ impl MusicPanel {
         self.volume_key = None;
         self.volume = self.audio.as_ref().and_then(Audio::volume);
         let row = match (&self.audio, &self.snap) {
-            (Some(audio), Some(snap)) => player_row(&audio.apps(), &snap.app_id).map(|r| (r.level, r.muted, r.key.clone())),
+            (Some(audio), Some(snap)) => player_row(&audio.apps(), &snap.app_id, snap.playing).map(|r| (r.level, r.muted, r.key.clone())),
             _ => None,
         };
         if let Some((level, muted, key)) = row {
@@ -787,9 +790,9 @@ mod tests {
 
     #[test]
     fn the_player_row_is_found_by_program_name() {
-        let app = |key: &str| AppVolume { key: key.into(), name: String::new(), level: 0.5, muted: false };
+        let app = |key: &str| AppVolume { key: key.into(), name: String::new(), level: 0.5, muted: false, active: true };
         let apps = vec![app(r"c:\apps\Spotify.exe"), app(r"c:\apps\chrome.exe"), app(r"c:\apps\msedge.exe"), app(r"c:\apps\firefox.exe")];
-        let key = |id| player_row(&apps, id).map(|r| r.key.as_str());
+        let key = |id| player_row(&apps, id, true).map(|r| r.key.as_str());
         assert_eq!(key("Spotify.exe"), Some(r"c:\apps\Spotify.exe"));
         assert_eq!(key("SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify"), Some(r"c:\apps\Spotify.exe"));
         assert_eq!(key("Chrome"), Some(r"c:\apps\chrome.exe"));
@@ -797,6 +800,16 @@ mod tests {
         assert_eq!(key("308046B0AF4A39CB"), Some(r"c:\apps\firefox.exe"));
         assert_eq!(key("Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic"), None);
         assert_eq!(key(""), None);
+    }
+
+    #[test]
+    fn a_playing_player_that_is_silent_itself_leaves_the_slider_on_the_main_volume() {
+        let app = |active| AppVolume { key: r"c:\apps\Spotifast.exe".into(), name: String::new(), level: 0.5, muted: false, active };
+        // Its sound comes from another program of its own (#236): only the main volume changes it.
+        assert!(player_row(&[app(false)], "Spotifast.exe", true).is_none());
+        assert!(player_row(&[app(true)], "Spotifast.exe", true).is_some());
+        // Paused, nothing is heard from anyone: its own row stays.
+        assert!(player_row(&[app(false)], "Spotifast.exe", false).is_some());
     }
 
     fn playing() -> MusicPanel {
