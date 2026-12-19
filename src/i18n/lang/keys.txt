@@ -21,6 +21,7 @@ All apps
 All day
 Allow it in Windows Settings › Privacy & security › Notifications
 Alt+Space
+Alt+`
 Always
 Always show clock in fullscreen
 Animation speed
@@ -72,6 +73,7 @@ Clear all?
 Clear sky
 Clear unpinned?
 Clear?
+Click
 Click one to show or hide it in the AI tab
 Click to add
 Clicking an item also pastes it where you were typing
@@ -115,6 +117,7 @@ Couldn't save the picture: {}
 Counts an app's new notifications on its icon
 Ctrl+Print Screen
 Ctrl+Shift+S
+Ctrl+Shift+Space
 Ctrl+Space
 DISK
 Daily
@@ -197,6 +200,7 @@ Hide in fullscreen
 Hide the dock
 Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.
 Hold it down and drag
+Hover
 How fast the dock moves
 How large the app icons are
 How long the pointer rests before it opens
@@ -385,10 +389,13 @@ Open config file
 Open corners
 Open data folder
 Open height
+Open island
+Open island key
 Open network
 Open width
 Open {}
 Opens Windows' search
+Opens or closes the island from any app
 Opens the Search tab from any app
 Or copy a website's link or a program's path, then press Paste link.
 Over maximised windows
@@ -417,6 +424,7 @@ PixelPerch's controls on the island, or Windows' quick settings
 PixelPerch's own dock
 Player doesn't report progress
 Player to follow
+Point at the closed island, or click it
 Pop up when Windows' banners are off
 Popup time
 Popups
@@ -706,7 +714,7 @@ under 1 min
 {} h {} min
 {} is out of range
 {} is ready
-{} is taken by another app. Pick other keys in Settings, Tabs.
+{} is taken by another app. Pick other keys in Settings.
 {} min
 {} more, scroll here
 {} on the shelf
