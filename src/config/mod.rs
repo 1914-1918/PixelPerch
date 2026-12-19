@@ -887,11 +887,14 @@ impl Default for PreviewCfg {
 pub struct SearchCfg {
     /// Opens the Search tab from any app.
     pub key: Hotkey,
+    /// Programs that open a new window from Search while they run, besides
+    /// the well-known ones: `["notepad.exe"]`.
+    pub new_window: Vec<String>,
 }
 
 impl Default for SearchCfg {
     fn default() -> Self {
-        Self { key: Hotkey::parse("alt+space").unwrap_or_default() }
+        Self { key: Hotkey::parse("alt+space").unwrap_or_default(), new_window: Vec::new() }
     }
 }
 

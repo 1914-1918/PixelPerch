@@ -7,6 +7,7 @@ pub mod index;
 pub mod pages;
 pub mod panel;
 pub mod recent;
+pub mod running;
 pub mod shell;
 
 use std::collections::HashMap;
@@ -33,6 +34,8 @@ pub enum Target {
     Web(String),
     /// The answer to a typed sum, to copy.
     Answer(String),
+    /// An open window of the app above it.
+    Window(isize),
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -50,6 +53,7 @@ impl Found {
     pub fn shown_name(&self) -> &str {
         match self.target {
             Target::Page(_) => tr(&self.name),
+            Target::Window(_) if self.name.is_empty() => tr("Untitled window"),
             _ => &self.name,
         }
     }
@@ -71,6 +75,8 @@ pub enum News {
     /// Paths for question number `asked`, newest first; `None` when Windows'
     /// search can't be asked.
     Files { asked: u64, paths: Option<Vec<String>> },
+    /// The open windows of apps, by app id.
+    Windows(Vec<(String, running::Open)>),
     /// An icon's pixels (premultiplied BGRA), by what it belongs to.
     Icon { of: String, size: (u32, u32), pixels: Vec<u8> },
 }
@@ -285,6 +291,21 @@ fn rank_in(apps: &[AppItem], files: &[String], query: &str, lang: Lang) -> Vec<F
     let web = Found { name: trf("Search the web for “{}”", &[&query]), detail: String::new(), target: Target::Web(query.into()) };
     let answer = calc::eval(query).map(|v| Found { name: format!("= {}", calc::shown(v)), detail: k!("Copy").into(), target: Target::Answer(calc::shown(v)) });
     answer.into_iter().chain(all.into_iter().map(|(_, f)| f).take(MOST)).chain([web]).collect()
+}
+
+/// `found` with each app's open windows below it.
+pub fn with_windows(found: Vec<Found>, windows: &HashMap<String, running::Open>) -> Vec<Found> {
+    let mut out = Vec::with_capacity(found.len());
+    for f in found {
+        let open = match &f.target {
+            Target::App(id) => windows.get(id),
+            _ => None,
+        };
+        out.push(f);
+        let rows = open.into_iter().flat_map(|o| &o.listed);
+        out.extend(rows.map(|(h, title)| Found { name: title.clone(), detail: String::new(), target: Target::Window(*h) }));
+    }
+    out
 }
 
 #[cfg(test)]

@@ -31,14 +31,14 @@ enum Kind {
 }
 
 impl Entry {
-    /// None: an answer, which is not kept.
+    /// None: an answer or a window, which are not kept.
     fn of(f: &Found) -> Option<Entry> {
         let (kind, what) = match &f.target {
             Target::App(id) => (Kind::App, id.as_str()),
             Target::Page(address) => (Kind::Page, *address),
             Target::File(path) => (Kind::File, path.as_str()),
             Target::Web(words) => (Kind::Web, words.as_str()),
-            Target::Answer(_) => return None,
+            Target::Answer(_) | Target::Window(_) => return None,
         };
         Some(Entry { kind, name: f.name.clone(), detail: f.detail.clone(), what: what.into() })
     }
@@ -88,7 +88,7 @@ impl Recent {
     }
 
     pub fn add(&mut self, f: &Found) {
-        if matches!(f.target, Target::Answer(_)) {
+        if matches!(f.target, Target::Answer(_) | Target::Window(_)) {
             return;
         }
         self.set(with(&self.list, f));
