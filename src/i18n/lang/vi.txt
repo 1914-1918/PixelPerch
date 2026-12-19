@@ -742,3 +742,5 @@ Lyrics on closed island	Lời bài hát trên đảo đóng
 Show the current line on the closed island while playing	Hiển thị dòng hiện tại trên đảo đóng khi đang phát
 Always show clock in fullscreen	Luôn hiển thị đồng hồ khi toàn màn hình
 Keeps the clock pill visible even when a fullscreen app is open	Giữ viên thuốc đồng hồ luôn hiển thị ngay cả khi mở ứng dụng toàn màn hình
+IME mode	Chế độ IME
+Whether a Chinese, Japanese or Korean keyboard types its own letters or English	Bàn phím tiếng Trung, Nhật hoặc Hàn đang gõ chữ của nó hay tiếng Anh

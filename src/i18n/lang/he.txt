@@ -743,3 +743,5 @@ Lyrics on closed island	מילים באי הסגורה
 Show the current line on the closed island while playing	הצגת השורה הנוכחית באי הסגורה בזמן הניגון
 Always show clock in fullscreen	הצג שעון תמיד במסך מלא
 Keeps the clock pill visible even when a fullscreen app is open	שומר את גלולת השעון גלויה גם כשיישום במסך מלא פתוח
+IME mode	מצב IME
+Whether a Chinese, Japanese or Korean keyboard types its own letters or English	האם מקלדת סינית, יפנית או קוריאנית כותבת באותיות שלה או באנגלית

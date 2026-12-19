@@ -742,3 +742,5 @@ Lyrics on closed island	Текст песни на закрытом остров
 Show the current line on the closed island while playing	Показывать текущую строку на закрытом острове во время воспроизведения
 Always show clock in fullscreen	Всегда показывать часы в полноэкранном режиме
 Keeps the clock pill visible even when a fullscreen app is open	Оставляет капсулу часов видимой даже в полноэкранных приложениях
+IME mode	Режим IME
+Whether a Chinese, Japanese or Korean keyboard types its own letters or English	Вводит ли китайская, японская или корейская клавиатура свои символы или английские

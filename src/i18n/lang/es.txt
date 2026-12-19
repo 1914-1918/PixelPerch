@@ -742,3 +742,5 @@ Lyrics on closed island	Letras en la isla cerrada
 Show the current line on the closed island while playing	Mostrar la línea actual en la isla cerrada durante la reproducción
 Always show clock in fullscreen	Mostrar siempre el reloj en pantalla completa
 Keeps the clock pill visible even when a fullscreen app is open	Mantiene visible la píldora del reloj incluso con apps en pantalla completa
+IME mode	Modo IME
+Whether a Chinese, Japanese or Korean keyboard types its own letters or English	Si un teclado chino, japonés o coreano escribe sus propios caracteres o inglés

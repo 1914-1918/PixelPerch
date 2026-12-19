@@ -174,6 +174,7 @@ fn local_update(s: &mut MediaSnapshot, a: MusicAction, now: u64) {
             s.position_ms = 0;
             s.updated_at_ms = now;
         }
+        MusicAction::Switch => {}
     }
 }
 
@@ -213,7 +214,7 @@ fn chip(p: &mut Painter, x: f32, y: f32, label: &str, fg: Rgba, bg: Rgba) -> f32
 
 /// Title, artist (in the accent colour), then the app it plays in and,
 /// while paused, a "Paused" label.
-fn draw_titles(p: &mut Painter, r: RectF, s: &MediaSnapshot, accent: Rgba, playing: bool) {
+fn draw_titles(p: &mut Painter, r: RectF, s: &MediaSnapshot, accent: Rgba, playing: bool, hits: &mut Vec<HitRegion>) {
     let theme = p.theme.clone();
     let mid = r.y + r.h / 2.0;
     let title = TextStyle { size: 18.0, weight: 700, color: theme.text, ..TextStyle::default() };
@@ -232,8 +233,33 @@ fn draw_titles(p: &mut Painter, r: RectF, s: &MediaSnapshot, accent: Rgba, playi
     }
     if !playing {
         let Rgba(ar, ag, ab, _) = accent;
-        chip(p, x, mid + 19.0, tr("Paused"), accent, Rgba(ar, ag, ab, 0x26));
+        x += chip(p, x, mid + 19.0, tr("Paused"), accent, Rgba(ar, ag, ab, 0x26)) + 6.0;
     }
+    if s.players > 1 {
+        draw_players(p, x, mid + 19.0, s, accent, faint, hits);
+    }
+}
+
+/// More dots than this would crowd the titles out.
+const PLAYER_DOTS: usize = 6;
+
+/// A dot for each open player, the one shown in the accent; a click shows
+/// the next (#261).
+fn draw_players(p: &mut Painter, x: f32, y: f32, s: &MediaSnapshot, accent: Rgba, bg: Rgba, hits: &mut Vec<HitRegion>) {
+    let n = s.players.min(PLAYER_DOTS);
+    let at = s.player.min(n - 1);
+    let step = 10.0;
+    let pill = RectF { x, y, w: n as f32 * step + 2.0 * CHIP_PAD - 4.0, h: CHIP_H };
+    p.round_rect(pill, CHIP_H / 2.0, bg);
+    let off = p.theme.subtext;
+    for i in 0..n {
+        let (radius, color) = if i == at { (3.2, accent) } else { (2.4, off) };
+        p.circle(x + CHIP_PAD + 3.0 + i as f32 * step, y + CHIP_H / 2.0, radius, color);
+    }
+    // Easier to hit than it looks.
+    let rect = RectF { x: pill.x - 3.0, y: pill.y - 4.0, w: pill.w + 6.0, h: pill.h + 8.0 };
+    p.light_as(pill, CHIP_H / 2.0);
+    hits.push(HitRegion { rect, action: Action::Music(MusicAction::Switch), drag: false });
 }
 
 /// Previous, play/pause (a filled circle in the accent) and next, at the
@@ -256,7 +282,7 @@ fn draw_controls(
             MusicAction::Prev => Some(prev),
             MusicAction::PlayPause => Some(play),
             MusicAction::Next => Some(next),
-            MusicAction::Seek(_) => None,
+            MusicAction::Seek(_) | MusicAction::Switch => None,
         };
         if let Some(x) = x {
             let alpha = (k * 64.0) as u8;
@@ -545,7 +571,7 @@ impl MusicPanel {
     /// from the session replaces it.
     fn apply_local(&mut self, a: MusicAction) {
         let now = now_ms();
-        if !matches!(a, MusicAction::Seek(_)) {
+        if !matches!(a, MusicAction::Seek(_) | MusicAction::Switch) {
             self.pressed = Some((a, now));
         }
         if let Some(s) = &mut self.snap {
@@ -625,7 +651,7 @@ impl Panel for MusicPanel {
         let (art, text, ctl) = row_boxes(area, top);
         let phase = s.playing.then(|| wave_phase(now));
         self.draw_art(p, art, accent, phase);
-        draw_titles(p, text, &s, accent, s.playing);
+        draw_titles(p, text, &s, accent, s.playing, hits);
         let glow = self.pressed.and_then(|(a, at)| press_glow(now.saturating_sub(at)).map(|k| (a, k)));
         draw_controls(p, ctl, s.playing, accent, glow, hits);
         self.draw_volume(p, ctl, accent, hits);
@@ -968,6 +994,8 @@ mod tests {
             rate: 1.0,
             art: None,
             no_seek: false,
+            player: 0,
+            players: 1,
         });
         m.art_accent = Some(Rgba(0xFF, 0xA8, 0x8C, 0xFF));
         m.volume = Some((0.62, false));
@@ -993,6 +1021,36 @@ mod tests {
         };
         assert_eq!(seek_bars(false), 1, "a player that seeks: the bar can be dragged");
         assert_eq!(seek_bars(true), 0, "one that can't (#244): the bar only shows where it is");
+    }
+
+    #[test]
+    fn several_players_can_be_switched_between() {
+        let switches = |players: usize| {
+            let mut m = playing();
+            if let Some(s) = m.snap.as_mut() {
+                (s.player, s.players) = (players - 1, players);
+            }
+            let mut n = 0;
+            shot::tab(PanelId::Music, |p, area, hits| {
+                m.draw(p, area, hits);
+                n = hits.iter().filter(|h| h.action == Action::Music(MusicAction::Switch)).count();
+            });
+            n
+        };
+        assert_eq!([switches(1), switches(2), switches(9)], [0, 1, 1]);
+    }
+
+    #[test]
+    #[ignore = "a picture to look at"]
+    fn picture_music_players() {
+        let mut m = playing();
+        if let Some(s) = m.snap.as_mut() {
+            (s.app_id, s.player, s.players, s.playing) = ("Spotify.exe".into(), 1, 3, false);
+        }
+        shot::tab(PanelId::Music, |p, area, hits| {
+            m.art = Some(shot::landscape(p, 320, 320, 0));
+            m.draw(p, area, hits);
+        });
     }
 
     #[test]

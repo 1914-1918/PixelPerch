@@ -108,6 +108,7 @@ enum Hit {
     OpenConfig,
     Project,
     Support,
+    Channel,
     CheckUpdate,
     InstallUpdate,
     Cal(CalHit),
@@ -583,6 +584,7 @@ impl Win {
             Hit::OpenConfig => shell_open(&config::config_path().to_string_lossy()),
             Hit::Project => shell_open(crate::update::PAGE),
             Hit::Support => shell_open(crate::update::SPONSOR),
+            Hit::Channel => shell_open(crate::update::CHANNEL),
             Hit::CheckUpdate => crate::update::check_now(),
             Hit::InstallUpdate => crate::update::ask_install(),
             Hit::Slider(i, track) => {
@@ -1108,7 +1110,10 @@ fn row_height(r: &Row, w: f32, cfg: &Config) -> f32 {
         Control::Player => apps::player_height(cfg, w),
         Control::Muted | Control::Skipped => 100.0,
         Control::DataFolder => 150.0,
-        Control::Updates => 112.0,
+        Control::Updates => {
+            let rows = button_rows(&update_buttons(&crate::update::status()).map(|(label, _)| label), w - 2.0 * INSET).last().map_or(0, |last| *last);
+            112.0 + rows as f32 * BUTTON_ROW
+        }
         Control::Calendars => calendars::height(feeds::feeds().len()),
         Control::Language => language_height(w),
         _ if r.desc.is_empty() => ROW_H,
@@ -1167,7 +1172,7 @@ fn update_words(s: &Status) -> (Option<String>, &'static str, Hit) {
 }
 
 fn draw_updates(p: &mut Painter, ptr: &Pointer, r: RectF, status: &Status, hits: &mut Vec<(RectF, Hit)>) {
-    let (words, label, hit) = update_words(status);
+    let (words, ..) = update_words(status);
     let st = TextStyle { size: 12.0, color: faint(0xD8), ..TextStyle::default() };
     let version = trf("Version {}", &[&env!("CARGO_PKG_VERSION")]);
     let line = match words {
@@ -1175,7 +1180,45 @@ fn draw_updates(p: &mut Painter, ptr: &Pointer, r: RectF, status: &Status, hits:
         None => version,
     };
     p.text(&line, RectF { x: r.x + INSET, y: r.y + 40.0, w: r.w - 2.0 * INSET, h: 18.0 }, &st);
-    draw_buttons(p, ptr, r.x + INSET, r.y + 68.0, [(label, hit), (tr("Project page"), Hit::Project), (tr("Support PixelPerch"), Hit::Support)], hits);
+    let all = update_buttons(status);
+    let rows = button_rows(&all.each_ref().map(|(label, _)| *label), r.w - 2.0 * INSET);
+    let mut x = r.x + INSET;
+    for (i, (label, hit)) in all.into_iter().enumerate() {
+        if i > 0 && rows[i] != rows[i - 1] {
+            x = r.x + INSET;
+        }
+        let b = widgets::button(p, ptr, x, r.y + 68.0 + rows[i] as f32 * BUTTON_ROW, label);
+        hits.push((b, hit));
+        x += b.w + BUTTON_GAP;
+    }
+}
+
+const BUTTON_GAP: f32 = 10.0;
+/// From one line of buttons to the next.
+const BUTTON_ROW: f32 = 40.0;
+
+/// The buttons under the version.
+fn update_buttons(status: &Status) -> [(&'static str, Hit); 4] {
+    let (_, label, hit) = update_words(status);
+    [(label, hit), (tr("Project page"), Hit::Project), ("YouTube", Hit::Channel), (tr("Support PixelPerch"), Hit::Support)]
+}
+
+/// Which line each button goes on in a card `w` wide. The widths are
+/// estimates on the large side, so none reaches past the card.
+fn button_rows(labels: &[&str], w: f32) -> Vec<usize> {
+    let width = |s: &str| 40.0 + s.chars().map(|c| if c as u32 >= 0x2E80 { 13.5 } else { 7.5 }).sum::<f32>();
+    let (mut x, mut row) = (0.0, 0);
+    labels
+        .iter()
+        .map(|s| {
+            let b = width(s);
+            if x > 0.0 && x + b > w {
+                (x, row) = (0.0, row + 1);
+            }
+            x += b + BUTTON_GAP;
+            row
+        })
+        .collect()
 }
 
 /// What a theme card says: the built-in ones in the current language,
@@ -1354,6 +1397,14 @@ mod tests {
         narrow.size = (MIN_W, MIN_H - 32.0);
         let mut hits = Vec::new();
         crate::ui::painter::shot::take("settings-narrow", MIN_W as u32, (MIN_H - 32.0) as u32, |p| narrow.draw(p, true, &mut hits));
+    }
+
+    #[test]
+    fn buttons_that_dont_fit_go_on_the_next_line() {
+        let labels = ["Check for updates", "Project page", "YouTube", "Support PixelPerch"];
+        assert_eq!(button_rows(&labels, 900.0), [0, 0, 0, 0]);
+        assert_eq!(button_rows(&labels, 460.0), [0, 0, 0, 1]);
+        assert_eq!(button_rows(&labels, 10.0), [0, 1, 2, 3], "one a line at worst, never an empty line");
     }
 
     #[test]

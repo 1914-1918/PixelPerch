@@ -283,6 +283,8 @@ struct Host {
     lang: Option<lang::LangLabel>,
     /// The layout `lang` is for, so looking again is only a question.
     lang_of: isize,
+    /// The input method's mode last read, when that is on (#274).
+    ime: Option<&'static str>,
     /// (percent, charging) as last drawn; `None` without a battery.
     battery: Option<(u8, bool)>,
     /// Windows' quick settings had focus as the battery was pressed.
@@ -414,7 +416,7 @@ fn sync_slot(slot: &mut Option<Host>, cfg: &Config, dev: &RenderDevice, tx: &Eve
             h.load_pins();
         }
         h.set_theme(cfg.active_theme());
-        h.lang = shown_lang(h.cfg.language);
+        h.read_lang();
         h.refresh_tray();
         if h.flyout.as_ref().is_some_and(|f| f.flyout.kind == flyout::FlyoutKind::TrayOverflow && !h.bar_has_tray(f.bar)) {
             h.close_flyout();
@@ -562,6 +564,7 @@ impl Host {
             sound: speaker(),
             lang: shown_lang(cfg.taskbar.language),
             lang_of: lang::current_hkl(),
+            ime: None,
             battery: crate::controls::system::battery(),
             quick_was_open: false,
             start_was_open: false,
@@ -900,19 +903,30 @@ impl Host {
 
     /// The keyboard language may have changed: draw it again if so.
     fn refresh_lang(&mut self) {
-        self.lang_of = lang::current_hkl();
-        let now = shown_lang(self.cfg.language);
-        if now != self.lang {
-            self.lang = now;
+        if self.read_lang() {
             self.redraw_all();
         }
+    }
+
+    /// Reads the keyboard language and the input method's mode; true when
+    /// what the dock shows changed.
+    fn read_lang(&mut self) -> bool {
+        let hkl = lang::current_hkl();
+        // An app that can't be asked (one run as administrator) keeps the mode last seen.
+        let last = self.ime.filter(|_| hkl == self.lang_of);
+        self.ime = if self.cfg.ime { lang::ime_mode().or(last) } else { None };
+        self.lang_of = hkl;
+        let now = lang::with_mode(shown_lang(self.cfg.language), self.ime);
+        let changed = now != self.lang;
+        self.lang = now;
+        changed
     }
 
     fn tick(&mut self) {
         // Explorer may have taken its strip back without a word.
         self.keep_space();
         self.battery = crate::controls::system::battery();
-        self.lang = shown_lang(self.cfg.language);
+        self.read_lang();
         // Signal bars change without a word from Windows.
         self.net = net::link();
         self.redraw_all();
@@ -969,7 +983,7 @@ impl Host {
                 panel.left < m.right && m.left < panel.right && panel.top < m.bottom && m.top < panel.bottom
             })?;
             let gap = (SEARCH_GAP_DIP * bar.monitor.scale).round() as i32;
-            geometry::clear_of(panel, bar.area, bar.side, gap)
+            geometry::clear_of(panel, bar.area, bar.monitor.rect, bar.side, gap)
         });
     }
 
@@ -1305,7 +1319,8 @@ impl Host {
             WM_TIMER if wp.0 == TIMER_DEAD => self.on_dead_timer(hwnd),
             // The clock looks for layouts added or removed each minute.
             WM_TIMER if wp.0 == TIMER_LANG_WATCH => {
-                if lang::current_hkl() != self.lang_of {
+                // An input method changes its mode without a word.
+                if lang::current_hkl() != self.lang_of || (self.cfg.ime && lang::types_with_ime(self.lang_of as u16)) {
                     self.refresh_lang();
                 }
             }

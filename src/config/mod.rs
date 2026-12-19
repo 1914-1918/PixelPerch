@@ -708,6 +708,9 @@ pub struct TaskbarCfg {
     pub battery: BatteryOpens,
     /// The keyboard language, when there is more than one (#21).
     pub language: bool,
+    /// What a Chinese, Japanese or Korean keyboard types now: its own
+    /// letters or English (#274).
+    pub ime: bool,
     /// The Start button's colours.
     pub start_logo: StartLogo,
     /// The Start button on the dock; off, the Windows key still opens Start (#40).
@@ -763,6 +766,7 @@ impl Default for TaskbarCfg {
             quick: QuickButton::Auto,
             battery: BatteryOpens::Island,
             language: true,
+            ime: false,
             start_logo: StartLogo::Accent,
             start: true,
             width: BarWidth::Fit,

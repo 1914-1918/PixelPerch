@@ -210,6 +210,7 @@ How long volume, caps lock… popups stay
 How quickly the island opens and closes
 How thick the dock is
 How thick the line is over maximised windows
+IME mode
 Icon size
 Icon zoom
 Icons grow under the pointer
@@ -649,6 +650,7 @@ When nothing is playing
 When several apps have music, the island shows this one
 Where PixelPerch goes
 Where things are kept, and the version
+Whether a Chinese, Japanese or Korean keyboard types its own letters or English
 Which assistants the AI tab shows
 Which monitor shows the island
 Which tabs the open island has, and their keys
