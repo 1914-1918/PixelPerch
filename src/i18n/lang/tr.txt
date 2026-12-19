@@ -328,6 +328,8 @@ Not converted: {}	Dönüştürülmedi: {}
 Not converted: {} and {} more	Dönüştürülmedi: {} ve {} tane daha
 Not read yet	Henüz okunmadı
 Not set up	Ayarlanmadı
+Not saved. PixelPerch can't write to its folder: {}	Kaydedilmedi. PixelPerch kendi klasörüne yazamıyor: {}
+Not saved. There is a mistake in config.toml.	Kaydedilmedi. config.toml dosyasında bir hata var.
 Not supported on this Windows build	Bu Windows derlemesinde desteklenmiyor
 Not there now	Artık orada değil
 Notch	Çentik

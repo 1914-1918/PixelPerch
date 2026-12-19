@@ -310,6 +310,8 @@ Not converted: {}	कन्वर्ट नहीं हुआ: {}
 Not converted: {} and {} more	कन्वर्ट नहीं हुए: {} और {} अन्य
 Not read yet	अभी पढ़ा नहीं गया
 Not set up	सेट अप नहीं है
+Not saved. PixelPerch can't write to its folder: {}	सहेजा नहीं गया। PixelPerch अपने फ़ोल्डर में नहीं लिख सकता: {}
+Not saved. There is a mistake in config.toml.	सहेजा नहीं गया। config.toml में गलती है।
 Not supported on this Windows build	इस Windows बिल्ड पर समर्थित नहीं
 Not there now	अब यहाँ नहीं है
 Notch	नॉच

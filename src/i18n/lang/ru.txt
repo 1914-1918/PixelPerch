@@ -310,6 +310,8 @@ Not converted: {}	Не преобразовано: {}
 Not converted: {} and {} more	Не преобразовано: {} и еще {}
 Not read yet	Еще не прочитано
 Not set up	Не настроено
+Not saved. PixelPerch can't write to its folder: {}	Не сохранено. PixelPerch не может записать в свою папку: {}
+Not saved. There is a mistake in config.toml.	Не сохранено. В config.toml есть ошибка.
 Not supported on this Windows build	Не поддерживается в этой сборке Windows
 Not there now	Больше нет на месте
 Notch	Вырез

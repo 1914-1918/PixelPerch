@@ -1,8 +1,11 @@
 //! An app's running windows: whether opening it from Search goes to one of
 //! them or opens another.
 
+use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE, CoInitializeEx, CoUninitialize};
+
+use crate::log;
 use crate::taskbar::tasks::{PinKeys, TaskWindow};
-use crate::taskbar::{pins, tasks};
+use crate::taskbar::{pins, tasks, winwatch};
 
 fn exe_file_name(path: &str) -> Option<&str> {
     let name = path.rsplit(['\\', '/']).next()?;
@@ -123,6 +126,39 @@ pub fn app_keys(id: &str) -> PinKeys {
         keys.exe = pins::program_of_app(id);
     }
     keys
+}
+
+pub fn launch_in_background(work: impl FnOnce() + Send + 'static) -> bool {
+    match std::thread::Builder::new().name("search-launch".into()).spawn(move || {
+        let com = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE) }.is_ok();
+        work();
+        if com {
+            unsafe {
+                CoUninitialize();
+            }
+        }
+    }) {
+        Ok(_) => true,
+        Err(e) => {
+            log::debug(&format!("search launch thread failed: {e}"));
+            false
+        }
+    }
+}
+
+/// Goes to the open window of the app a notification came from, or opens the
+/// app when it has none: started again, some ask to sign in anew (#284).
+pub fn go_to(id: &str, name: &str) {
+    // Any program can name itself anything: an unsound id opens nothing.
+    if !pins::valid_app_id(id) {
+        return;
+    }
+    let (id, name) = (id.to_string(), name.to_string());
+    launch_in_background(move || match windows_of(&winwatch::enum_tasks(), &app_keys(&id), &name).first() {
+        Some(w) => winwatch::activate(w.hwnd),
+        None if !pins::launch_app(&id) => log::debug("a notification's app failed to open"),
+        None => {}
+    });
 }
 
 #[cfg(test)]

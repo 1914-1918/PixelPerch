@@ -352,7 +352,7 @@ impl WidgetsPanel {
                 self.asked = None;
                 self.ask(ctx);
             }
-            Err(e) => log::debug(&e),
+            Err(e) => log::debug(&e.to_string()),
         }
     }
 }
@@ -394,7 +394,7 @@ impl Panel for WidgetsPanel {
                 let to = if weather::fahrenheit(self.units, country) { TempUnit::Celsius } else { TempUnit::Fahrenheit };
                 match save_key("widgets", "units", &toml_string(to.name())) {
                     Ok(_) => self.units = to,
-                    Err(e) => log::debug(&e),
+                    Err(e) => log::debug(&e.to_string()),
                 }
             }
             WidgetAction::Start(m) => {

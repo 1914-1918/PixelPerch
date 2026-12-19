@@ -325,7 +325,7 @@ impl WallPanel {
                     self.start_daily(ctx, s);
                 }
             }
-            Err(e) => self.trouble = Some(e),
+            Err(e) => self.trouble = Some(e.to_string()),
         }
     }
 

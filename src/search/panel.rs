@@ -3,14 +3,13 @@
 use std::collections::{HashMap, HashSet};
 
 use windows::Win32::Graphics::Direct2D::ID2D1Bitmap1;
-use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE, CoInitializeEx, CoUninitialize};
 use windows::Win32::UI::Input::KeyboardAndMouse::{VIRTUAL_KEY, VK_DOWN, VK_LEFT, VK_NEXT, VK_PRIOR, VK_RIGHT, VK_UP};
 use windows::Win32::UI::WindowsAndMessaging::{ASFW_ANY, AllowSetForegroundWindow};
 
 use super::index::Files;
 use super::recent::Recent;
 use super::shell::{Shell, show_in_folder};
-use super::running::{Open, Opening, app_keys, opening, windows_of};
+use super::running::{Open, Opening, app_keys, launch_in_background, opening, windows_of};
 use super::{AppItem, Found, News, Target, rank, with_windows};
 use crate::clipboard::watch::{Payload, read_text, write};
 use crate::config::{Rgba, data_dir};
@@ -180,24 +179,6 @@ fn glyph_of(t: &Target) -> char {
         Target::Web(_) => GLYPH_WEB,
         Target::Answer(_) => GLYPH_SUM,
         Target::Window(_) => GLYPH_WINDOW,
-    }
-}
-
-fn launch_in_background(work: impl FnOnce() + Send + 'static) -> bool {
-    match std::thread::Builder::new().name("search-launch".into()).spawn(move || {
-        let com = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE) }.is_ok();
-        work();
-        if com {
-            unsafe {
-                CoUninitialize();
-            }
-        }
-    }) {
-        Ok(_) => true,
-        Err(e) => {
-            log::debug(&format!("search launch thread failed: {e}"));
-            false
-        }
     }
 }
 

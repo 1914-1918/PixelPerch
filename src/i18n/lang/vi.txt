@@ -312,6 +312,8 @@ Not converted: {}	Chưa chuyển đổi: {}
 Not converted: {} and {} more	Chưa chuyển đổi: {} và {} tệp khác
 Not read yet	Chưa đọc
 Not set up	Chưa thiết lập
+Not saved. PixelPerch can't write to its folder: {}	Chưa lưu. PixelPerch không thể ghi vào thư mục của nó: {}
+Not saved. There is a mistake in config.toml.	Chưa lưu. Có lỗi trong config.toml.
 Not supported on this Windows build	Không được hỗ trợ trên bản dựng Windows này
 Not there now	Hiện không còn ở đó
 Notch	Notch

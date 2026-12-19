@@ -345,6 +345,8 @@ Not converted
 Not converted: {}
 Not converted: {} and {} more
 Not read yet
+Not saved. PixelPerch can't write to its folder: {}
+Not saved. There is a mistake in config.toml.
 Not set up
 Not supported on this Windows build
 Not there now

@@ -310,6 +310,8 @@ Not converted: {}	Não convertido: {}
 Not converted: {} and {} more	Não convertidos: {} e mais {}
 Not read yet	Ainda não lido
 Not set up	Não configurado
+Not saved. PixelPerch can't write to its folder: {}	Não foi salvo. O PixelPerch não consegue gravar na pasta dele: {}
+Not saved. There is a mistake in config.toml.	Não foi salvo. Há um erro no config.toml.
 Not supported on this Windows build	Sem suporte nesta versão do Windows
 Not there now	Não está mais lá
 Notch	Notch

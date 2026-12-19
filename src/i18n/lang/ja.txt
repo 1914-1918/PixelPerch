@@ -310,6 +310,8 @@ Not converted: {}	変換できませんでした：{}
 Not converted: {} and {} more	変換できませんでした：{} ほか {} 件
 Not read yet	まだ読み込まれていません
 Not set up	未設定
+Not saved. PixelPerch can't write to its folder: {}	保存できませんでした。PixelPerch のフォルダーに書き込めません: {}
+Not saved. There is a mistake in config.toml.	保存できませんでした。config.toml に誤りがあります。
 Not supported on this Windows build	この Windows ビルドではサポートされていません
 Not there now	元の場所にありません
 Notch	ノッチ

@@ -35,7 +35,7 @@ use windows::core::{BOOL, HSTRING, Interface, PCWSTR, Result, w};
 
 use super::apps::{self, AppsHit};
 use super::calendars::{self, CalHit, PROVIDERS};
-use super::edit::{toml_array, toml_string};
+use super::edit::{SaveError, toml_array, toml_string};
 use crate::calendar::feeds::{self, Check};
 use super::model::{Control, Page, Row, cards, chosen_language, languages, pages, slider_toml, slider_value, toggle_panel};
 use super::widgets::{self, INSET, Look, Pointer, R_CARD, R_CONTROL, WHITE, faint, lit};
@@ -58,6 +58,8 @@ const PAD: f32 = 32.0;
 /// Where the page's title and the line under it sit.
 const TITLE_Y: f32 = 26.0;
 const SUBTITLE_Y: f32 = 64.0;
+/// The colour of what went wrong.
+const TROUBLE: Rgba = Rgba(0xFF, 0x8A, 0x8A, 0xFF);
 /// Where the page's cards start to show (they scroll under the title).
 const TOP: f32 = 104.0;
 /// Pages get no wider than this, however wide the window.
@@ -152,6 +154,8 @@ struct View {
     provider: usize,
     /// What the last Paste link found wrong.
     apps_said: Option<&'static str>,
+    /// Why the last change wasn't saved, until one is.
+    unsaved: Option<String>,
     /// The mouse, for what lights up under it.
     ptr: Pointer,
     /// The client area in DIPs.
@@ -322,7 +326,7 @@ impl Win {
             content,
             surface,
             text: TextCache::default(),
-            view: View { pages: pages(), page: 0, cfg: read_config(), scroll: 0.0, drag: None, provider: 0, apps_said: None, ptr: Pointer::default(), size: (0.0, 0.0), flip: None },
+            view: View { pages: pages(), page: 0, cfg: read_config(), scroll: 0.0, drag: None, provider: 0, apps_said: None, unsaved: None, ptr: Pointer::default(), size: (0.0, 0.0), flip: None },
             hits: Vec::new(),
             finger: None,
             tracking: false,
@@ -692,8 +696,12 @@ impl Win {
                     self.retitle();
                 }
                 self.view.cfg = c;
+                self.view.unsaved = None;
             }
-            Err(e) => log::debug(&format!("settings: {e}")),
+            Err(e) => {
+                log::debug(&format!("settings: {e}"));
+                self.view.unsaved = Some(why_unsaved(&e));
+            }
         }
     }
 }
@@ -765,7 +773,7 @@ impl View {
     fn draw_page(&self, p: &mut Painter, area: RectF, hits: &mut Vec<(RectF, Hit)>) {
         let page = &self.pages[self.page];
         let (x, w) = (area.x + PAD, self.content_w());
-        draw_head(p, page, x, w);
+        draw_head(p, page, self.unsaved.as_deref(), x, w);
         let view = RectF { x: area.x, y: TOP, w: area.w, h: area.h - TOP };
         if self.scroll > 0.0 {
             // A fine line where the cards slide under the title.
@@ -1050,11 +1058,20 @@ fn draw_brand(p: &mut Painter) {
 }
 
 /// The page's title, large as Windows' Settings has it, with its one line under it.
-fn draw_head(p: &mut Painter, page: &Page, x: f32, w: f32) {
+/// What the window says when a change couldn't be saved.
+fn why_unsaved(e: &SaveError) -> String {
+    match e {
+        SaveError::Disk(_) => trf("Not saved. PixelPerch can't write to its folder: {}", &[&config::data_dir().display()]),
+        SaveError::Refused(_) => tr("Not saved. There is a mistake in config.toml.").into(),
+    }
+}
+
+/// The page's title and what it is about, or `trouble` in its place.
+fn draw_head(p: &mut Painter, page: &Page, trouble: Option<&str>, x: f32, w: f32) {
     let title = TextStyle { size: 28.0, weight: 600, color: WHITE, ..TextStyle::default() };
     p.text(tr(page.title), RectF { x, y: TITLE_Y, w, h: 38.0 }, &title);
-    let sub = TextStyle { size: 13.0, color: faint(0xA8), ..TextStyle::default() };
-    p.text(tr(page.subtitle), RectF { x, y: SUBTITLE_Y, w, h: 20.0 }, &sub);
+    let sub = TextStyle { size: 13.0, color: if trouble.is_some() { TROUBLE } else { faint(0xA8) }, ..TextStyle::default() };
+    p.text(trouble.unwrap_or(tr(page.subtitle)), RectF { x, y: SUBTITLE_Y, w, h: 20.0 }, &sub);
 }
 
 /// Between two settings' cards in a group.
@@ -1291,7 +1308,7 @@ mod tests {
     fn view(title: &str, ptr: Pointer) -> View {
         let pages = pages();
         let page = pages.iter().position(|p| p.title == title).expect("page");
-        let mut v = View { pages, page, cfg: Config::default(), scroll: 0.0, drag: None, provider: 0, apps_said: None, ptr, size: (W, H), flip: None };
+        let mut v = View { pages, page, cfg: Config::default(), scroll: 0.0, drag: None, provider: 0, apps_said: None, unsaved: None, ptr, size: (W, H), flip: None };
         v.clamp_scroll();
         v
     }
@@ -1320,6 +1337,15 @@ mod tests {
                 assert!(r.x >= 0.0 && r.x + r.w <= W && r.y + r.h > 0.0, "{}: {h:?} at {r:?}", page.title);
             }
         }
+    }
+
+    #[test]
+    fn a_change_that_was_not_saved_says_why() {
+        assert!(why_unsaved(&SaveError::Disk("denied".into())).contains("folder"));
+        assert!(why_unsaved(&SaveError::Refused("bad".into())).contains("config.toml"));
+        let mut v = view("General", Pointer::default());
+        v.unsaved = Some("Not saved. PixelPerch can't write to its folder: C:\\Program Files\\PixelPerch\\data".into());
+        crate::ui::painter::shot::take("settings-unsaved", 900, 300, |p| v.draw(p, true, &mut Vec::new()));
     }
 
     #[test]

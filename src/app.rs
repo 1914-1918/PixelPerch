@@ -442,10 +442,11 @@ fn tab_on_open(popup: Option<&PopupKind>, ids: &[PanelId], active: usize) -> usi
     }
 }
 
-/// The app a click on `popup` opens: a notification's, when known.
-fn app_of_popup(popup: Option<&PopupKind>) -> Option<&str> {
+/// The app (its id and name) a click on `popup` opens: a notification's,
+/// when known.
+fn app_of_popup(popup: Option<&PopupKind>) -> Option<(&str, &str)> {
     match popup {
-        Some(PopupKind::Notification { aumid, .. }) if !aumid.is_empty() => Some(aumid),
+        Some(PopupKind::Notification { aumid, app, .. }) if !aumid.is_empty() => Some((aumid, app)),
         _ => None,
     }
 }
@@ -1526,7 +1527,7 @@ impl App {
                     self.cfg.current.panels = list;
                     crate::settings::window::reread();
                 }
-                Err(e) => log::debug(&e),
+                Err(e) => log::debug(&e.to_string()),
             }
         }
         moved
@@ -2006,7 +2007,7 @@ impl App {
                 Ok(cfg) => taskbar::sync(&cfg, &self.dev, &self.tx),
                 Err(e) => {
                     log::debug(&format!("taskbar off failed: {e}"));
-                    self.push_popup(PopupKind::Error(e));
+                    self.push_popup(PopupKind::Error(e.to_string()));
                 }
             },
         }
@@ -2570,9 +2571,9 @@ impl App {
                 Some(LRESULT(1))
             }
             WM_LBUTTONUP if self.size.is_popup() => {
-                if let Some(id) = app_of_popup(self.popups.current(Self::now_ms())).map(str::to_owned) {
+                if let Some((id, name)) = app_of_popup(self.popups.current(Self::now_ms())) {
                     // Checked and opened as a shell item, never as a command line.
-                    crate::taskbar::pins::launch_app(&id);
+                    crate::search::running::go_to(id, name);
                     self.waiting.extend(self.popups.clear());
                     unsafe {
                         let _ = KillTimer(Some(self.hwnd()), TIMER_POPUP);
@@ -3128,7 +3129,7 @@ mod tests {
     }
 
     fn notice(aumid: &str) -> PopupKind {
-        PopupKind::Notification { app: "App".into(), title: "Hi".into(), aumid: aumid.into() }
+        PopupKind::Notification { app: "App".into(), title: "Hi".into(), body: String::new(), aumid: aumid.into() }
     }
 
     #[test]
@@ -3142,7 +3143,7 @@ mod tests {
 
     #[test]
     fn a_click_on_a_notification_opens_the_app_it_came_from() {
-        assert_eq!(app_of_popup(Some(&notice("com.squirrel.Discord.Discord"))), Some("com.squirrel.Discord.Discord"));
+        assert_eq!(app_of_popup(Some(&notice("com.squirrel.Discord.Discord"))), Some(("com.squirrel.Discord.Discord", "App")));
         assert_eq!(app_of_popup(Some(&notice(""))), None, "nothing known to open");
         assert_eq!(app_of_popup(Some(&PopupKind::Error("x".into()))), None);
         assert_eq!(app_of_popup(None), None);

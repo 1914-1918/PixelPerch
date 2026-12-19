@@ -310,6 +310,8 @@ Not converted: {}	未转换：{}
 Not converted: {} and {} more	未转换：{} 及另外 {} 个
 Not read yet	尚未读取
 Not set up	未设置
+Not saved. PixelPerch can't write to its folder: {}	未保存。PixelPerch 无法写入其文件夹：{}
+Not saved. There is a mistake in config.toml.	未保存。config.toml 中有错误。
 Not supported on this Windows build	此 Windows 版本不支持
 Not there now	已不在原处
 Notch	刘海

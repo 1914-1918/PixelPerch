@@ -310,6 +310,8 @@ Not converted: {}	변환되지 않음: {}
 Not converted: {} and {} more	변환되지 않음: {} 외 {}개
 Not read yet	아직 읽지 않음
 Not set up	설정되지 않음
+Not saved. PixelPerch can't write to its folder: {}	저장되지 않았습니다. PixelPerch 폴더에 쓸 수 없습니다: {}
+Not saved. There is a mistake in config.toml.	저장되지 않았습니다. config.toml에 오류가 있습니다.
 Not supported on this Windows build	이 Windows 빌드에서는 지원되지 않음
 Not there now	지금은 없음
 Notch	노치
