@@ -2022,9 +2022,8 @@ impl App {
             }
             WM_APP_SHOW => {
                 self.set_paused(false);
-                if wparam.0 == 1 {
-                    self.open_settings();
-                }
+                // Only an explicit Settings request or a manual relaunch sends this.
+                self.open_settings();
                 Some(LRESULT(0))
             }
             WM_APP_ANIM_DONE => {

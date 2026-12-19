@@ -116,6 +116,11 @@ fn process_aumid(pid: u32) -> Option<String> {
     }
 }
 
+/// This running PixelPerch process's app id, when packaged.
+pub fn own_aumid() -> Option<String> {
+    process_aumid(std::process::id())
+}
+
 pub fn describe(hwnd: HWND) -> Option<TaskWindow> {
     if hwnd.is_invalid() {
         return None;
