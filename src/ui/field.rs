@@ -4,12 +4,15 @@
 use windows::Win32::Foundation::HWND;
 use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, SetForegroundWindow};
 
+use super::edit::word_start;
 use crate::layout::RectF;
 use crate::ui::painter::{Painter, TextStyle};
 
 pub const MAX_TEXT: usize = 64;
 /// What Windows types for Ctrl+A.
 const CTRL_A: char = '\u{1}';
+/// And for Ctrl+Backspace.
+const CTRL_BACKSPACE: char = '\u{7f}';
 const CARET_H: f32 = 14.0;
 
 /// The keyboard while something in the island is typed into.
@@ -123,7 +126,7 @@ impl Field {
         let was = std::mem::take(&mut self.selected);
         self.text = match c {
             // Backspace or a typed key takes the chosen text away.
-            '\u{8}' if was => String::new(),
+            '\u{8}' | CTRL_BACKSPACE if was => String::new(),
             c if was && !c.is_control() => edited("", c, self.most),
             c => edited(&self.text, c, self.most),
         };
@@ -179,8 +182,8 @@ impl Field {
     }
 }
 
-/// `text` after typing `c` (Backspace deletes, Esc clears; other control
-/// characters are ignored). At most `most` characters.
+/// `text` after typing `c` (Backspace deletes, with Ctrl a whole word, Esc
+/// clears; other control characters are ignored). At most `most` characters.
 fn edited(text: &str, c: char, most: usize) -> String {
     match c {
         '\u{8}' => {
@@ -188,6 +191,7 @@ fn edited(text: &str, c: char, most: usize) -> String {
             s.pop();
             s
         }
+        CTRL_BACKSPACE => text[..word_start(text, text.len())].to_string(),
         '\u{1b}' => String::new(),
         c if c.is_control() || text.chars().count() >= most => text.to_string(),
         c => format!("{text}{c}"),
@@ -259,5 +263,23 @@ mod tests {
         // Nothing to select in an empty field.
         f.type_char(CTRL_A);
         assert!(!f.all_selected());
+    }
+
+    #[test]
+    fn ctrl_backspace_takes_the_last_word_away() {
+        let after = |s: &str| {
+            let mut f = Field::typed(s);
+            f.type_char(CTRL_BACKSPACE);
+            f.text
+        };
+        assert_eq!(after("open google chrome"), "open google ");
+        assert_eq!(after("open google  "), "open ", "with the spaces after it");
+        assert_eq!(after("chrome"), "");
+        assert_eq!(after("été à Genève"), "été à ");
+        assert_eq!(after(""), "");
+        let mut f = Field::typed("two words");
+        f.type_char(CTRL_A);
+        f.type_char(CTRL_BACKSPACE);
+        assert_eq!(f.text, "", "all of it when all is selected");
     }
 }
