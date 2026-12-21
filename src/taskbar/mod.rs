@@ -158,7 +158,14 @@ fn mode_of(t: &TaskbarCfg) -> Option<Mode> {
 
 /// Whether a config change needs the bars re-created (rather than redrawn).
 fn same_bars(a: &TaskbarCfg, b: &TaskbarCfg) -> bool {
-    a.monitors == b.monitors && a.shape == b.shape && a.edge == b.edge && a.vertical_align == b.vertical_align && a.height_dip() == b.height_dip() && a.gap_dip() == b.gap_dip() && a.icon_scale() == b.icon_scale()
+    a.monitors == b.monitors
+        && a.shape == b.shape
+        && a.edge == b.edge
+        && a.vertical_align == b.vertical_align
+        && a.width == b.width
+        && a.height_dip() == b.height_dip()
+        && a.gap_dip() == b.gap_dip()
+        && a.icon_scale() == b.icon_scale()
 }
 
 /// Work queued while the host was busy.
@@ -403,33 +410,41 @@ fn sync_slot(slot: &mut Option<Host>, cfg: &Config, dev: &RenderDevice, tx: &Eve
     let want = mode_of(&cfg.taskbar);
     if let Some(h) = slot.as_mut()
         && Some(h.mode) == want
-        && same_bars(&h.cfg, &cfg.taskbar)
     {
         let pins_changed = h.cfg.pinned != cfg.taskbar.pinned;
-        h.cfg = cfg.taskbar.clone();
-        PACE.with(|p| p.set(h.cfg.speed.pace()));
-        for b in &mut h.bars {
-            b.visual.set_pace(h.cfg.speed.pace());
-            b.set_status_order(&h.cfg.status_order);
+        // A change to the bars themselves only makes them again, in place:
+        // taking the host down would give Windows' bar back for a moment.
+        if same_bars(&h.cfg, &cfg.taskbar) || h.remake_bars(cfg) {
+            sync_in_place(h, cfg, pins_changed);
+            return;
         }
-        if pins_changed {
-            h.load_pins();
-        }
-        h.set_theme(cfg.active_theme());
-        h.read_lang();
-        h.refresh_tray();
-        if h.flyout.as_ref().is_some_and(|f| f.flyout.kind == flyout::FlyoutKind::TrayOverflow && !h.bar_has_tray(f.bar)) {
-            h.close_flyout();
-        }
-        h.arm_live_speed();
-        h.redraw_all();
-        h.keep_space();
-        h.refresh_hiding();
-        return;
     }
     // Dropping the old host takes its bars down and gives Windows' bar back.
     drop(slot.take());
     *slot = want.and_then(|mode| Host::start(mode, cfg, dev, tx));
+}
+
+/// Applies a changed config to a running host whose bars are in place.
+fn sync_in_place(h: &mut Host, cfg: &Config, pins_changed: bool) {
+    h.cfg = cfg.taskbar.clone();
+    PACE.with(|p| p.set(h.cfg.speed.pace()));
+    for b in &mut h.bars {
+        b.visual.set_pace(h.cfg.speed.pace());
+        b.set_status_order(&h.cfg.status_order);
+    }
+    if pins_changed {
+        h.load_pins();
+    }
+    h.set_theme(cfg.active_theme());
+    h.read_lang();
+    h.refresh_tray();
+    if h.flyout.as_ref().is_some_and(|f| f.flyout.kind == flyout::FlyoutKind::TrayOverflow && !h.bar_has_tray(f.bar)) {
+        h.close_flyout();
+    }
+    h.arm_live_speed();
+    h.redraw_all();
+    h.keep_space();
+    h.refresh_hiding();
 }
 
 /// Events the bar reacts to.
@@ -665,6 +680,24 @@ impl Host {
             return self.redraw_all();
         }
         self.redraw_tray_bars();
+    }
+
+    /// Makes the bars again for `cfg`, with Windows' bar left as it is.
+    /// False when none could be made: the host then starts afresh.
+    fn remake_bars(&mut self, cfg: &Config) -> bool {
+        self.cfg = cfg.taskbar.clone();
+        self.side = geometry::resolve_side(self.cfg.edge, explorer::windows_side());
+        self.close_flyout();
+        // Previews and the wait before them name a dock by its index, which
+        // may be gone (or another one) after the bars are made again.
+        self.peek = None;
+        self.aim_wait = None;
+        self.hover = None;
+        self.press = None;
+        self.flyout_press = None;
+        self.bars.clear();
+        self.add_bars(geometry::wanted_monitors(&monitors::enumerate(), self.cfg.monitors));
+        !self.bars.is_empty()
     }
 
     fn add_bars(&mut self, mons: Vec<MonitorInfo>) {
