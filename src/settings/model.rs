@@ -487,7 +487,7 @@ pub fn pages() -> Vec<Page> {
                 row(k!("Clock on the dock"), k!("The notch already shows the time when nothing is playing"), toggle("taskbar", "clock", |c| c.taskbar.clock)),
                 row(k!("Volume with the wheel"), k!("Scroll over the dock to turn the volume"), toggle("taskbar", "wheel_volume", |c| c.taskbar.wheel_volume)),
                 row(k!("Show desktop"), k!("A thin strip at the end of the dock"), toggle("taskbar", "desktop", |c| c.taskbar.desktop)),
-                row(k!("Line on Show desktop"), k!("Without it, the strip lights up only under the pointer"), toggle("taskbar", "desktop_line", |c| c.taskbar.desktop_line)),
+                row(k!("Line on Show desktop"), k!("Without it, the strip lights up only under the pointer"), toggle("taskbar", "desktop_line", |c| c.taskbar.desktop && c.taskbar.desktop_line)),
                 row(k!("Icon zoom"), k!("Icons grow under the pointer"), toggle("taskbar", "zoom", |c| c.taskbar.zoom)).apart(),
                 row(
                     k!("Animation speed"),
@@ -667,6 +667,11 @@ pub fn chosen_language(value: &str) -> &'static str {
     Lang::from_code(value).map_or(crate::i18n::SYSTEM, Lang::code)
 }
 
+/// What a switch turned `on` needs on too: the line is on the Show desktop strip.
+pub fn needs(table: &str, key: &str, on: bool) -> Option<&'static str> {
+    (on && (table, key) == ("taskbar", "desktop_line")).then_some("desktop")
+}
+
 /// Is this theme a glass (see-through) one, for its preview card.
 pub fn is_glass(b: Backdrop) -> bool {
     b == Backdrop::Glass
@@ -696,9 +701,28 @@ mod tests {
                     assert_eq!(parsed.unwrap().active_theme().tint, c.active_theme().tint);
                     continue;
                 }
+                // Off while Show desktop is, whatever it is set to.
+                if key == "desktop_line" {
+                    continue;
+                }
                 assert_eq!(parsed.unwrap(), c, "{table}.{key} default must round-trip");
             }
         }
+    }
+
+    #[test]
+    fn the_line_brings_the_show_desktop_strip_with_it() {
+        let line = pages().into_iter().flat_map(|p| p.rows).find_map(|r| match r.control {
+            Control::Toggle { key: "desktop_line", get, .. } => Some(get),
+            _ => None,
+        });
+        let line = line.expect("its row");
+        let mut c = Config::default();
+        assert!(!c.taskbar.desktop && !line(&c), "no strip, no line");
+        c.taskbar.desktop = true;
+        assert!(line(&c));
+        assert_eq!(needs("taskbar", "desktop_line", true), Some("desktop"));
+        assert_eq!((needs("taskbar", "desktop_line", false), needs("taskbar", "clock", true)), (None, None));
     }
 
     #[test]

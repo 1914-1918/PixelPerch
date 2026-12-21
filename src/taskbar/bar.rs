@@ -846,7 +846,7 @@ impl Bar {
             let r = match hit {
                 BarHit::Tray(_) | BarHit::Chevron | BarHit::Mic | BarHit::Sound | BarHit::Quick
                 | BarHit::Battery | BarHit::Clock | BarHit::Lang | BarHit::Net => tray_highlight(cell, self.side),
-                BarHit::Desktop => wide_highlight(cell, self.side, self.thick - 2.0 * WIDE_INSET),
+                BarHit::Desktop => wide_highlight(without_the_end(cell, self.side), self.side, self.thick - 2.0 * WIDE_INSET),
                 _ => {
                     highlight_rect(cell, self.side, if grows { 1.0 + GROWTH } else { 1.0 } * if app { self.icons } else { 1.0 })
                 }
@@ -940,6 +940,11 @@ impl Drop for Bar {
 /// into the corner is on it (#108).
 fn to_the_end(strip: RectF) -> RectF {
     if strip.w > strip.h { RectF { h: strip.h + DOCK_PAD, ..strip } } else { RectF { w: strip.w + DOCK_PAD, ..strip } }
+}
+
+/// The strip alone again, for its light: the line stands in its middle.
+fn without_the_end(hit: RectF, side: Side) -> RectF {
+    if side.is_vertical() { RectF { h: hit.h - DOCK_PAD, ..hit } } else { RectF { w: hit.w - DOCK_PAD, ..hit } }
 }
 
 /// Every clickable part, in DIPs.
@@ -1612,6 +1617,15 @@ mod tests {
         assert!(!settles_in(rest, window, Place::Out), "bigger: the window must grow");
         assert!(!settles_in(window, rest, Place::Tucked) && !settles_in(window, rest, Place::Gone));
         assert_eq!(region_in(rest, window), RectI { left: 60, top: 6, right: 460, bottom: 60 });
+    }
+
+    #[test]
+    fn the_show_desktop_line_is_in_the_middle_of_its_light() {
+        let middle = |r: RectF| (r.x + r.w / 2.0, r.y + r.h / 2.0);
+        for (side, strip) in [(Side::Bottom, RectF { x: 500.0, y: 0.0, w: 22.0, h: 48.0 }), (Side::Left, RectF { x: 0.0, y: 500.0, w: 48.0, h: 22.0 })] {
+            let light = wide_highlight(without_the_end(to_the_end(strip), side), side, 42.0);
+            assert_eq!(middle(light), middle(desktop_mark(strip, side)), "{side:?}");
+        }
     }
 
     #[test]

@@ -16,7 +16,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     ChangeWindowMessageFilterEx, DeregisterShellHookWindow, EVENT_OBJECT_CLOAKED, EVENT_OBJECT_UNCLOAKED, EnumWindows, FindWindowExW, GA_ROOT,
     GW_OWNER, GWL_EXSTYLE, GetAncestor, GetClassNameW, GetForegroundWindow, GetPropW, GetWindow, GetWindowLongPtrW,
     GetWindowTextLengthW, GetWindowTextW, GetWindowThreadProcessId, IsWindow, IsWindowVisible, MSGFLT_ALLOW, OBJID_WINDOW, PostMessageW,
-    IsIconic, IsZoomed, RegisterShellHookWindow, RegisterWindowMessageW, SC_TASKLIST, SW_MAXIMIZE, SW_MINIMIZE, SW_RESTORE, SetForegroundWindow, ShowWindow,
+    IsIconic, IsZoomed, RegisterShellHookWindow, RegisterWindowMessageW, SC_RESTORE, SC_TASKLIST, SW_MAXIMIZE, SW_MINIMIZE, SW_RESTORE, SetForegroundWindow, ShowWindow,
     GetWindowRect, SWP_NOACTIVATE, SWP_NOSIZE, SWP_NOZORDER, SetWindowPos, SwitchToThisWindow, WINEVENT_OUTOFCONTEXT, WINEVENT_SKIPOWNPROCESS, WM_CLOSE, WM_SYSCOMMAND, WS_EX_APPWINDOW, WS_EX_NOACTIVATE,
     WS_EX_TOOLWINDOW,
 };
@@ -229,6 +229,23 @@ pub fn activate(h: isize) {
         crate::log::debug(&format!("taskbar: activate past {panel:?}; closed {closed}; done {done}"));
         if !done {
             SwitchToThisWindow(hwnd, true);
+        }
+    }
+}
+
+/// The same from a click on our window `from`, which stays until this is done.
+/// A minimised window is restored from the foreground, and asked to do it
+/// itself when it is minimised still (#285).
+pub fn activate_from(from: HWND, h: isize) {
+    if is_minimised(h) {
+        unsafe {
+            let _ = SetForegroundWindow(from);
+        }
+    }
+    activate(h);
+    if is_minimised(h) {
+        unsafe {
+            let _ = PostMessageW(Some(HWND(h as *mut _)), WM_SYSCOMMAND, WPARAM(SC_RESTORE as usize), LPARAM(0));
         }
     }
 }

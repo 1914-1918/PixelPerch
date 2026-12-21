@@ -37,7 +37,7 @@ use super::apps::{self, AppsHit};
 use super::calendars::{self, CalHit, PROVIDERS};
 use super::edit::{SaveError, toml_array, toml_string};
 use crate::calendar::feeds::{self, Check};
-use super::model::{Control, Page, Row, cards, chosen_language, languages, pages, slider_toml, slider_value, toggle_panel};
+use super::model::{Control, Page, Row, cards, chosen_language, languages, needs, pages, slider_toml, slider_value, toggle_panel};
 use super::widgets::{self, INSET, Look, Pointer, R_CARD, R_CONTROL, WHITE, faint, lit};
 use crate::config::{self, Config, Rgba, Theme};
 use crate::i18n::{tr, trf};
@@ -561,7 +561,11 @@ impl Win {
             }
             Hit::Toggle(t, k, on) => {
                 self.start_slide(t, k, on);
-                self.write(t, k, &on.to_string());
+                let value = on.to_string();
+                match needs(t, k, on) {
+                    Some(other) => self.write_all(t, &[(k, &value), (other, "true")]),
+                    None => self.write(t, k, &value),
+                }
             }
             Hit::Choice(t, k, v) => self.write(t, k, &toml_string(v)),
             Hit::Panel(name, on) => {
