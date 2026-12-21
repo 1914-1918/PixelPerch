@@ -759,3 +759,4 @@ Always show clock in fullscreen	Tam ekranda saati her zaman göster
 Keeps the clock pill visible even when a fullscreen app is open	Tam ekran bir uygulama açıkken bile saat kapsülünü görünür tutar
 IME mode	IME modu
 Whether a Chinese, Japanese or Korean keyboard types its own letters or English	Çince, Japonca veya Korece klavyenin kendi harflerini mi yoksa İngilizce mi yazdığı
+Which one?	Hangisi?

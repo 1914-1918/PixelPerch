@@ -1187,7 +1187,14 @@ impl Host {
             }
             Some(ShellEvent::Flash(w)) => {
                 self.read_if_new(&ShellEvent::Flash(w));
-                self.update_tasks(|t| t.flash(w));
+                let mut began = false;
+                self.update_tasks(|t| {
+                    began = t.flash(w);
+                    began
+                });
+                if began {
+                    self.show_flash(w);
+                }
             }
             Some(ShellEvent::Language) => {
                 // The front app may take its new language a moment later.

@@ -666,6 +666,7 @@ Where things are kept, and the version
 Whether a Chinese, Japanese or Korean keyboard types its own letters or English
 Which assistants the AI tab shows
 Which monitor shows the island
+Which one?
 Which tabs the open island has, and their keys
 While something plays
 Wi-Fi

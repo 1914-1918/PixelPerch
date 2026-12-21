@@ -759,3 +759,4 @@ Always show clock in fullscreen	Всегда показывать часы в п
 Keeps the clock pill visible even when a fullscreen app is open	Оставляет капсулу часов видимой даже в полноэкранных приложениях
 IME mode	Режим IME
 Whether a Chinese, Japanese or Korean keyboard types its own letters or English	Вводит ли китайская, японская или корейская клавиатура свои символы или английские
+Which one?	Какое из них?

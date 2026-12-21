@@ -264,6 +264,20 @@ impl Host {
         self.apply_hiding(i, next);
     }
 
+    /// Window `w` began to flash: the tucked docks with its button come out
+    /// for a moment. The one in front needs no showing.
+    pub(super) fn show_flash(&mut self, w: isize) {
+        if self.tasks.active() == Some(w) {
+            return;
+        }
+        for i in 0..self.bars.len() {
+            if self.bar_groups(i).iter().any(|g| g.windows.contains(&w)) {
+                let next = self.bars[i].hiding.flash();
+                self.apply_hiding(i, next);
+            }
+        }
+    }
+
     pub(super) fn on_away_timer(&mut self, i: usize) {
         let next = self.bars[i].hiding.look(self.in_use(i));
         self.apply_hiding(i, next);

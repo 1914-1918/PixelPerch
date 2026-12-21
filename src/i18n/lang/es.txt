@@ -759,3 +759,4 @@ Always show clock in fullscreen	Mostrar siempre el reloj en pantalla completa
 Keeps the clock pill visible even when a fullscreen app is open	Mantiene visible la píldora del reloj incluso con apps en pantalla completa
 IME mode	Modo IME
 Whether a Chinese, Japanese or Korean keyboard types its own letters or English	Si un teclado chino, japonés o coreano escribe sus propios caracteres o inglés
+Which one?	¿Cuál de ellos?

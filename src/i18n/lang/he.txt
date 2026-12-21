@@ -760,3 +760,4 @@ Always show clock in fullscreen	הצג שעון תמיד במסך מלא
 Keeps the clock pill visible even when a fullscreen app is open	שומר את גלולת השעון גלויה גם כשיישום במסך מלא פתוח
 IME mode	מצב IME
 Whether a Chinese, Japanese or Korean keyboard types its own letters or English	האם מקלדת סינית, יפנית או קוריאנית כותבת באותיות שלה או באנגלית
+Which one?	איזה מהם?

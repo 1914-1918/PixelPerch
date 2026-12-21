@@ -759,3 +759,4 @@ Always show clock in fullscreen	全画面でも時計を常に表示
 Keeps the clock pill visible even when a fullscreen app is open	全画面アプリ使用中も時計ピルを表示したままにします
 IME mode	IME モード
 Whether a Chinese, Japanese or Korean keyboard types its own letters or English	中国語、日本語、韓国語のキーボードが母語の文字と英字のどちらを入力するか
+Which one?	どの場所ですか？
