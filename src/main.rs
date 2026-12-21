@@ -7,6 +7,7 @@ mod i18n;
 mod ai;
 mod app;
 mod autostart;
+mod backup;
 mod calendar;
 mod clipboard;
 mod controls;
@@ -101,6 +102,11 @@ fn run() -> Result<()> {
                 let _ = PostMessageW(Some(existing), events::WM_APP_SHOW, WPARAM(1), LPARAM(0));
             }
             return Ok(());
+        }
+
+        // Before anything reads the files it brings; its language may be another.
+        if backup::finish() {
+            i18n::apply(&app::load_startup_config().0.general.language);
         }
 
         // A run that ended without restoring Windows' taskbar left a marker.

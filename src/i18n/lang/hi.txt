@@ -760,3 +760,13 @@ Keeps the clock pill visible even when a fullscreen app is open	फ़ुलस�
 IME mode	IME मोड
 Whether a Chinese, Japanese or Korean keyboard types its own letters or English	चीनी, जापानी या कोरियाई कीबोर्ड अपने अक्षर लिख रहा है या अंग्रेज़ी
 Which one?	इनमें से कौन-सा?
+Backup	बैकअप
+Settings, notes, tasks and reminders in one file	सेटिंग्स, नोट्स, कार्य और रिमाइंडर एक ही फ़ाइल में
+Export	निर्यात करें
+Restore	पुनर्स्थापित करें
+Restore and restart	पुनर्स्थापित करके पुनः प्रारंभ करें
+Saved. Anyone who has the file can read the notes in it.	सहेजा गया। जिसके पास यह फ़ाइल है, वह इसके नोट्स पढ़ सकता है।
+This replaces your settings, notes, tasks and reminders.	यह आपकी सेटिंग्स, नोट्स, कार्य और रिमाइंडर को बदल देगा।
+The backup couldn't be saved.	बैकअप सहेजा नहीं जा सका।
+This is no PixelPerch backup, or it is damaged.	यह PixelPerch का बैकअप नहीं है, या यह खराब है।
+The backup couldn't be restored. Nothing was changed.	बैकअप पुनर्स्थापित नहीं हो सका। कुछ भी नहीं बदला गया।

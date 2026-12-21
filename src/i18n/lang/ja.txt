@@ -760,3 +760,13 @@ Keeps the clock pill visible even when a fullscreen app is open	全画面アプ�
 IME mode	IME モード
 Whether a Chinese, Japanese or Korean keyboard types its own letters or English	中国語、日本語、韓国語のキーボードが母語の文字と英字のどちらを入力するか
 Which one?	どの場所ですか？
+Backup	バックアップ
+Settings, notes, tasks and reminders in one file	設定、メモ、タスク、リマインダーを 1 つのファイルに
+Export	エクスポート
+Restore	復元
+Restore and restart	復元して再起動
+Saved. Anyone who has the file can read the notes in it.	保存しました。このファイルを持っている人は中のメモを読めます。
+This replaces your settings, notes, tasks and reminders.	現在の設定、メモ、タスク、リマインダーが置き換えられます。
+The backup couldn't be saved.	バックアップを保存できませんでした。
+This is no PixelPerch backup, or it is damaged.	PixelPerch のバックアップではないか、壊れています。
+The backup couldn't be restored. Nothing was changed.	バックアップを復元できませんでした。何も変更されていません。

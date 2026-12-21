@@ -40,6 +40,8 @@ pub enum Control {
     Muted,
     /// Data folder path and buttons.
     DataFolder,
+    /// Settings, notes, tasks and reminders into a file and back (#154).
+    Backup,
     /// The version, whether there is a newer one, and a button.
     Updates,
     /// Calendars followed by their link, and how to add one.
@@ -83,6 +85,7 @@ impl Control {
                 | Control::Muted
                 | Control::Skipped
                 | Control::DataFolder
+                | Control::Backup
                 | Control::Updates
                 | Control::Calendars
                 | Control::Language
@@ -634,7 +637,7 @@ pub fn pages() -> Vec<Page> {
                 row(k!("Muted apps"), k!("These never pop up"), Control::Muted),
             ],
         },
-        Page { title: k!("Data & about"), glyph: '\u{E946}', subtitle: k!("Where things are kept, and the version"), colour: Rgba(0xA0, 0x71, 0x4F, 0xFF), rows: vec![row(k!("Data folder"), k!("Settings and clipboard history live here"), Control::DataFolder), row(k!("Updates"), "", Control::Updates)] },
+        Page { title: k!("Data & about"), glyph: '\u{E946}', subtitle: k!("Where things are kept, and the version"), colour: Rgba(0xA0, 0x71, 0x4F, 0xFF), rows: vec![row(k!("Data folder"), k!("Settings and clipboard history live here"), Control::DataFolder), row(k!("Backup"), k!("Settings, notes, tasks and reminders in one file"), Control::Backup), row(k!("Updates"), "", Control::Updates)] },
     ]
 }
 
@@ -776,7 +779,7 @@ mod tests {
         assert_eq!(cards_of("Appearance"), [0..1, 1..5, 5..10, 10..13]);
         let behaviour = cards_of("Behaviour");
         assert_eq!((behaviour.len(), behaviour[0].clone()), (1, 0..5));
-        assert_eq!(cards_of("Data & about"), [0..1, 1..2]);
+        assert_eq!(cards_of("Data & about"), [0..1, 1..2, 2..3]);
         let tabs = cards_of("Tabs");
         assert_eq!(tabs[0], 0..PANELS.len(), "tabs on and off share the first card");
     }
