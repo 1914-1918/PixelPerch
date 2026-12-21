@@ -460,6 +460,14 @@ impl Host {
     fn icon_sources(&self, g: &Group) -> Vec<String> {
         let own = std::env::current_exe().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default();
         match self.first_window(g) {
+            Some(w) if winwatch::is_this_program(w.hwnd) => {
+                // By its process: started by another spelling of its path, our
+                // own program looked like someone else's. The window's icon is
+                // there for when none of the others can be read (#261).
+                let mut v = icon_order(self.pin_entry(g), Some(pins::entry_for_window(w)), &own, &own, None, None);
+                v.push(icons::window_source(w.hwnd));
+                v
+            }
             Some(w) => {
                 let has_icon = icons::has_icon(&w.exe);
                 let named = w.aumid.as_deref().is_some_and(|id| !tasks::is_web_app(id));
