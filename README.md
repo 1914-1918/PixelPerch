@@ -15,6 +15,10 @@
 
 ### [⬇ Download PixelPerch-Setup.exe](https://github.com/Rover1218/PixelPerch/releases/latest/download/PixelPerch-Setup.exe)
 
+> ### 1.4.0 is the most stable version so far
+> It has more than 40 fixes, big and small. It is also more lightweight: it gives
+> memory back soon after the island closes, and does less work in the background.
+>
 > **New in 1.4.0: Windows 10 and ARM64.** Both are first versions, so please
 > [say what doesn't work](https://github.com/Rover1218/PixelPerch/issues).
 > There are lyrics on the closed island, a switch between players, a dock button
@@ -28,8 +32,7 @@
 > **Updates about once a week.** Open issues and pull requests are looked at
 > every 7 days, and if something needs fixing, a new version follows. The
 > [latest release](https://github.com/Rover1218/PixelPerch/releases/latest) is
-> always the main, stable one. **1.4.0 is the most stable so far**: it is lighter
-> on memory and the processor, and has more than 40 fixes.
+> always the main, stable one.
 
 ![The island opens with music, a reminder is typed, a file is dropped on the shelf, and the pointer goes along the dock](docs/pictures/film.webp)
 
