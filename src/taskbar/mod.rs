@@ -255,8 +255,9 @@ fn is_explorer_news(msg: u32, wp: WPARAM) -> bool {
 
 struct Host {
     mode: Mode,
-    /// Resolved once per start, before Windows' bar is hidden.
     side: Side,
+    /// Where Windows' bar was before it was hidden: later it can't be asked.
+    windows_side: Option<Side>,
     cfg: TaskbarCfg,
     theme: Theme,
     dev: RenderDevice,
@@ -556,9 +557,11 @@ impl Host {
     /// Windows' bar given back) when no bar could be made.
     fn start(mode: Mode, cfg: &Config, dev: &RenderDevice, tx: &EventSender) -> Option<Host> {
         PACE.with(|p| p.set(cfg.taskbar.speed.pace()));
+        let windows_side = explorer::windows_side();
         let mut h = Host {
             mode,
-            side: geometry::resolve_side(cfg.taskbar.edge, explorer::windows_side()),
+            side: geometry::resolve_side(cfg.taskbar.edge, windows_side),
+            windows_side,
             cfg: cfg.taskbar.clone(),
             theme: cfg.active_theme().clone(),
             dev: dev.clone(),
@@ -686,7 +689,7 @@ impl Host {
     /// False when none could be made: the host then starts afresh.
     fn remake_bars(&mut self, cfg: &Config) -> bool {
         self.cfg = cfg.taskbar.clone();
-        self.side = geometry::resolve_side(self.cfg.edge, explorer::windows_side());
+        self.side = geometry::resolve_side(self.cfg.edge, self.windows_side);
         self.close_flyout();
         // Previews and the wait before them name a dock by its index, which
         // may be gone (or another one) after the bars are made again.
@@ -695,9 +698,25 @@ impl Host {
         self.hover = None;
         self.press = None;
         self.flyout_press = None;
+        self.stop_speed();
+        self.fading.clear();
+        // Another size needs other icons.
+        self.icons.clear();
+        self.unwatch_power();
+        self.unwatch_tasks();
         self.bars.clear();
         self.add_bars(geometry::wanted_monitors(&monitors::enumerate(), self.cfg.monitors));
+        self.report_to_first_bar();
         !self.bars.is_empty()
+    }
+
+    /// What Windows tells the dock goes to its first bar, and that may be a
+    /// new one: without this, a dock made again hears of no new window.
+    fn report_to_first_bar(&mut self) {
+        self.arm_clock();
+        self.watch_power();
+        self.watch_tasks();
+        self.place_tray();
     }
 
     fn add_bars(&mut self, mons: Vec<MonitorInfo>) {
@@ -1044,12 +1063,8 @@ impl Host {
         self.fading.clear();
         self.redraw_all();
         self.refresh_hiding();
-        self.arm_clock();
-        // The first bar may be a new one.
         self.arm_live_speed();
-        self.watch_power();
-        self.watch_tasks();
-        self.place_tray();
+        self.report_to_first_bar();
     }
 
     /// Windows' own pins changed: picks up new ones, drops unpinned ones.
@@ -1107,18 +1122,22 @@ impl Host {
         log::debug(&format!("taskbar: pins took {} ms", started.elapsed().as_millis()));
     }
 
-    /// Window events go to the first bar; moves them when it changes.
-    fn watch_tasks(&mut self) {
-        let first = self.bars.first().map(|b| b.hwnd.0 as isize);
-        if first == self.watching {
-            return;
-        }
+    fn unwatch_tasks(&mut self) {
         if let Some(old) = self.watching.take() {
             winwatch::stop(HWND(old as *mut _));
             SHELL_MSG.set(0);
             pins::watch_windows_pins(0);
             net::watch(0);
         }
+    }
+
+    /// Window events go to the first bar; moves them when it changes.
+    fn watch_tasks(&mut self) {
+        let first = self.bars.first().map(|b| b.hwnd.0 as isize);
+        if first == self.watching {
+            return;
+        }
+        self.unwatch_tasks();
         if let Some(f) = first {
             SHELL_MSG.set(winwatch::start(HWND(f as *mut _)));
             pins::watch_windows_pins(f);
