@@ -28,7 +28,8 @@
 > **Updates about once a week.** Open issues and pull requests are looked at
 > every 7 days, and if something needs fixing, a new version follows. The
 > [latest release](https://github.com/Rover1218/PixelPerch/releases/latest) is
-> always the main, stable one.
+> always the main, stable one. **1.4.0 is the most stable so far**: it is lighter
+> on memory and the processor, and has more than 40 fixes.
 
 ![The island opens with music, a reminder is typed, a file is dropped on the shelf, and the pointer goes along the dock](docs/pictures/film.webp)
 
