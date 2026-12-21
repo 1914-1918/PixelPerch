@@ -137,7 +137,7 @@ in **Settings, General**.
 | | |
 |---|---|
 | **Music**: whatever plays on your PC, with a seek bar, volume and, if you like, synced lyrics, on the closed island too. When several apps have something playing, dots switch between them.<br>![Music](docs/pictures/music.png) | **Search** (Alt+Space): apps, settings and files. Windows' own tools such as Device Manager are found too, and an open app comes to the front. Paste a path, and Enter opens that file or folder. With nothing typed, the last 10 things you opened.<br>![Search](docs/pictures/search.png) |
-| **AI**: ChatGPT, Claude, Gemini and others, one click away in your browser.<br>![AI](docs/pictures/ai.png) | **Calendar**: the month, and reminders. Write "call mum 6pm", and the island tells you then.<br>![Calendar](docs/pictures/calendar.png) |
+| **AI**: ChatGPT, Claude, Gemini and others, one click away in your browser. Drag the tiles into your own order.<br>![AI](docs/pictures/ai.png) | **Calendar**: the month, and reminders. Write "call mum 6pm", and the island tells you then.<br>![Calendar](docs/pictures/calendar.png) |
 | **Notes**: write something down. It is saved by itself.<br>![Notes](docs/pictures/notes.png) | **File shelf**: drop files on the island, go to another folder or app, and drag them out again.<br>![File shelf](docs/pictures/shelf.png) |
 | **Widgets**: weather, your drives and a timer.<br>![Widgets](docs/pictures/widgets.png) | **Wallpapers**: sections such as Calm, Nature and Space, cut to your screen. "Daily" brings a new one every day.<br>![Wallpapers](docs/pictures/wallpapers.png) |
 | **Tools**: screenshots, and files into other formats.<br>![Tools](docs/pictures/tools.png) | **Task Manager**: what your PC is doing (the NPU too, if it has one), and an ✕ to end an app.<br>![Task Manager](docs/pictures/taskmgr.png) |
@@ -161,7 +161,8 @@ empty pill, or nothing at all until you point at it (**Hidden**, good for OLED
 screens). That is in **Settings** too.
 
 **The closed clock** can be up to 150% bigger (**Settings, Appearance**), and show
-the weekday, the date or only the time (**Settings, General**).
+the weekday, the date or only the time (**Settings, General**). It can also stay
+while an app is in fullscreen.
 
 **Opening it**: point at the island, or click it if you prefer; a key can open
 it from any app too. With two screens it can stay on the main one, on the other
@@ -246,7 +247,8 @@ with a password, and videos Windows can't play, can't be converted.
 A click on a tile switches it. The **›** opens a page inside the island: Wi-Fi
 networks, Bluetooth devices, accessibility, projecting and casting. Scroll over
 the tiles for the second page. What your PC doesn't have, such as Wi-Fi on a
-desktop with a cable, is grey and comes last.
+desktop with a cable, is grey and comes last. On the sound page, each app has a
+volume and a mute button of its own.
 
 ## The dock
 

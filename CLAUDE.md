@@ -409,7 +409,11 @@ it.
   per tab (#264); a Settings button in the island (#265); a Start menu of our own
   (#258, #278); Bluetooth batteries on the dock (#298: Quick Controls has them);
   more kinds of glass (#300: Opacity does it); a closed island that makes way for
-  the pointer (#303); and a text size (#301: Windows' own display scale does it).
+  the pointer (#303); a text size (#301: Windows' own display scale does it); and
+  filters by type in Search (#306: equally good matches already put apps first).
+- **Open, but not in 1.4.0:** calling a tucked dock when another screen lies right
+  past its edge (#305). The pointer is gone before `EDGE_MS` are over, and holding
+  it there means watching every mouse move.
 - **Windows 10 was declined once (#111) and is now in**, on GitHub and in the Store:
   many asked. Keep it working, but don't build anything for it alone.
 
@@ -554,6 +558,8 @@ Since 1.3.0, for 1.4.0 (about 2026-12-23):
   (`search/running.rs`, #250); editors, browsers, File Explorer and Terminal open a
   new window (more with `[search] new_window`), and open windows are listed below
   their app. Windows' own tools (`search/pages.rs`, #288) and pasted paths (#283).
+  Ctrl+Backspace deletes a word in every one-line field (`ui/field.rs`, #306), by
+  the same rule as in Notes (`word_start` in `ui/edit.rs`).
 - **AI tab:** tiles dragged into another order (`[ai] order`, #266).
 - **Calendar and weather:** a calendar that failed is tried again after one
   minute, then ever later up to the usual half hour (`RETRY` in
@@ -573,7 +579,9 @@ Since 1.3.0, for 1.4.0 (about 2026-12-23):
   clock (#254), IME mode (#274), a tucked dock that comes out for a flashing app
   (#293), a click on our own button opens Settings (`launch.rs`, #231,
   #223), a way back to the dock in the tray icon's menu (#214), and docks that are
-  made again in place when their size or side changes (`remake_bars`, #232).
+  made again in place when their size or side changes (`remake_bars`, #232). What
+  Windows tells the dock goes to its first bar, so new bars need
+  `report_to_first_bar`; without it the dock hears of no new window.
 - **Quick Controls:** mute per app (#241), lists that scroll (#181), and the
   microphone for calls muted with the main one (#202).
 - **Fixes:** #158, #160, #162, #170, #171, #176, #183, #189, #191, #194, #197, #205,
