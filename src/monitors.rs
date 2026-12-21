@@ -121,6 +121,23 @@ pub fn is_fullscreen(window: RectI, monitor: RectI, class_name: &str) -> bool {
         && window.bottom >= monitor.bottom
 }
 
+/// Whether `hwnd` covers the whole monitor it is on.
+pub fn fills_its_screen(hwnd: windows::Win32::Foundation::HWND) -> bool {
+    use windows::Win32::Foundation::RECT;
+    use windows::Win32::Graphics::Gdi::{MONITOR_DEFAULTTONEAREST, MonitorFromWindow};
+    use windows::Win32::UI::WindowsAndMessaging::GetWindowRect;
+    let mut r = RECT::default();
+    // SAFETY: plain queries; a window that is gone fails them.
+    let monitor = unsafe {
+        if GetWindowRect(hwnd, &mut r).is_err() {
+            return false;
+        }
+        info_for(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST))
+    };
+    let window = RectI { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+    monitor.is_some_and(|m| is_fullscreen(window, m.rect, &crate::taskbar::winwatch::class_of(hwnd)))
+}
+
 /// Whether Windows says a Direct3D game holds the screen exclusively. Such
 /// a game minimises when a window comes over it (#37), however it is framed.
 pub fn game_holds_screen() -> bool {

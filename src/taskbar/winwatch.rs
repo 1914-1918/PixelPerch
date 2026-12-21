@@ -9,7 +9,7 @@ use windows::Win32::Foundation::{CloseHandle, ERROR_SUCCESS, HWND, LPARAM, PROPE
 use windows::Win32::Storage::Packaging::Appx::GetApplicationUserModelId;
 use windows::Win32::System::Threading::{OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION};
 use windows::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
-use windows::Win32::UI::Input::KeyboardAndMouse::{VK_ESCAPE, VK_LWIN};
+use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_ESCAPE, VK_LBUTTON, VK_LWIN, VK_MENU, VK_TAB};
 use windows::Win32::UI::Accessibility::{HWINEVENTHOOK, SetWinEventHook, UnhookWinEvent};
 use windows::Win32::UI::Shell::PropertiesSystem::{IPropertyStore, SHGetPropertyStoreForWindow};
 use windows::Win32::UI::WindowsAndMessaging::{
@@ -116,6 +116,13 @@ fn process_aumid(pid: u32) -> Option<String> {
     }
 }
 
+/// Whether the window is one of this program's.
+pub fn is_this_program(h: isize) -> bool {
+    let mut pid = 0u32;
+    unsafe { GetWindowThreadProcessId(HWND(h as *mut _), Some(&mut pid)) };
+    pid == std::process::id()
+}
+
 /// This running PixelPerch process's app id, when packaged.
 pub fn own_aumid() -> Option<String> {
     process_aumid(std::process::id())
@@ -191,9 +198,78 @@ fn parked_at(left: i32, top: i32) -> bool {
     left <= PARKED_AT && top <= PARKED_AT
 }
 
+/// How long after a click past Start or Search the app that was there before
+/// may still be put in front again.
+const GIVEN_BACK_MS: u64 = 2000;
+
+thread_local! {
+    /// The window last brought forward past Start or Search, and when.
+    static PAST_PANEL: Cell<Option<(isize, u64)>> = const { Cell::new(None) };
+}
+
 /// Brings a window forward, restoring it if minimised or left off-screen. The dock just took
 /// the user's click, so Windows lets us set the foreground.
 pub fn activate(h: isize) {
+    let past = shell_panel_in_front().is_some();
+    bring_forward(h);
+    PAST_PANEL.set(past.then(|| (h, crate::clipboard::panel::tick_ms())));
+}
+
+/// Window `front` has come to the front. As Start closes, Windows gives the
+/// front back to the fullscreen app from before, over the app the user has
+/// just chosen on the dock (#304): that one comes forward again, once.
+pub fn on_front(front: isize) {
+    let Some((wanted, at)) = PAST_PANEL.get() else { return };
+    let hwnd = HWND(front as *mut _);
+    // News of a window that isn't in front any more says nothing.
+    if unsafe { GetForegroundWindow() } != hwnd {
+        return;
+    }
+    let pid = |h: HWND| {
+        let mut p = 0u32;
+        unsafe { GetWindowThreadProcessId(h, Some(&mut p)) };
+        p
+    };
+    let same_app = front == wanted || pid(hwnd) == pid(HWND(wanted as *mut _));
+    let since = crate::clipboard::panel::tick_ms().saturating_sub(at);
+    // With the taskbar tucked away a maximised window is as large as the
+    // screen too, but it is no fullscreen app.
+    let fullscreen = !unsafe { IsZoomed(hwnd) }.as_bool() && crate::monitors::fills_its_screen(hwnd);
+    match given_back(since, same_app, fullscreen, user_is_pressing()) {
+        GivenBack::Wait => {}
+        GivenBack::Over => PAST_PANEL.set(None),
+        GivenBack::Again => {
+            PAST_PANEL.set(None);
+            crate::log::debug("taskbar: the fullscreen app was given the front back; again");
+            bring_forward(wanted);
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+enum GivenBack {
+    /// Not this window; one may still come.
+    Wait,
+    Over,
+    Again,
+}
+
+fn given_back(since_ms: u64, same_app: bool, fills_screen: bool, pressing: bool) -> GivenBack {
+    if since_ms > GIVEN_BACK_MS {
+        return GivenBack::Over;
+    }
+    if same_app || !fills_screen {
+        return GivenBack::Wait;
+    }
+    // A click or Alt+Tab: the user went back on their own.
+    if pressing { GivenBack::Over } else { GivenBack::Again }
+}
+
+fn user_is_pressing() -> bool {
+    [VK_LBUTTON, VK_MENU, VK_TAB].into_iter().any(|k| unsafe { GetAsyncKeyState(i32::from(k.0)) } < 0)
+}
+
+fn bring_forward(h: isize) {
     let hwnd = HWND(h as *mut _);
     unsafe {
         if IsIconic(hwnd).as_bool() {
@@ -441,6 +517,18 @@ pub fn stop(hwnd: HWND) {
 mod tests {
     use super::*;
     use crate::taskbar::tasks::TaskList;
+
+    #[test]
+    fn a_fullscreen_app_given_the_front_back_makes_way_once() {
+        // The game comes back by itself, a second after the click.
+        assert_eq!(given_back(1000, false, true, false), GivenBack::Again);
+        // The chosen app itself, its other windows, or a small window.
+        assert_eq!(given_back(100, true, true, false), GivenBack::Wait);
+        assert_eq!(given_back(100, false, false, false), GivenBack::Wait);
+        // The user clicked the game or pressed Alt+Tab; or it is long ago.
+        assert_eq!(given_back(1000, false, true, true), GivenBack::Over);
+        assert_eq!(given_back(GIVEN_BACK_MS + 1, false, true, false), GivenBack::Over);
+    }
 
     #[test]
     fn only_a_window_where_minimised_ones_go_is_parked() {

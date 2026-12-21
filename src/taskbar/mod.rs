@@ -1179,6 +1179,9 @@ impl Host {
             // Our own dock, menus and flyouts coming forward change nothing.
             Some(ShellEvent::Activated(Some(h))) if self.is_ours(h) => {}
             Some(ShellEvent::Activated(w)) => {
+                if let Some(h) = w {
+                    winwatch::on_front(h);
+                }
                 self.read_if_new(&ShellEvent::Activated(w));
                 self.update_tasks(|t| t.set_active(w));
                 self.saw_active();
