@@ -1,7 +1,8 @@
 # PixelPerch: notes for coding agents and contributors
 
 A Dynamic-Island-style notch and a taskbar replacement ("the dock") for
-Windows 11. One Rust program of about 3 MB, no framework, no web view. The
+Windows 11, and since 1.4.0 for Windows 10 (version 2004 on) and ARM64. One Rust
+program of about 3 MB, no framework, no web view. The
 [README](README.md) says what it does for people; this file says how it works
 and what to watch out for. Keep it true: when you change something described
 here, change it here too.
@@ -14,7 +15,7 @@ cargo build --release                   # 1 to 4 minutes (LTO)
 powershell -ExecutionPolicy Bypass -File scripts\install.ps1    # build, then install to .\app and start
 python scripts\pictures.py              # draws docs\pictures again (needs Pillow)
 python scripts\film.py                  # the README's film, link.png and dist\film.mp4 (needs ffmpeg too)
-powershell -ExecutionPolicy Bypass -File scripts\release.ps1 -Version 1.2.3 -Notes "..." -Publish
+powershell -ExecutionPolicy Bypass -File scripts\release.ps1 -Version 1.2.3 -Notes "..." -Arm64 -Publish
 powershell -ExecutionPolicy Bypass -File scripts\store.ps1      # the Microsoft Store's package, into dist
 ```
 
@@ -100,9 +101,30 @@ comments and order stay.
 | `settings/` | the Settings window |
 | `i18n/` | the words in every language |
 | `setup/`, `update/` | installing, package identity, removing; updates |
+| `winver.rs`, `launch.rs` | which Windows this is; when a second start brings Settings forward |
 | `kept.rs`, `net.rs`, `log.rs`, `support.rs`, `autostart.rs` | small files in `data\`, web requests, debug output (never to disk), "this PC doesn't have that", starting with Windows |
 
 Every file starts with a `//!` comment saying what it is for. Read that first.
+
+## Windows 10 and ARM64
+
+`src/winver.rs` says which Windows it is; ask `is_11()` there and nowhere else.
+The oldest is build 19041, the first that gives a program in a folder of its own
+an identity; the setup refuses older ones. What differs on Windows 10:
+
+- **No blur and no Mica** (`render/mod.rs`, `settings/window.rs`): it counts as
+  "transparency off", so the glass is the denser tint. Asking for the blur anyway
+  gives a black rectangle.
+- **Fonts and icons**: Segoe UI and Segoe MDL2 Assets instead of the Variable and
+  Fluent ones. Some glyphs aren't in MDL2: `old_glyph` in `ui/painter.rs` gives
+  each another. A new icon needs a look there.
+- **Windows' own volume popup** has another window (`CLASS_10` in `popups/osd.rs`).
+- **The identity package** is `pixelperch-win10.msix` (see "Setup").
+- `NP_AS_10=1` makes tests draw as Windows 10 does.
+
+ARM64 is the same source built for `aarch64-pc-windows-msvc`, with files of its
+own that end in `-arm64`. **From 1.4.0 on, every release needs `-Arm64`**: ARM
+copies ask the newest release for `update-arm64.json`.
 
 ## The dock
 
@@ -136,6 +158,19 @@ Every file starts with a `//!` comment saying what it is for. Read that first.
 - **Windows of programs run as administrator** (`winwatch.rs`): `ShowWindow`
   does nothing to them, so `activate` opens a minimised one with
   `SwitchToThisWindow` (#160).
+- **A click past the Start menu** (`PAST_PANEL` in `winwatch.rs`, #304): when
+  Start or Search closes, Windows gives the front back to the window that had it
+  before, which may be a fullscreen game covering the app just clicked. So for
+  two seconds after such a click the app is brought forward once more, and only
+  if a real fullscreen window (not a maximised one) took the front without a
+  click or key of the user's.
+- **PixelPerch's own windows** are known by process id, not by path, and their
+  button falls back to the window's own icon (`icon_sources`, #261).
+- **A tucked dock comes out when an app flashes** (`Hiding::flash` in `hide.rs`,
+  `show_flash` in `tuck.rs`, #293), never over a game.
+- **Items beside the clock** (`[taskbar] status_order`, #254) have an order of
+  their own; what the list leaves out follows in the usual order. **IME mode**
+  (`[taskbar] ime`, `lang.rs`, #274) is off at first.
 - **Which apps a dock shows** (`[taskbar] apps`): all, only those open on its
   screen with the pins ("screen"), or without them ("open", #185).
 - **Right-clicking the dock** (`buttons.rs`, `dock_lines`) also offers
@@ -220,9 +255,13 @@ gives it to the exe in its folder.
   setup must not belong to it: as built, the manifest names a package that
   doesn't exist (`PixelPerch.SetupApp`), and installing writes the same bytes
   with `PixelPerch.Personal`. Both names have the same length on purpose.
+- **The portable copy** never goes through the installer, so `release.ps1` writes
+  that name into it. Copies up to 1.3.0 still had the setup's name, and "Set up"
+  in the Notifications tab did nothing (#253): `identity::set_up` now renames
+  such an exe first (`install::become_app`), then registers and starts again.
 - Windows 10 and ARM64 have packages of their own (`pixelperch-win10.msix`,
   `pixelperch-arm64.msix`) with a second certificate, made by
-  `make-package.ps1 -Others`, so nobody on Windows 11 is asked again.
+  `make-package.ps1 -Others`, so nobody on Windows 11 x64 is asked again.
 - The certificate's key was destroyed after signing (`make-package.ps1`), so
   trusting it can't be abused. A new package therefore means a new certificate
   and one more administrator question for everybody. Avoid changing
@@ -249,14 +288,21 @@ is installed only on a click.
    repository, never inside it. **Never print, commit or upload it.** If it is
    lost, installed copies can't be updated any more. Don't run `make-keys.ps1`
    on a PC without it: that would make a different key.
-3. `scripts\release.ps1 -Version X.Y.Z -Notes "..." -Publish` (with `-Gh <path>`
-   if the GitHub CLI isn't on `PATH`). It sets the version in `Cargo.toml`,
-   tests, builds, signs, commits, tags, pushes, and creates the release with
-   both files. Without `-Publish` it only fills `dist\`.
-4. If it stops after the tag was pushed, create the release by hand with the
-   files in `dist\`:
-   `gh release create vX.Y.Z dist\PixelPerch-Setup.exe dist\update.json --latest`.
-5. A release must always have both files, under exactly these names.
+3. `scripts\release.ps1 -Version X.Y.Z -Notes "..." -Arm64 -Publish` (with
+   `-Gh <path>` if the GitHub CLI isn't on `PATH`). It sets the version in
+   `Cargo.toml`, tests, builds, signs, commits, tags, pushes, and creates the
+   release with all its files. Without `-Publish` it only fills `dist\`, but it
+   changes the version in `Cargo.toml` all the same: put that back after a trial,
+   and never install a trial that carries the coming version, as it wouldn't
+   update to the real one.
+4. A release always has these six files, under exactly these names:
+   `PixelPerch-Setup.exe`, `PixelPerch-portable-x64.zip`, `update.json`, and
+   `PixelPerch-Setup-arm64.exe`, `PixelPerch-portable-arm64.zip`,
+   `update-arm64.json`. If the script stops after the tag was pushed, create the
+   release by hand with all six (`gh release create vX.Y.Z <files> --latest`).
+5. **Only the owner says when.** Nothing is pushed or published before that: not
+   the code, the tag, the release or the wiki. The Store's package and texts
+   (`package\store\listing.md`) are made for the same version.
 
 ## The Microsoft Store's copy
 
@@ -268,7 +314,9 @@ update**, Packages), which only the owner can do.
 `dist\PixelPerch-Store-<version>.msix`. It is unsigned: the Store signs it. What
 to fill in there is in `package\store\listing.md`; its pictures come from
 `python scripts\pictures.py store`. `src/store.rs` is the only new module;
-everywhere else, look for `STORE`. What is different, and why:
+everywhere else, look for `STORE`. `MinVersion` in its manifest is 10.0.19041.0
+since 1.4.0: Windows 10 there too, as the owner decided. It is x64 only; ARM PCs
+run it by emulation. What is different from the setup's copy, and why:
 
 - **No setup, no updater, no certificate.** Windows installs, updates and
   removes it, and the package itself gives the identity. `build.rs` leaves the
@@ -333,7 +381,7 @@ it.
   the tab row is full enough, and Windows and Search already cover sums.
 - **Declined in December 2026:** hover previews on the real desktop (Aero Peek,
   #75), more dock shortcuts and a default tab (#105: they make it messy), a
-  Fences-style organiser (#106), Windows 10 (#111), and starting before
+  Fences-style organiser (#106), and starting before
   Windows' own startup list (#109: it needs administrator rights). Files in
   `package\` that sign or pack never come from a pull request.
   Also: a password for Notes (#125), a widget ecosystem (#126), dots for apps
@@ -350,6 +398,16 @@ it.
   downloaded icons for websites in the AI tab (#249); a see-through island
   (#198); a second window (#152), a tour (#153), Spotify playlists (#155); window
   animations and magnification (#222, #224 to #230); and snow.
+- **Declined in the days before 1.4.0:** a button per window ("never combine",
+  #286); dragging tray icons out of "^" (#287, asked again); checks made for one
+  player only, such as Spotify (#290); the island on every screen (#291: one, that
+  follows the mouse or is chosen); another way of drawing frames (#292); a height
+  per tab (#264); a Settings button in the island (#265); a Start menu of our own
+  (#258, #278); Bluetooth batteries on the dock (#298: Quick Controls has them);
+  more kinds of glass (#300: Opacity does it); a closed island that makes way for
+  the pointer (#303); and a text size (#301: Windows' own display scale does it).
+- **Windows 10 was declined once (#111) and is now in**, on GitHub and in the Store:
+  many asked. Keep it working, but don't build anything for it alone.
 
 ## Style
 
@@ -471,22 +529,45 @@ instead of 5.2. New in it, and where it is:
   it, and screens whose brightness can't be set are remembered, not asked again
   at every start.
 
-Since 1.3.0, for the next release (about 2026-12-23):
+Since 1.3.0, for 1.4.0 (about 2026-12-23):
 
+- **Windows 10 and ARM64** (#295, #289): see their chapter above.
 - **Smaller and lighter:** the packed translations, the memory handed back, and
   the dock's regular look for icons at a tenth of its cost.
 - **Island:** what stands beside the time (`[island] clock_date`, #163), a bigger
-  closed clock (`clock_size`, 100 to 150, #239), the other screen
-  (`[general] follow = "other"`, #184), gliding lists (#157), folders listed with
-  Space (#178), Hebrew (#188, #192).
+  closed clock (`clock_size`, 100 to 150, #239, #62), the other screen
+  (`[general] follow = "other"`, #184), gliding lists (`ui/glide.rs`, #157), folders
+  listed with Space (#178), Hebrew (#188, #192). Opening with a click
+  (`[island] open_on = "click"`) or a key (`[island] key`, off at first, #257), and
+  the clock kept over fullscreen apps (`fullscreen_clock`, #246). After fullscreen,
+  and when the pointer comes straight back, it opens again (#182).
+- **Music:** the current line of the lyrics on the closed island
+  (`[music] closed_lyrics`, #256; a timer runs only while a line can be seen), dots
+  to switch between players that are open (#261), the wheel over the volume (#255),
+  and players that are only in the Start menu, such as Spotify from its website
+  (`shortcut_in` in `music/empty.rs`, #261).
+- **Search:** an open app comes forward instead of starting twice
+  (`search/running.rs`, #250); editors, browsers, File Explorer and Terminal open a
+  new window (more with `[search] new_window`), and open windows are listed below
+  their app. Windows' own tools (`search/pages.rs`, #288) and pasted paths (#283).
+- **AI tab:** tiles dragged into another order (`[ai] order`, #266).
+- **Calendar and weather:** a calendar that failed is tried again after one
+  minute, then ever later up to the usual half hour (`RETRY` in
+  `calendar/feeds.rs`), and the weather asks which place of a name is meant (#294).
+- **Task Manager:** a tile for the NPU, kept out of the GPU's number (#296).
+- **Settings:** says when a change can't be saved (#279); a YouTube button in
+  Data & about.
 - **Dock:** a button for each browser profile (#179), names for the icons under
   "^" (#177), icons from the top on a side dock (`vertical_align`, #233), only the
-  clock on docks without the tray (#213), each keyboard language once (#240), and
-  a click on the dock closes an open menu (#187).
+  clock on docks without the tray (#213), each keyboard language once (#240), a
+  click on the dock closes an open menu (#187), an order for the items beside the
+  clock (#254), IME mode (#274), a tucked dock that comes out for a flashing app
+  (#293), and a click on our own button opens Settings (`launch.rs`, #231, #223).
 - **Quick Controls:** mute per app (#241), lists that scroll (#181), and the
   microphone for calls muted with the main one (#202).
 - **Fixes:** #158, #160, #162, #170, #171, #176, #183, #189, #191, #194, #197, #205,
-  #210, #211, #215, #217, #234, #236, #244, #247, #248.
+  #210, #211, #215, #217, #234, #235 (#209), #236, #244, #247, #248, #253, #263, #268, #270,
+  #272, #273, #275, #277, #279, #284, #285, #304.
 
 Updates come about once a week. Open issues and pull requests are looked at
 every 7 days. A pull request does one thing and names its issue (`Fixes #123`).
@@ -514,7 +595,12 @@ The wiki is a git repository of its own (`PixelPerch.wiki.git`, branch
   without a length (#247), and muting two real microphones at once (#202).
 - Converting while the user's own Office is open, and icons of administrator
   programs that identify themselves only by GUID.
-- ARM64: compiles here (`cargo check --target aarch64-pc-windows-msvc`); linking
-  needs Visual Studio's ARM64 build tools. `release.ps1 -Arm64` makes its files.
-- Windows 10 (build 19041 on, `src/winver.rs`): only its look was drawn here
-  (`NP_AS_10=1` in tests). It has not run on a Windows 10 PC, the dock least of all.
+- ARM64: builds and links here with Visual Studio's ARM64 tools, but has never been
+  started on an ARM PC.
+- Windows 10: only its look was drawn here (`NP_AS_10=1`). One tester ran it (#295);
+  we have no Windows 10 PC. Least known: tray icons, as it lacks Windows 11's
+  `NotifyIconSettings` in the registry, the dock, and the Store's copy.
+- The fix for #304 follows from the report and was tested as logic, not with a
+  game. "Set up" in a portable copy (#253) wasn't tried from start to end, and the
+  first person who reported #253 had the right name in the exe, so may have another
+  cause.
