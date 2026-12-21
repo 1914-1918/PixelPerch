@@ -24,6 +24,8 @@ pub struct SystemSample {
     pub mem_total: u64,
     pub gpu: Option<f32>,
     pub gpu_temp_c: Option<u32>,
+    /// Busiest NPU engine; None without an NPU.
+    pub npu: Option<f32>,
     pub disk_bps: u64,
     pub net_bps: u64,
     pub apps: Vec<AppRow>,
@@ -113,6 +115,7 @@ struct State {
     procs: ProcReader,
     names: Names,
     pdh: Option<Pdh>,
+    npu_luids: Vec<u32>,
     nvidia: Option<windows::Win32::Foundation::LUID>,
     prev_cpu: HashMap<ProcId, u64>,
     prev_sys: Option<(u64, u64)>,
@@ -132,6 +135,7 @@ impl State {
             procs: ProcReader::default(),
             names: Names::default(),
             pdh: Pdh::open(),
+            npu_luids: sys::npu_luids(),
             nvidia: sys::nvidia_luid(),
             prev_cpu: HashMap::new(),
             prev_sys: None,
@@ -177,9 +181,9 @@ impl State {
         let net_bps = (net.saturating_sub(self.prev_net) as f64 / secs) as u64;
         self.prev_net = net;
 
-        let (gpu, gpu_temp_c, disk_bps) = self.gpu_and_disk();
+        let (gpu, gpu_temp_c, npu, disk_bps) = self.gpu_and_disk();
         let (mem_used, mem_total) = sys::memory();
-        self.last = SystemSample { cpu, mem_used, mem_total, gpu, gpu_temp_c, disk_bps, net_bps, apps: Vec::new(), reading: false };
+        self.last = SystemSample { cpu, mem_used, mem_total, gpu, gpu_temp_c, npu, disk_bps, net_bps, apps: Vec::new(), reading: false };
         SystemSample { reading: true, ..self.resend() }
     }
 
@@ -200,17 +204,20 @@ impl State {
         SystemSample { apps: rows, ..self.last.clone() }
     }
 
-    fn gpu_and_disk(&mut self) -> (Option<f32>, Option<u32>, u64) {
-        let Some(pdh) = &self.pdh else { return (None, None, 0) };
+    fn gpu_and_disk(&mut self) -> (Option<f32>, Option<u32>, Option<f32>, u64) {
+        let Some(pdh) = &self.pdh else { return (None, None, None, 0) };
         pdh.collect();
         let inst = pdh.gpu_instances();
         let disk = pdh.disk_bps();
-        let gpu = super::calc::gpu_percent(&inst);
+        // NPU engines count as Compute engines of their own adapter: they
+        // belong in their own figure, not in the GPU's.
+        let npu = super::calc::engines_percent(&inst, |low| low.is_some_and(|l| self.npu_luids.contains(&l)));
+        let gpu = super::calc::engines_percent(&inst, |low| low.is_none_or(|l| !self.npu_luids.contains(&l)));
         // Only ask for the temperature while the NVIDIA GPU is already awake: querying a
         // sleeping laptop dGPU would wake it and cost battery.
         let awake = self.nvidia.filter(|luid| super::calc::luid_busy(&inst, luid.LowPart));
         let temp = awake.and_then(sys::gpu_temperature);
-        (gpu, temp, disk)
+        (gpu, temp, npu, disk)
     }
 }
 
