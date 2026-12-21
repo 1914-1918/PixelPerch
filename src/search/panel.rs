@@ -10,7 +10,7 @@ use super::index::Files;
 use super::recent::Recent;
 use super::shell::{Shell, show_in_folder};
 use super::running::{Open, Opening, app_keys, launch_in_background, opening, windows_of};
-use super::{AppItem, Found, News, Target, rank, with_windows};
+use super::{AppItem, Found, News, Target, pages, rank, with_windows};
 use crate::clipboard::watch::{Payload, read_text, write};
 use crate::config::{Rgba, data_dir};
 use crate::controls::system;
@@ -216,7 +216,7 @@ fn open(t: &Target, name: &str, new: bool, many: &[String]) -> bool {
             winwatch::activate(*h);
         }
         Target::File(path) => return pins::launch(path),
-        Target::Page(address) => system::open(address),
+        Target::Page(address) => system::open(&pages::tool_path(address).unwrap_or_else(|| address.to_string())),
         Target::Web(words) => system::open(&format!("{WEB}{}", url_encode(words))),
         // Copied by `run`, which has the window the clipboard needs.
         Target::Answer(_) => return false,

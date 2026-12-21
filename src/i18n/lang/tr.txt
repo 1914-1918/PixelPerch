@@ -50,11 +50,19 @@ Brightness	Parlaklık
 Built-in screen	Dahili ekran
 Click	Tıkla
 Ctrl+Shift+Space	Ctrl+Shift+Space
+Device Manager	Aygıt Yöneticisi
+Disk Management	Disk Yönetimi
+Environment variables	Ortam değişkenleri
+Group Policy	Grup İlkesi
 Hover	Üzerine gelme
+Local Security Policy	Yerel Güvenlik İlkesi
+Network connections	Ağ bağlantıları
 Open island	Adayı aç
 Open island key	Ada açma tuşu
 Opens or closes the island from any app	Herhangi bir uygulamadan adayı açar veya kapatır
 Point at the closed island, or click it	Kapalı adanın üzerine gelin veya tıklayın
+Power plans	Güç planları
+Programs and Features	Programlar ve Özellikler
 Screen {}	Ekran {}
 Brightness can't be changed on this screen	Bu ekranda parlaklık değiştirilemez
 Busy	Meşgul
@@ -473,6 +481,7 @@ Snow	Kar
 Solid when closed	Kapalıyken opak
 Some files are still in use: {}	Bazı dosyalar hâlâ kullanımda: {}
 Sound	Ses
+Sound devices	Ses aygıtları
 Sound output	Ses çıkışı
 Space	Uzay
 Space between an island dock and the screen edge	Ada biçimli dock ile ekran kenarı arasındaki boşluk
@@ -489,6 +498,7 @@ Stopped; the rest wasn't converted	Durduruldu; kalanlar dönüştürülmedi
 Storage	Depolama
 Sunset	Gün batımı
 Synced lyrics	Eşitlenmiş şarkı sözleri
+System properties	Sistem özellikleri
 Tabs	Sekmeler
 Task Manager	Görev Yöneticisi
 Task Manager order	Görev Yöneticisi sırası
@@ -630,6 +640,7 @@ Windows didn't change the mobile hotspot	Windows mobil etkin noktayı değiştir
 Windows didn't take the certificate	Windows sertifikayı kabul etmedi
 Windows didn't take the picture	Windows resmi kabul etmedi
 Windows didn't turn {} on	Windows şunu açmadı: {}
+Windows features	Windows özellikleri
 Windows go under the dock	Pencereler dock'un altına uzanır
 Windows has no support for this file's format	Windows bu dosyanın biçimini desteklemiyor
 Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.	Windows Bluetooth cihazlarınızı bulamadı. Windows'un kendi Bluetooth sayfası da aramaya devam ediyorsa Windows sorunu araştırabilir.
@@ -637,6 +648,7 @@ Windows kept {} on	Windows şunu açık bıraktı: {}
 Windows notifications in the island	Adada Windows bildirimleri
 Windows refused the change	Windows değişikliği reddetti
 Windows refused the change ({})	Windows değişikliği reddetti ({})
+Windows tool	Windows aracı
 Windows' folder wasn't found	Windows klasörü bulunamadı
 Windows' picture support is missing	Windows resim desteği eksik
 Windows' search isn't running, so files are left out	Windows Search çalışmıyor, bu yüzden dosyalar dahil edilmedi

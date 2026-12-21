@@ -49,11 +49,19 @@ Brightness	Яркость
 Built-in screen	Встроенный экран
 Click	Клик
 Ctrl+Shift+Space	Ctrl+Shift+Пробел
+Device Manager	Диспетчер устройств
+Disk Management	Управление дисками
+Environment variables	Переменные среды
+Group Policy	Групповая политика
 Hover	Наведение
+Local Security Policy	Локальная политика безопасности
+Network connections	Сетевые подключения
 Open island	Открыть остров
 Open island key	Клавиша открытия острова
 Opens or closes the island from any app	Открывает или закрывает остров из любого приложения
 Point at the closed island, or click it	Наведите курсор на закрытый остров или нажмите на него
+Power plans	Схемы электропитания
+Programs and Features	Программы и компоненты
 Screen {}	Экран {}
 Brightness can't be changed on this screen	Яркость этого экрана нельзя изменить
 Busy	Занят
@@ -452,6 +460,7 @@ Snow	Снег
 Solid when closed	Непрозрачный в закрытом виде
 Some files are still in use: {}	Некоторые файлы еще используются: {}
 Sound	Звук
+Sound devices	Звуковые устройства
 Sound output	Вывод звука
 Space	Космос
 Space between an island dock and the screen edge	Расстояние между доком-островом и краем экрана
@@ -467,6 +476,7 @@ Stopped; the rest wasn't converted	Остановлено; остальное н
 Storage	Память
 Sunset	Закат
 Synced lyrics	Синхронизированный текст
+System properties	Свойства системы
 Tabs	Вкладки
 Task Manager	Диспетчер задач
 Task Manager order	Порядок в диспетчере задач
@@ -594,12 +604,14 @@ Windows didn't change the mobile hotspot	Windows не изменила моби�
 Windows didn't take the certificate	Windows не приняла сертификат
 Windows didn't take the picture	Windows не приняла изображение
 Windows didn't turn {} on	Не удалось включить: {}
+Windows features	Компоненты Windows
 Windows has no support for this file's format	Windows не поддерживает формат этого файла
 Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.	Windows не нашла ваши устройства Bluetooth. Если ее собственная страница Bluetooth тоже продолжает поиск, Windows может найти проблему.
 Windows kept {} on	Не удалось выключить: {}
 Windows notifications in the island	Уведомления Windows на острове
 Windows refused the change	Windows отклонила изменение
 Windows refused the change ({})	Windows отклонила изменение ({})
+Windows tool	Средство Windows
 Windows' folder wasn't found	Папка Windows не найдена
 Windows' picture support is missing	В Windows нет поддержки изображений
 Windows' search isn't running, so files are left out	Поиск Windows не запущен, поэтому файлы не показываются

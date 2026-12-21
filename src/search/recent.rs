@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-use super::pages::PAGES;
+use super::pages;
 use super::{Found, Target};
 use crate::kept;
 use crate::log;
@@ -47,7 +47,7 @@ impl Entry {
     fn found(self) -> Option<Found> {
         let target = match self.kind {
             Kind::App => Target::App(self.what),
-            Kind::Page => Target::Page(PAGES.iter().find(|p| p.address == self.what)?.address),
+            Kind::Page => Target::Page(pages::at(&self.what)?.address),
             Kind::File => Target::File(self.what),
             Kind::Web => Target::Web(self.what),
         };

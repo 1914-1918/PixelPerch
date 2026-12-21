@@ -49,11 +49,19 @@ Brightness	Luminosité
 Built-in screen	Écran intégré
 Click	Cliquer
 Ctrl+Shift+Space	Ctrl+Maj+Espace
+Device Manager	Gestionnaire de périphériques
+Disk Management	Gestion des disques
+Environment variables	Variables d’environnement
+Group Policy	Stratégie de groupe
 Hover	Survoler
+Local Security Policy	Stratégie de sécurité locale
+Network connections	Connexions réseau
 Open island	Ouvrir l'îlot
 Open island key	Touche d'ouverture de l'îlot
 Opens or closes the island from any app	Ouvre ou ferme l'îlot depuis n'importe quelle application
 Point at the closed island, or click it	Pointer vers l'îlot fermé ou cliquer dessus
+Power plans	Modes de gestion de l’alimentation
+Programs and Features	Programmes et fonctionnalités
 Screen {}	Écran {}
 Brightness can't be changed on this screen	Impossible de modifier la luminosité de cet écran
 Busy	Occupé
@@ -452,6 +460,7 @@ Snow	Neige
 Solid when closed	Opaque une fois fermé
 Some files are still in use: {}	Certains fichiers sont encore utilisés : {}
 Sound	Son
+Sound devices	Périphériques audio
 Sound output	Sortie audio
 Space	Espace
 Space between an island dock and the screen edge	Espace entre un dock îlot et le bord de l'écran
@@ -467,6 +476,7 @@ Stopped; the rest wasn't converted	Arrêté ; le reste n'a pas été converti
 Storage	Stockage
 Sunset	Crépuscule
 Synced lyrics	Paroles synchronisées
+System properties	Propriétés système
 Tabs	Onglets
 Task Manager	Gestionnaire des tâches
 Task Manager order	Ordre du Gestionnaire des tâches
@@ -594,12 +604,14 @@ Windows didn't change the mobile hotspot	Windows n'a pas modifié le point d'acc
 Windows didn't take the certificate	Windows n'a pas accepté le certificat
 Windows didn't take the picture	Windows n'a pas accepté l'image
 Windows didn't turn {} on	Windows n'a pas activé {}
+Windows features	Fonctionnalités de Windows
 Windows has no support for this file's format	Windows ne prend pas en charge le format de ce fichier
 Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.	Windows n'a pas trouvé vos appareils Bluetooth. Si sa propre page Bluetooth continue aussi de chercher, Windows peut rechercher le problème.
 Windows kept {} on	Windows a laissé {} activé
 Windows notifications in the island	Notifications Windows dans l'îlot
 Windows refused the change	Windows a refusé la modification
 Windows refused the change ({})	Windows a refusé la modification ({})
+Windows tool	Outil Windows
 Windows' folder wasn't found	Le dossier de Windows est introuvable
 Windows' picture support is missing	La prise en charge des images de Windows est absente
 Windows' search isn't running, so files are left out	La recherche Windows ne fonctionne pas : les fichiers sont exclus

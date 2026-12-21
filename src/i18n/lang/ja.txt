@@ -49,11 +49,19 @@ Brightness	明るさ
 Built-in screen	内蔵ディスプレイ
 Click	クリック
 Ctrl+Shift+Space	Ctrl+Shift+Space
+Device Manager	デバイス マネージャー
+Disk Management	ディスクの管理
+Environment variables	環境変数
+Group Policy	グループ ポリシー
 Hover	ホバー
+Local Security Policy	ローカル セキュリティ ポリシー
+Network connections	ネットワーク接続
 Open island	アイランドを開く
 Open island key	アイランドを開くキー
 Opens or closes the island from any app	どのアプリからでもアイランドを開閉します
 Point at the closed island, or click it	閉じているアイランドにカーソルを合わせるか、クリックしてください
+Power plans	電源プラン
+Programs and Features	プログラムと機能
 Screen {}	ディスプレイ {}
 Brightness can't be changed on this screen	この画面では明るさを変更できません
 Busy	予定あり
@@ -452,6 +460,7 @@ Snow	雪
 Solid when closed	閉じたときは不透明
 Some files are still in use: {}	一部のファイルはまだ使用中です：{}
 Sound	サウンド
+Sound devices	サウンド デバイス
 Sound output	サウンド出力
 Space	宇宙
 Space between an island dock and the screen edge	アイランド型ドックと画面端の間隔
@@ -467,6 +476,7 @@ Stopped; the rest wasn't converted	停止しました。残りは変換されて
 Storage	ストレージ
 Sunset	サンセット
 Synced lyrics	同期歌詞
+System properties	システムのプロパティ
 Tabs	タブ
 Task Manager	タスク マネージャー
 Task Manager order	タスク マネージャーの並び順
@@ -594,12 +604,14 @@ Windows didn't change the mobile hotspot	Windows でモバイル ホットスポ
 Windows didn't take the certificate	Windows に証明書が受け入れられませんでした
 Windows didn't take the picture	Windows に画像が受け入れられませんでした
 Windows didn't turn {} on	Windows で {} をオンにできませんでした
+Windows features	Windows の機能
 Windows has no support for this file's format	Windows はこのファイル形式をサポートしていません
 Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.	Windows で Bluetooth デバイスが見つかりません。Windows の Bluetooth ページでも検索が続く場合は、Windows で問題を調べることができます。
 Windows kept {} on	Windows で {} がオンのままです
 Windows notifications in the island	アイランドに Windows の通知
 Windows refused the change	Windows に変更を拒否されました
 Windows refused the change ({})	Windows に変更を拒否されました（{}）
+Windows tool	Windows ツール
 Windows' folder wasn't found	Windows フォルダーが見つかりません
 Windows' picture support is missing	Windows の画像サポートがありません
 Windows' search isn't running, so files are left out	Windows Search が実行されていないため、ファイルは含まれません

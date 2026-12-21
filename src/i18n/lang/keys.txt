@@ -131,8 +131,10 @@ Default apps
 Delete it?
 Delete settings and history too
 Desktop PCs only
+Device Manager
 Disconnect
 Disconnected
+Disk Management
 Display
 Down and up beside the icon, every second
 Drag all
@@ -149,6 +151,7 @@ End
 End task
 Energy saver
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes
+Environment variables
 Events from the calendars you use
 Every screen
 Extend
@@ -191,6 +194,7 @@ GitHub couldn't be asked
 Glass
 Google Calendar, Outlook or Todoist, by their secret link
 Graphite
+Group Policy
 Hang from the edge like the notch, or float above it
 Hanging
 Hanging joins the top edge like a laptop notch
@@ -261,6 +265,7 @@ Line on Show desktop
 Links
 Live captions
 Loading controls…
+Local Security Policy
 Location
 Lock screen
 Look for updates
@@ -309,6 +314,7 @@ Nearby sharing
 Needs Office or LibreOffice (free)
 Needs a password: opening Windows' Wi-Fi list
 Network and internet
+Network connections
 Network on the dock
 Network speed always shown
 Never
@@ -436,10 +442,12 @@ Pop up when Windows' banners are off
 Popup time
 Popups
 Power and battery
+Power plans
 Press Enter to save
 Preview files with Space
 Printers and scanners
 Privacy and security
+Programs and Features
 Project
 Project page
 Push the pointer against the edge to bring the dock back
@@ -510,6 +518,7 @@ Solid when closed
 Some files are still in use: {}
 Song title on the closed island
 Sound
+Sound devices
 Sound on the dock
 Sound output
 Space
@@ -530,6 +539,7 @@ Storage
 Sunset
 Support PixelPerch
 Synced lyrics
+System properties
 Tabs
 Task Manager
 Task Manager order
@@ -679,6 +689,7 @@ Windows didn't change the mobile hotspot
 Windows didn't take the certificate
 Windows didn't take the picture
 Windows didn't turn {} on
+Windows features
 Windows go under the dock
 Windows has no support for this file's format
 Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.
@@ -686,6 +697,7 @@ Windows kept {} on
 Windows notifications in the island
 Windows refused the change
 Windows refused the change ({})
+Windows tool
 Windows' folder wasn't found
 Windows' picture support is missing
 Windows' search isn't running, so files are left out

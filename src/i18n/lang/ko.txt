@@ -49,11 +49,19 @@ Brightness	밝기
 Built-in screen	내장 화면
 Click	클릭
 Ctrl+Shift+Space	Ctrl+Shift+Space
+Device Manager	장치 관리자
+Disk Management	디스크 관리
+Environment variables	환경 변수
+Group Policy	그룹 정책
 Hover	마우스 올리기
+Local Security Policy	로컬 보안 정책
+Network connections	네트워크 연결
 Open island	아일랜드 열기
 Open island key	아일랜드 열기 키
 Opens or closes the island from any app	어떤 앱에서든 아일랜드를 열거나 닫습니다
 Point at the closed island, or click it	닫힌 아일랜드에 마우스를 올리거나 클릭하세요
+Power plans	전원 관리 옵션
+Programs and Features	프로그램 및 기능
 Screen {}	화면 {}
 Brightness can't be changed on this screen	이 화면에서는 밝기를 변경할 수 없습니다
 Busy	바쁨
@@ -452,6 +460,7 @@ Snow	눈
 Solid when closed	닫혔을 때 불투명
 Some files are still in use: {}	일부 파일이 아직 사용 중입니다: {}
 Sound	소리
+Sound devices	사운드 장치
 Sound output	소리 출력
 Space	우주
 Space between an island dock and the screen edge	아일랜드형 독과 화면 가장자리 사이의 간격
@@ -467,6 +476,7 @@ Stopped; the rest wasn't converted	중지됨. 나머지는 변환되지 않았�
 Storage	저장소
 Sunset	노을
 Synced lyrics	동기화된 가사
+System properties	시스템 속성
 Tabs	탭
 Task Manager	작업 관리자
 Task Manager order	작업 관리자 정렬
@@ -594,12 +604,14 @@ Windows didn't change the mobile hotspot	Windows에서 모바일 핫스팟을 �
 Windows didn't take the certificate	Windows에서 인증서를 받아들이지 않았습니다
 Windows didn't take the picture	Windows에서 사진을 적용하지 않았습니다
 Windows didn't turn {} on	Windows에서 {}을(를) 켜지 않았습니다
+Windows features	Windows 기능
 Windows has no support for this file's format	Windows에서 이 파일 형식을 지원하지 않습니다
 Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.	Windows에서 Bluetooth 장치를 찾지 못했습니다. Windows의 Bluetooth 페이지에서도 계속 검색 중이면 Windows에서 문제를 찾아볼 수 있습니다.
 Windows kept {} on	Windows에서 {}을(를) 켠 상태로 유지했습니다
 Windows notifications in the island	아일랜드의 Windows 알림
 Windows refused the change	Windows에서 변경을 거부했습니다
 Windows refused the change ({})	Windows에서 변경을 거부했습니다({})
+Windows tool	Windows 도구
 Windows' folder wasn't found	Windows 폴더를 찾을 수 없습니다
 Windows' picture support is missing	Windows의 사진 지원 기능이 없습니다
 Windows' search isn't running, so files are left out	Windows 검색이 실행되지 않아 파일은 제외됩니다

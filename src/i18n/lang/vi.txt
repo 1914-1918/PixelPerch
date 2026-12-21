@@ -48,11 +48,19 @@ Brightness	Độ sáng
 Built-in screen	Màn hình tích hợp
 Click	Nhấp
 Ctrl+Shift+Space	Ctrl+Shift+Space
+Device Manager	Trình quản lý thiết bị
+Disk Management	Quản lý ổ đĩa
+Environment variables	Biến môi trường
+Group Policy	Chính sách nhóm
 Hover	Di chuột
+Local Security Policy	Chính sách bảo mật cục bộ
+Network connections	Kết nối mạng
 Open island	Mở đảo
 Open island key	Phím mở đảo
 Opens or closes the island from any app	Mở hoặc đóng đảo từ bất kỳ ứng dụng nào
 Point at the closed island, or click it	Di chuột vào đảo đã đóng hoặc nhấp vào đó
+Power plans	Gói nguồn điện
+Programs and Features	Chương trình và tính năng
 Screen {}	Màn hình {}
 Brightness can't be changed on this screen	Không thể đổi độ sáng trên màn hình này
 Busy	Bận
@@ -454,6 +462,7 @@ Snow	Tuyết
 Solid when closed	Không trong suốt khi đóng
 Some files are still in use: {}	Một số tệp vẫn đang được sử dụng: {}
 Sound	Âm thanh
+Sound devices	Thiết bị âm thanh
 Sound output	Đầu ra âm thanh
 Space	Vũ trụ
 Space between an island dock and the screen edge	Khoảng cách giữa dock dạng island và cạnh màn hình
@@ -469,6 +478,7 @@ Stopped; the rest wasn't converted	Đã dừng; phần còn lại chưa được
 Storage	Lưu trữ
 Sunset	Hoàng hôn
 Synced lyrics	Lời bài hát đồng bộ
+System properties	Thuộc tính hệ thống
 Tabs	Tab
 Task Manager	Trình quản lý tác vụ
 Task Manager order	Thứ tự Trình quản lý tác vụ
@@ -601,6 +611,7 @@ Windows didn't change the mobile hotspot	Windows không thay đổi điểm phá
 Windows didn't take the certificate	Windows không chấp nhận chứng chỉ
 Windows didn't take the picture	Windows không nhận ảnh
 Windows didn't turn {} on	Windows không bật {}
+Windows features	Tính năng Windows
 Windows go under the dock	Cửa sổ nằm dưới dock
 Windows has no support for this file's format	Windows không hỗ trợ định dạng của tệp này
 Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.	Windows chưa tìm thấy thiết bị Bluetooth của bạn. Nếu trang Bluetooth của Windows cũng cứ tìm mãi, Windows có thể dò tìm sự cố.
@@ -608,6 +619,7 @@ Windows kept {} on	Windows vẫn giữ {} đang bật
 Windows notifications in the island	Thông báo Windows trong island
 Windows refused the change	Windows từ chối thay đổi
 Windows refused the change ({})	Windows từ chối thay đổi ({})
+Windows tool	Công cụ Windows
 Windows' folder wasn't found	Không tìm thấy thư mục của Windows
 Windows' picture support is missing	Thiếu hỗ trợ ảnh của Windows
 Windows' search isn't running, so files are left out	Tìm kiếm của Windows không chạy nên các tệp bị bỏ qua

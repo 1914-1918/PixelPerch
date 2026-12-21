@@ -135,8 +135,10 @@ Default apps	יישומי ברירת מחדל
 Delete it?	למחוק?
 Delete settings and history too	מחק גם הגדרות והיסטוריה
 Desktop PCs only	למחשבים שולחניים בלבד
+Device Manager	מנהל ההתקנים
 Disconnect	התנתק
 Disconnected	מנותק
+Disk Management	ניהול דיסקים
 Display	תצוגה
 Down and up beside the icon, every second	הורדה והעלאה ליד הסמל, בכל שנייה
 Drag all	גרור הכול
@@ -153,6 +155,7 @@ End	סיים
 End task	סיים משימה
 Energy saver	חיסכון באנרגיה
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter פותח  ·  Ctrl+Enter מציג את התיקייה  ·  Esc סוגר
+Environment variables	משתני סביבה
 Events from the calendars you use	אירועים מלוחות השנה שבהם אתה משתמש
 Every screen	כל המסכים
 Extend	הרחב
@@ -194,6 +197,7 @@ GitHub couldn't be asked	לא ניתן היה לפנות ל-GitHub
 Glass	זכוכית
 Google Calendar, Outlook or Todoist, by their secret link	Google Calendar, ‏Outlook או Todoist, לפי הקישור הסודי שלהם
 Graphite	גרפיט
+Group Policy	מדיניות קבוצתית
 Hang from the edge like the notch, or float above it	תלויה מהקצה כמו האי, או צפה מעליו
 Hanging	תלוי
 Hanging joins the top edge like a laptop notch	תלוי מתחבר לקצה העליון כמו מגרעת במסך של מחשב נייד
@@ -261,6 +265,7 @@ Line on Show desktop	קו ב"הצג את שולחן העבודה"
 Links	קישורים
 Live captions	כתוביות חיות
 Loading controls…	טוען פקדים…
+Local Security Policy	מדיניות אבטחה מקומית
 Location	מיקום
 Lock screen	מסך נעילה
 Look for updates	חפש עדכונים
@@ -308,6 +313,7 @@ Nearby sharing	שיתוף בקרבת מקום
 Needs Office or LibreOffice (free)	נדרש Office או LibreOffice (חינמי)
 Needs a password: opening Windows' Wi-Fi list	נדרשת סיסמה: פותח את רשימת ה-Wi-Fi של Windows
 Network and internet	רשת ואינטרנט
+Network connections	חיבורי רשת
 Network on the dock	רשת בתחנת העגינה
 Network speed always shown	מהירות הרשת מוצגת תמיד
 Never	אף פעם
@@ -432,10 +438,12 @@ Pop up when Windows' banners are off	הצג גם כשהבאנרים של Windows
 Popup time	משך החלון הקופץ
 Popups	חלונות קופצים
 Power and battery	צריכת חשמל וסוללה
+Power plans	תוכניות צריכת חשמל
 Press Enter to save	הקש Enter כדי לשמור
 Preview files with Space	תצוגה מקדימה של קבצים עם רווח
 Printers and scanners	מדפסות וסורקים
 Privacy and security	פרטיות ואבטחה
+Programs and Features	תוכניות ותכונות
 Project	הקרנה
 Project page	דף הפרויקט
 Push the pointer against the edge to bring the dock back	דחוף את המצביע אל הקצה כדי להחזיר את תחנת העגינה
@@ -504,6 +512,7 @@ Solid when closed	אטום במצב סגור
 Some files are still in use: {}	חלק מהקבצים עדיין בשימוש: {}
 Song title on the closed island	שם השיר באי הסגור
 Sound	קול
+Sound devices	התקני שמע
 Sound on the dock	קול בתחנת העגינה
 Sound output	פלט קול
 Space	חלל
@@ -523,6 +532,7 @@ Storage	אחסון
 Sunset	שקיעה
 Support PixelPerch	תמוך ב-PixelPerch
 Synced lyrics	מילים מסונכרנות
+System properties	מאפייני מערכת
 Tabs	כרטיסיות
 Task Manager	מנהל המשימות
 Task Manager order	סדר במנהל המשימות
@@ -670,6 +680,7 @@ Windows didn't change the mobile hotspot	Windows לא שינה את הנקודה
 Windows didn't take the certificate	Windows לא קיבל את האישור
 Windows didn't take the picture	Windows לא קיבל את התמונה
 Windows didn't turn {} on	Windows לא הפעיל את {}
+Windows features	תכונות Windows
 Windows go under the dock	חלונות נכנסים מתחת לתחנת העגינה
 Windows has no support for this file's format	Windows לא תומך בפורמט של הקובץ
 Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.	Windows לא מצא את התקני ה-Bluetooth שלך. אם גם דף ה-Bluetooth שלו ממשיך לחפש, Windows יכול לאתר את הבעיה.
@@ -677,6 +688,7 @@ Windows kept {} on	Windows השאיר את {} מופעל
 Windows notifications in the island	הודעות Windows באי
 Windows refused the change	Windows דחה את השינוי
 Windows refused the change ({})	Windows דחה את השינוי ({})
+Windows tool	כלי של Windows
 Windows' folder wasn't found	התיקייה של Windows לא נמצאה
 Windows' picture support is missing	התמיכה של Windows בתמונות חסרה
 Windows' search isn't running, so files are left out	החיפוש של Windows לא פועל, ולכן קבצים לא נכללים

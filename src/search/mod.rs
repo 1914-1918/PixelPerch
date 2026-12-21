@@ -13,7 +13,7 @@ pub mod shell;
 use std::collections::HashMap;
 
 use crate::i18n::{Lang, tr, trf};
-use pages::PAGES;
+use pages::{PAGES, TOOLS};
 
 /// An app from Windows' Applications folder.
 #[derive(Clone, Debug, PartialEq)]
@@ -26,7 +26,7 @@ pub struct AppItem {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Target {
     App(String),
-    /// A settings page's address.
+    /// The address of a settings page or of one of Windows' tools.
     Page(&'static str),
     /// A file's or folder's path.
     File(String),
@@ -42,7 +42,7 @@ pub enum Target {
 pub struct Found {
     /// A settings page's in English (see `shown_name`).
     pub name: String,
-    /// What it is: "App", "Settings" (in English, see `shown_detail`), or
+    /// What it is: "App", "Settings", "Windows tool" (in English, see `shown_detail`), or
     /// the folder a file is in.
     pub detail: String,
     pub target: Target,
@@ -112,6 +112,14 @@ pub fn score(name: &str, query: &str) -> Option<u32> {
     }
     // One or two letters inside a word match nearly everything.
     (query.chars().count() > 2 && asked.iter().all(|q| name.contains(q))).then_some(50)
+}
+
+/// The same for an app: its name, or its program's name typed from the start
+/// ("regedit", "services.msc"), which counts a little less.
+fn app_score(app: &AppItem, query: &str) -> Option<u32> {
+    let program = app.id.rsplit_once('\\').map(|(_, file)| file);
+    let typed = program.and_then(|file| score(file, query)).filter(|s| *s <= 10).map(|s| s + 5);
+    score(&app.name, query).into_iter().chain(typed).min()
 }
 
 /// A path's last part, and the folder it is in.
@@ -297,7 +305,7 @@ fn rank_in(apps: &[AppItem], files: &[String], query: &str, lang: Lang) -> Vec<F
         return files.iter().filter(|f| **f == path).map(|f| found_at(f)).collect();
     }
     let of_apps = apps.iter().filter_map(|a| {
-        let s = score(&a.name, query)?;
+        let s = app_score(a, query)?;
         Some((s, Found { name: a.name.clone(), detail: k!("App").into(), target: Target::App(a.id.clone()) }))
     });
     let local = local_page(lang, query);
@@ -310,6 +318,13 @@ fn rank_in(apps: &[AppItem], files: &[String], query: &str, lang: Lang) -> Vec<F
             .or_else(|| p.also.split(',').filter_map(|w| score(w, query)).min().map(|s| s + 5))?;
         Some((s + PAGE_AFTER, Found { name: p.name.into(), detail: k!("Settings").into(), target: Target::Page(p.address) }))
     });
+    let of_tools = TOOLS.iter().filter_map(|p| {
+        let named = score(tr(p.name), query).into_iter().chain(score(p.name, query)).min();
+        let s = named.or_else(|| p.also.split(',').filter_map(|w| score(w, query)).min().map(|s| s + 5))?;
+        // Looked for last: some are missing from some Windows.
+        pages::tool_path(p.address)?;
+        Some((s + PAGE_AFTER, Found { name: p.name.into(), detail: k!("Windows tool").into(), target: Target::Page(p.address) }))
+    });
     let mut seen: HashMap<String, usize> = HashMap::new();
     let of_files = files.iter().filter_map(|path| {
         let (name, dir) = split_path(path);
@@ -319,7 +334,7 @@ fn rank_in(apps: &[AppItem], files: &[String], query: &str, lang: Lang) -> Vec<F
         let s = score(name, query).unwrap_or(40).max(10);
         (*times <= SAME_NAME).then(|| (s + FILE_AFTER, Found { name: name.into(), detail: short_folder(dir), target: Target::File(path.clone()) }))
     });
-    let mut all: Vec<(u32, Found)> = of_apps.chain(of_pages).chain(of_files).collect();
+    let mut all: Vec<(u32, Found)> = of_apps.chain(of_pages).chain(of_tools).chain(of_files).collect();
     // Equals keep their order (files: the newest first).
     all.sort_by_key(|(s, _)| *s);
     let web = Found { name: trf("Search the web for “{}”", &[&query]), detail: String::new(), target: Target::Web(query.into()) };
@@ -405,6 +420,33 @@ mod tests {
         assert_eq!(first("wifi"), Target::Page("ms-settings:network-wifi"));
         assert_eq!(first("uninstall"), Target::Page("ms-settings:appsfeatures"));
         assert_eq!(first("microphone"), Target::Page(crate::taskbar::tray::MIC_SETTINGS));
+    }
+
+    #[test]
+    fn windows_tools_are_found_by_name_and_by_what_people_type() {
+        let first = |q: &str| rank_in(&[], &[], q, Lang::En)[0].clone();
+        for (typed, address) in [
+            ("device manager", "devmgmt.msc"),
+            ("devmgmt", "devmgmt.msc"),
+            ("disk management", "diskmgmt.msc"),
+            ("environment variables", "SystemPropertiesAdvanced.exe"),
+            ("windows features", "OptionalFeatures.exe"),
+            ("add or remove programs", "ms-settings:appsfeatures"),
+            ("ncpa.cpl", "ncpa.cpl"),
+        ] {
+            assert_eq!(first(typed).target, Target::Page(address), "{typed}");
+        }
+        assert_eq!(first("device manager").detail, "Windows tool");
+    }
+
+    #[test]
+    fn an_app_is_found_by_its_programs_name() {
+        let regedit = AppItem { name: "Registry Editor".into(), id: r"{F38BF404}\regedit.exe".into() };
+        let store = AppItem { name: "Photos".into(), id: "Microsoft.Photos_8wek!App".into() };
+        let apps = [regedit, store];
+        assert_eq!(rank_in(&apps, &[], "regedit", Lang::En)[0].name, "Registry Editor");
+        assert_eq!(app_score(&apps[0], "exe"), None, "not by what every program has");
+        assert_eq!(app_score(&apps[1], "wek"), None);
     }
 
     #[test]
