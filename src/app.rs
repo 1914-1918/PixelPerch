@@ -109,6 +109,8 @@ const AREA_AGAIN_MS: u32 = 400;
 const BAR_CLEAR_DIP: f32 = 6.0;
 /// How far below such a bar the closed island catches the pointer (DIP).
 const BAR_CATCH_DIP: f32 = 30.0;
+/// How near the top edge the pointer makes a hidden island look again (DIP).
+const HIDDEN_RECHECK_BAND_DIP: f32 = 40.0;
 const DAILY_MS: u32 = 30 * 60_000;
 /// The idle island while a timer runs.
 const COUNTDOWN_MS: u32 = 1000;
@@ -1393,7 +1395,6 @@ impl App {
         if self.size != SizeClass::Expanded {
             return;
         }
-        self.dwell.block_until_leave();
         self.end_tab_drag();
         self.dragging = None;
         self.bar_drag = None;
@@ -1413,6 +1414,11 @@ impl App {
         self.with_active(|p, ctx| p.on_close(ctx));
         if let Err(e) = self.place(self.rest_size(), true) {
             log::debug(&format!("collapse failed: {e}"));
+        }
+        if self.cursor_inside() {
+            self.dwell.block_until_leave();
+        } else {
+            self.dwell = HoverDwell::default();
         }
         self.rest_later();
     }
@@ -1902,6 +1908,7 @@ impl App {
         self.presence = new;
         if new == Presence::Hidden {
             self.collapse();
+            self.dwell = HoverDwell::default();
         } else if new == Presence::FullscreenClock {
             self.collapse();
             self.waiting.extend(self.popups.clear());
@@ -1920,6 +1927,9 @@ impl App {
                 log::debug(&format!("presence place failed: {e}"));
             }
             if was_hidden {
+                if !crate::monitors::game_holds_screen() {
+                    self.come_to_front();
+                }
                 self.redraw();
                 let _ = self.visual.set_content_opacity(1.0);
             }
@@ -1936,9 +1946,21 @@ impl App {
             return;
         }
         if self.presence.blocks_island() {
-            // Hidden or clock-only for a fullscreen app: only follow the cursor to a screen without one.
+            // Hidden or clock-only for a fullscreen app: only follow the cursor to a
+            // screen without one, and at this screen's top edge look again whether
+            // the fullscreen app is still there.
             self.follow_cursor();
-            return;
+            let band = (HIDDEN_RECHECK_BAND_DIP * self.monitor.scale).round() as i32;
+            if self.presence.blocks_island()
+                && self.monitor.rect.contains(pt.x, pt.y)
+                && pt.y <= self.monitor.rect.top + band
+            {
+                foreground::refresh_hook();
+                self.on_foreground();
+            }
+            if self.presence.blocks_island() {
+                return;
+            }
         }
         if self.dragging.is_some() || self.bar_drag.is_some() || self.tab_drag.is_some() || self.pressed_in || self.picker.is_some() {
             return;
@@ -2176,6 +2198,9 @@ impl App {
                     SetTimer(Some(self.hwnd()), TIMER_SETTLE, SETTLE_MS, None);
                     SetTimer(Some(self.hwnd()), TIMER_RECHECK, RECHECK_MS, None);
                 }
+                if self.size != SizeClass::Expanded {
+                    self.follow_cursor();
+                }
                 self.on_foreground();
                 taskbar::on_foreground();
                 Some(LRESULT(0))
@@ -2313,6 +2338,7 @@ impl App {
                 unsafe {
                     let _ = KillTimer(Some(self.hwnd()), TIMER_SETTLE);
                 }
+                foreground::refresh_hook();
                 self.on_foreground();
                 taskbar::on_foreground();
                 Some(LRESULT(0))
