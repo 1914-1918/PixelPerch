@@ -102,6 +102,7 @@ comments and order stay.
 | `i18n/` | the words in every language |
 | `setup/`, `update/` | installing, package identity, removing; updates |
 | `winver.rs`, `launch.rs` | which Windows this is; when a second start brings Settings forward |
+| `backup.rs` | Export and Restore: settings, notes, tasks and reminders in one file |
 | `kept.rs`, `net.rs`, `log.rs`, `support.rs`, `autostart.rs` | small files in `data\`, web requests, debug output (never to disk), "this PC doesn't have that", starting with Windows |
 
 Every file starts with a `//!` comment saying what it is for. Read that first.
@@ -210,6 +211,9 @@ copies ask the newest release for `update-arm64.json`.
   fails, the window keeps its `ITaskList_Deleted` mark, and the app is missing
   from the dock until it is restarted. `AddTab` sends no message either, so the
   dock looks again half a second after a window has changed.
+- **Everything Windows reports to the dock goes to its first bar**: windows, power,
+  clock, Win+number, the tray's place. Whoever makes bars anew calls
+  `report_to_first_bar`, or the dock hears of no new window.
 - **Re-entrancy**: menus and COM calls pump messages while `Host` is borrowed.
   Messages that come then are queued (`Deferred`). Keep to that pattern, or it
   panics, and a panic ends the app (`panic = "abort"`).
@@ -556,13 +560,20 @@ Since 1.3.0, for 1.4.0 (about 2026-12-23):
   `calendar/feeds.rs`), and the weather asks which place of a name is meant (#294).
 - **Task Manager:** a tile for the NPU, kept out of the GPU's number (#296).
 - **Settings:** says when a change can't be saved (#279); a YouTube button in
-  Data & about.
+  Data & about; and there **Export** and **Restore** (`backup.rs`, #154). A chosen
+  file is checked whole, what is there is copied to `data\before-restore\<n>` (five are kept), and the
+  backup waits as `restore.json` until the next start (`backup::finish` in
+  `main.rs`), after the old copy has ended: a tab that closes would write its
+  notes over it. A new file worth keeping goes into `FILES` there. Calendar links,
+  clipboard and screen time stay out on purpose.
 - **Dock:** a button for each browser profile (#179), names for the icons under
   "^" (#177), icons from the top on a side dock (`vertical_align`, #233), only the
   clock on docks without the tray (#213), each keyboard language once (#240), a
   click on the dock closes an open menu (#187), an order for the items beside the
   clock (#254), IME mode (#274), a tucked dock that comes out for a flashing app
-  (#293), and a click on our own button opens Settings (`launch.rs`, #231, #223).
+  (#293), a click on our own button opens Settings (`launch.rs`, #231,
+  #223), a way back to the dock in the tray icon's menu (#214), and docks that are
+  made again in place when their size or side changes (`remake_bars`, #232).
 - **Quick Controls:** mute per app (#241), lists that scroll (#181), and the
   microphone for calls muted with the main one (#202).
 - **Fixes:** #158, #160, #162, #170, #171, #176, #183, #189, #191, #194, #197, #205,

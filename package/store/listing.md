@@ -102,6 +102,7 @@ New
 • A hidden dock slides out when an app needs you
 • Mute one app in Quick Controls
 • Press Space on a folder to see what is in it
+• Export and restore your settings, notes, tasks and reminders
 • A tile for the NPU in Task Manager
 • Gliding lists, and Hebrew
 
