@@ -48,6 +48,9 @@ made for ARM is on GitHub.
 ```text
 PixelPerch puts a small pill at the top of your screen. Point at it, and it opens into an island with the things you use all day. Move away, and it is small again.
 
+FREE ON GITHUB, PAID HERE
+PixelPerch is open source, and the same app is free on GitHub. Buying it here supports its development and gives you automatic updates from the Store. If you already got it here for free, thank you for being early.
+
 WHAT IS IN THE ISLAND
 • Music: whatever plays on your PC, with a seek bar, volume and, if you like, synced lyrics, on the closed island too
 • Search: apps, settings, Windows' own tools and files, with Alt+Space
@@ -90,6 +93,8 @@ A small pill at the top of your screen that opens into music, search, reminders,
 The newest version's text; at most 1,500 characters.
 
 ```text
+PixelPerch 1.4.0 is the most stable version so far, and lighter: it gives memory back soon after the island closes.
+
 New
 • Now for Windows 10 too (version 2004 or later)
 • Lyrics on the closed island, line by line
@@ -116,8 +121,6 @@ Fixed
 • Brightness works on a second monitor
 • Calendars are tried again sooner, and the weather asks which place you mean
 • PixelPerch starts again by itself after a graphics driver restart
-
-Smaller and lighter: it gives memory back soon after the island closes.
 ```
 
 ### Product features (one per box)
