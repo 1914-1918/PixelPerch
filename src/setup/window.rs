@@ -64,7 +64,12 @@ pub enum Page {
 
 impl Page {
     pub fn install() -> Page {
-        if winver::build() < winver::OLDEST {
+        Self::install_on(winver::build())
+    }
+
+    /// The install page for a Windows of `build`, or why there is none.
+    pub fn install_on(build: u32) -> Page {
+        if build < winver::OLDEST {
             return Page::Trouble(tr("PixelPerch needs Windows 11, or Windows 10 version 2004 or later.").into());
         }
         Page::Install { dir: install::default_dir(), notifications: true }
@@ -500,5 +505,20 @@ mod tests {
     fn the_app_runs_even_without_notifications() {
         assert!(matches!(installed_page(Ok(Some(Outcome::Failed("no".into())))), Page::Done(_, t) if t.contains("no. You can do it later")));
         assert!(matches!(installed_page(Err("full".into())), Page::Trouble(t) if t == "full"));
+    }
+
+    #[test]
+    fn an_older_windows_is_told_what_it_needs() {
+        let told = tr("PixelPerch needs Windows 11, or Windows 10 version 2004 or later.");
+        for build in [0, 10240, 17763, 18362, 19040] {
+            assert!(matches!(Page::install_on(build), Page::Trouble(t) if t == told), "{build}");
+        }
+    }
+
+    #[test]
+    fn windows_10_version_2004_and_every_later_windows_can_install() {
+        for build in [19041, 19044, 22000, 22631, 26100] {
+            assert!(matches!(Page::install_on(build), Page::Install { notifications: true, .. }), "{build}");
+        }
     }
 }
