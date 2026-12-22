@@ -113,8 +113,8 @@ Every file starts with a `//!` comment saying what it is for. Read that first.
 The oldest is build 19041, the first that gives a program in a folder of its own
 an identity; the setup refuses older ones. What differs on Windows 10:
 
-- **No blur and no Mica** (`render/mod.rs`, `settings/window.rs`): it counts as
-  "transparency off", so the glass is the denser tint. Asking for the blur anyway
+- **No blur and no Mica** (`render::blur_behind`, `settings/window.rs`): the
+  glass is the denser tint, as with transparency off. Asking for the blur anyway
   gives a black rectangle.
 - **Fonts and icons**: Segoe UI and Segoe MDL2 Assets instead of the Variable and
   Fluent ones. Some glyphs aren't in MDL2: `old_glyph` in `ui/painter.rs` gives
