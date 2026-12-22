@@ -38,7 +38,7 @@ use super::calendars::{self, CalHit, PROVIDERS};
 use super::edit::{SaveError, toml_array, toml_string};
 use crate::calendar::feeds::{self, Check};
 use super::model::{Control, Page, Row, cards, chosen_language, languages, needs, pages, slider_toml, slider_value, toggle_panel};
-use super::widgets::{self, INSET, Look, Pointer, R_CARD, R_CONTROL, WHITE, faint, lit};
+use super::widgets::{self, INSET, Look, Pointer, R_CARD, R_CONTROL, WHITE, faint, ink, lit};
 use crate::backup;
 use crate::config::{self, Config, Rgba, Theme};
 use crate::i18n::{tr, trf};
@@ -148,6 +148,8 @@ struct Win {
     /// Windows will say when the mouse leaves.
     tracking: bool,
     scale: f32,
+    /// The title bar and Mica are light.
+    light: bool,
 }
 
 /// What the window shows, and everything needed to draw it.
@@ -240,7 +242,7 @@ fn create(dev: &RenderDevice) -> Result<()> {
         )?;
         let scale = GetDpiForWindow(hwnd) as f32 / 96.0;
         let _ = SetWindowPos(hwnd, None, 0, 0, (START_W * scale) as i32, (START_H * scale) as i32, SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOMOVE);
-        glass(hwnd);
+        glass(hwnd, false);
         let win = Win::new(hwnd, dev.clone(), scale)?;
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, Box::into_raw(Box::new(win)) as isize);
         OPEN.with(|o| o.set(hwnd.0 as isize));
@@ -270,11 +272,14 @@ const CAPTION_TEXT: u32 = 0xFFFF_FFFF;
 
 /// The window's colour where Windows shows no Mica (transparency off).
 const SOLID: Rgba = Rgba(0x20, 0x20, 0x20, 0xFF);
+const SOLID_LIGHT: Rgba = Rgba(0xF3, 0xF3, 0xF3, 0xFF);
+/// `TROUBLE` on a light window.
+const TROUBLE_LIGHT: Rgba = Rgba(0xC4, 0x2B, 0x1C, 0xFF);
 
-/// Dark title bar and Windows 11's Mica behind the whole window.
-pub fn glass(hwnd: HWND) {
+/// Dark or light title bar and Windows 11's Mica behind the whole window.
+pub fn glass(hwnd: HWND, light: bool) {
     unsafe {
-        let dark = BOOL(1);
+        let dark = BOOL::from(!light);
         let _ = DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, (&dark as *const BOOL).cast(), size_of::<BOOL>() as u32);
         // Older Windows 11 builds ignore these and keep the dark title bar.
         for (attr, color) in [(DWMWA_CAPTION_COLOR, CAPTION), (DWMWA_TEXT_COLOR, CAPTION_TEXT)] {
@@ -350,6 +355,7 @@ impl Win {
             finger: None,
             tracking: false,
             scale,
+            light: false,
         })
     }
 
@@ -479,7 +485,9 @@ impl Win {
     fn dip(&self, lparam: LPARAM) -> (f32, f32) {
         let x = (lparam.0 & 0xFFFF) as i16 as f32;
         let y = ((lparam.0 >> 16) & 0xFFFF) as i16 as f32;
-        (x / self.scale, y / self.scale)
+        let x = x / self.scale;
+        // Mirrored as the drawing is.
+        (if crate::i18n::rtl() { self.view.size.0 - x } else { x }, y / self.scale)
     }
 
     /// The mouse moved: redraws only when it is over something else now.
@@ -549,8 +557,16 @@ impl Win {
     }
 
     fn redraw(&mut self) {
-        let accent = self.view.cfg.active_theme().accent;
-        let theme = Theme { text: WHITE, subtext: faint(0x9E), accent: Rgba(accent.0, accent.1, accent.2, 0xFF), ..Theme::default() };
+        // A theme with dark words is a light one, and the window follows it.
+        let active = self.view.cfg.active_theme();
+        let accent = active.accent;
+        let light = is_light_theme(active);
+        if light != self.light {
+            self.light = light;
+            glass(self.hwnd, light);
+        }
+        widgets::set_light(light);
+        let theme = Theme { text: ink(), subtext: faint(0x9E), accent: widgets::window_accent(accent), ..Theme::default() };
         let mut hits = Vec::new();
         let surface = self.surface.clone();
         let dwrite = self.dev.dwrite.clone();
@@ -561,6 +577,8 @@ impl Win {
         if let Err(e) = res {
             log::debug(&format!("settings draw failed: {e}"));
         }
+        // The setup's window shares the controls and is always dark.
+        widgets::set_light(false);
         self.hits = hits;
     }
 
@@ -753,8 +771,11 @@ impl View {
     /// The whole window; `backdrop` when Windows paints no glass behind it.
     fn draw(&self, p: &mut Painter, backdrop: bool, hits: &mut Vec<(RectF, Hit)>) {
         let (w, h) = self.size;
+        if crate::i18n::rtl() {
+            p.mirror(w);
+        }
         if backdrop {
-            p.round_rect(RectF { x: 0.0, y: 0.0, w, h }, 0.0, SOLID);
+            p.round_rect(RectF { x: 0.0, y: 0.0, w, h }, 0.0, if widgets::is_light() { SOLID_LIGHT } else { SOLID });
         }
         self.draw_sidebar(p, h, hits);
         self.draw_page(p, RectF { x: SIDEBAR_W, y: 0.0, w: w - SIDEBAR_W, h }, hits);
@@ -961,7 +982,7 @@ impl View {
         let w = r.w - 2.0 * INSET - if room > 0.0 { room + 16.0 } else { 0.0 };
         let has_desc = !row.desc.is_empty();
         let top = if row.control.is_block() || has_desc { r.y + 12.0 } else { r.y + (r.h - 20.0) / 2.0 };
-        let label = TextStyle { size: 14.0, color: WHITE, ..TextStyle::default() };
+        let label = TextStyle { size: 14.0, color: ink(), ..TextStyle::default() };
         p.text(tr(row.label), RectF { x: r.x + INSET, y: top, w, h: 20.0 }, &label);
         if has_desc {
             let d = TextStyle { size: 12.0, color: faint(0xA8), ..TextStyle::default() };
@@ -998,7 +1019,8 @@ impl View {
             } else if look != Look::Idle {
                 p.round_rect_stroke(ring, R_CARD + 2.0, 1.5, lit(0x40, look));
             }
-            let fill = Rgba(t.tint.0, t.tint.1, t.tint.2, t.tint.3.max(0xD0));
+            // On a light window a see-through card would show grey.
+            let fill = Rgba(t.tint.0, t.tint.1, t.tint.2, if widgets::is_light() { 0xFF } else { t.tint.3.max(0xD0) });
             p.round_rect(card, R_CARD - 1.0, fill);
             p.sheen(card, R_CARD - 1.0, WHITE, 0x14);
             p.round_rect_stroke(card, R_CARD - 1.0, 1.0, faint(0x18));
@@ -1037,7 +1059,7 @@ impl View {
             p.text(hint, RectF { x: r.x + INSET, y, w: r.w - 2.0 * INSET, h: 20.0 }, &st);
             return;
         }
-        let st = TextStyle { size: 12.0, color: WHITE, ..TextStyle::default() };
+        let st = TextStyle { size: 12.0, color: ink(), ..TextStyle::default() };
         let mut x = r.x + INSET;
         for app in list {
             let w = p.text_width(app, &st).ceil() + 40.0;
@@ -1086,7 +1108,7 @@ fn nav_item(p: &mut Painter, r: RectF, look: Look, on: bool, colour: Rgba, glyph
         p.round_rect(bar, NAV_BAR_W / 2.0, p.theme.accent);
     }
     p.icon(glyph, RectF { x: r.x + 14.0, w: NAV_ICON, ..r }, NAV_ICON, colour);
-    let st = TextStyle { size: 14.0, color: WHITE, ..TextStyle::default() };
+    let st = TextStyle { size: 14.0, color: ink(), ..TextStyle::default() };
     p.text(name, RectF { x: r.x + 44.0, w: r.w - 50.0, ..r }, &st);
 }
 
@@ -1095,7 +1117,7 @@ fn draw_brand(p: &mut Painter) {
     let accent = p.theme.accent;
     p.round_rect(RectF { x: 20.0, y: 32.0, w: 26.0, h: 10.0 }, 5.0, Rgba(0, 0, 0, 0xFF));
     p.circle(41.0, 37.0, 2.0, accent);
-    let title = TextStyle { size: 14.0, weight: 600, color: WHITE, ..TextStyle::default() };
+    let title = TextStyle { size: 14.0, weight: 600, color: ink(), ..TextStyle::default() };
     p.text("PixelPerch", RectF { x: 56.0, y: 22.0, w: 160.0, h: 20.0 }, &title);
     let sub = TextStyle { size: 12.0, color: faint(0xA8), ..TextStyle::default() };
     p.text(tr("Settings"), RectF { x: 56.0, y: 41.0, w: 160.0, h: 16.0 }, &sub);
@@ -1112,9 +1134,13 @@ fn why_unsaved(e: &SaveError) -> String {
 
 /// The page's title and what it is about, or `trouble` in its place.
 fn draw_head(p: &mut Painter, page: &Page, trouble: Option<&str>, x: f32, w: f32) {
-    let title = TextStyle { size: 28.0, weight: 600, color: WHITE, ..TextStyle::default() };
+    let title = TextStyle { size: 28.0, weight: 600, color: ink(), ..TextStyle::default() };
     p.text(tr(page.title), RectF { x, y: TITLE_Y, w, h: 38.0 }, &title);
-    let sub = TextStyle { size: 13.0, color: if trouble.is_some() { TROUBLE } else { faint(0xA8) }, ..TextStyle::default() };
+    let sub = TextStyle { size: 13.0, color: match trouble {
+        Some(_) if widgets::is_light() => TROUBLE_LIGHT,
+        Some(_) => TROUBLE,
+        None => faint(0xA8),
+    }, ..TextStyle::default() };
     p.text(trouble.unwrap_or(tr(page.subtitle)), RectF { x, y: SUBTITLE_Y, w, h: 20.0 }, &sub);
 }
 
@@ -1330,6 +1356,11 @@ fn capitalise(s: &str) -> String {
     c.next().map(|f| f.to_uppercase().chain(c).collect()).unwrap_or_default()
 }
 
+fn is_light_theme(t: &Theme) -> bool {
+    let Rgba(r, g, b, _) = t.text;
+    u32::from(r) * 3 + u32::from(g) * 6 + u32::from(b) < 1280
+}
+
 fn read_config() -> Config {
     let text = std::fs::read_to_string(config::config_path()).unwrap_or_default();
     config::parse(&text).unwrap_or_default()
@@ -1444,6 +1475,33 @@ mod tests {
             set(lang);
             drawn(&format!("settings-taskbar-{name}"), &view("Taskbar", Pointer::default()));
         }
+        set(Lang::En);
+    }
+
+    /// Run alone with NP_SHOTS set: it changes the app's language.
+    #[test]
+    #[ignore = "pictures to look at"]
+    fn picture_settings_hebrew() {
+        use crate::i18n::{Lang, set};
+        set(Lang::He);
+        for (theme, light) in [("dark", false), ("light", true)] {
+            widgets::set_light(light);
+            for (title, name) in [("Appearance", "appearance"), ("General", "general")] {
+                let mut v = view(title, Pointer::default());
+                if light {
+                    v.cfg = config::parse("theme = \"light\"").expect("config");
+                }
+                let mut hits = Vec::new();
+                let accent = widgets::window_accent(v.cfg.active_theme().accent);
+                crate::ui::painter::shot::take(&format!("settings-he-{theme}-{name}"), W as u32, H as u32, |p| {
+                    let t = Theme { text: ink(), subtext: faint(0x9E), accent, ..Theme::default() };
+                    let t: &'static Theme = Box::leak(Box::new(t));
+                    p.theme = t;
+                    v.draw(p, true, &mut hits);
+                });
+            }
+        }
+        widgets::set_light(false);
         set(Lang::En);
     }
 

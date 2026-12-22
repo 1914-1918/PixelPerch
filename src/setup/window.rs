@@ -172,7 +172,7 @@ fn create(page: Page) -> Result<HWND> {
         let hwnd = CreateWindowExW(WS_EX_NOREDIRECTIONBITMAP, CLASS, &title, STYLE, CW_USEDEFAULT, CW_USEDEFAULT, W as i32, H as i32, None, None, Some(instance.into()), None)?;
         let dpi = GetDpiForWindow(hwnd);
         centre(hwnd, dpi);
-        glass(hwnd);
+        glass(hwnd, false);
         let win = Win::new(hwnd, page, dpi as f32 / 96.0)?;
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, Box::into_raw(Box::new(win)) as isize);
         let _ = ShowWindow(hwnd, SW_SHOWNORMAL);
@@ -306,6 +306,7 @@ impl Win {
 
     fn hit_at(&self, lparam: LPARAM) -> Option<Hit> {
         let x = (lparam.0 & 0xFFFF) as i16 as f32 / self.scale;
+        let x = if crate::i18n::rtl() { W - x } else { x };
         let y = ((lparam.0 >> 16) & 0xFFFF) as i16 as f32 / self.scale;
         self.hits.iter().rev().find(|(r, _)| r.contains(x, y)).map(|(_, h)| *h)
     }
@@ -375,6 +376,9 @@ impl Win {
         let mut hits = Vec::new();
         let blur = crate::render::blur_behind();
         let res = draw_on(&self.surface, &self.dev.dwrite, &self.text, &theme(), self.scale, |p| {
+            if crate::i18n::rtl() {
+                p.mirror(W);
+            }
             if !blur {
                 aurora(p, W, H);
             }

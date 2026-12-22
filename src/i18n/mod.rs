@@ -170,6 +170,11 @@ pub fn current() -> Lang {
     Lang::from_u8(CURRENT.load(Ordering::Relaxed))
 }
 
+/// Whether the windows are laid out right to left, mirrored: in Hebrew.
+pub fn rtl() -> bool {
+    current() == Lang::He
+}
+
 /// Shows `lang` from now on; whether it is another one than before.
 pub fn set(lang: Lang) -> bool {
     CURRENT.swap(lang as u8, Ordering::Relaxed) != lang as u8
