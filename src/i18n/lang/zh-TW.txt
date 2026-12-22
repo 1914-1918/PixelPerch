@@ -11,7 +11,7 @@
 1 event	1 個活動
 7 days	7 天
 A note before events	活動前提醒
-A thin strip at the end of the dock	程式塢末端的細條
+A thin strip at the end of the dock	工作列末端的細條
 AI	AI
 About this PC	系統資訊
 Accent colour	強調色
@@ -90,7 +90,7 @@ Clipboard history	剪貼簿歷程記錄
 Clipboard history, screenshots and wallpapers	剪貼簿歷程記錄、螢幕截圖和桌布
 Clipboard settings	剪貼簿設定
 Clock	時鐘
-Clock on the dock	程式塢上的時鐘
+Clock on the dock	工作列上的時鐘
 Close	關閉
 Close after leaving	離開後關閉
 Close all windows	關閉所有視窗
@@ -146,7 +146,7 @@ Drizzle	毛毛雨
 Drop files here	將檔案拖放到此處
 Drop pictures, videos or documents here	將圖片、影片或文件拖放到此處
 Duplicate	複製
-Dynamic Island and dock	靈動島和程式塢
+Dynamic Island and dock	靈動島和工作列
 Empty pill	空膠囊
 End	結束
 Energy saver	節能模式
@@ -193,15 +193,15 @@ Heavy rain	大雨
 Hidden (password). Click to copy it again.	已隱藏（密碼）。按一下可再次複製。
 Hidden on screen and encrypted for your Windows account	在螢幕上隱藏，並針對你的 Windows 帳戶加密
 Hide in fullscreen	全螢幕時隱藏
-Hide the dock	隱藏程式塢
-Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	開啟後會隱藏 Windows 工作列。在程式塢上按右鍵可選擇「顯示 Windows 工作列」。
+Hide the dock	隱藏工作列
+Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	開啟後會隱藏 Windows 工作列。在工作列上按右鍵可選擇「顯示 Windows 工作列」。
 Hold it down and drag	按住並拖曳
-How fast the dock moves	程式塢的移動速度
+How fast the dock moves	工作列的移動速度
 How large the app icons are	應用程式圖示的大小
 How long the pointer rests before it opens	指標停留多久後開啟
 How long volume, caps lock… popups stay	音量、大寫鎖定等快顯視窗的顯示時長
 How quickly the island opens and closes	靈動島開啟和關閉的速度
-How thick the dock is	程式塢的粗細
+How thick the dock is	工作列的粗細
 How thick the line is over maximised windows	視窗最大化時細線的粗細
 Icon size	圖示大小
 Icon zoom	圖示放大
@@ -251,7 +251,7 @@ Look for updates	自動檢查更新
 Looking outside…	正在取得天氣…
 Looking…	正在查詢…
 Looking… Windows may ask for your location first	正在查詢… Windows 可能會先請求你的位置
-Lower shows more of what is behind the island and the dock	越低，越能看到靈動島和程式塢後面的內容
+Lower shows more of what is behind the island and the dock	越低，越能看到靈動島和工作列後面的內容
 Lyrics and colours while something plays	播放時顯示歌詞和顏色
 Magnifier	放大鏡
 Main screen	主螢幕
@@ -263,7 +263,7 @@ Microphone	麥克風
 Microphone in use	麥克風正在使用
 Microphone is muted	麥克風已靜音
 Microphone mute	麥克風靜音
-Microphone on the dock	程式塢上的麥克風
+Microphone on the dock	工作列上的麥克風
 Minimal	極簡
 Mirror Windows notifications in the island	在靈動島中同步顯示 Windows 通知
 Mobile hotspot	行動熱點
@@ -339,7 +339,7 @@ Notifications need your permission	通知需要取得你的權限
 Notifications: not set up yet: see the Notifications tab	通知：尚未設定，請檢視“通知”索引標籤
 Notifications: set up	通知：已設定
 Ocean	海洋
-Of the words in the island, the dock and Settings	靈動島、程式塢和設定中的文字
+Of the words in the island, the dock and Settings	靈動島、工作列和設定中的文字
 Off	關
 Off: nothing is counted. It never leaves your PC.	關閉此索引標籤後將停止統計螢幕使用時間。資料僅儲存在本機。
 Office couldn't be started	無法啟動 Office
@@ -391,7 +391,7 @@ PixelPerch is still running and couldn't be closed: {}	PixelPerch 仍在執行�
 PixelPerch isn't in that folder any more	PixelPerch 已不在該資料夾中
 PixelPerch needs Windows 11, or Windows 10 version 2004 or later.	PixelPerch 需要 Windows 11，或 Windows 10 版本 2004 或更新版本。
 PixelPerch's controls on the island, or Windows' quick settings	靈動島上的 PixelPerch 控制元件，或 Windows 快速設定
-PixelPerch's own dock	PixelPerch 自己的程式塢
+PixelPerch's own dock	PixelPerch 自己的工作列
 Popup time	快顯視窗顯示時間
 Popups	快顯視窗
 Power and battery	電源和電池
@@ -401,7 +401,7 @@ Printers and scanners	印表機和掃描器
 Privacy and security	隱私權與安全性
 Project	投影
 Project page	專案主頁
-Push the pointer against the edge to bring the dock back	將指標推向邊緣即可喚回程式塢
+Push the pointer against the edge to bring the dock back	將指標推向邊緣即可喚回工作列
 Quick	快速
 Quick Controls	快速控制
 Quit	結束
@@ -432,7 +432,7 @@ Screenshot key	截圖快速鍵
 Screenshot taken	已截圖
 Search	搜尋
 Search key	搜尋快速鍵
-Search on the dock	程式塢上的搜尋
+Search on the dock	工作列上的搜尋
 Search the web for “{}”	在網路上搜尋「{}」
 Second screen only	僅第二螢幕
 Secured	安全
@@ -464,7 +464,7 @@ Sound	聲音
 Sound devices	聲音裝置
 Sound output	聲音輸出
 Space	太空
-Space between an island dock and the screen edge	靈動島樣式程式塢與螢幕邊緣的間距
+Space between an island dock and the screen edge	靈動島樣式工作列與螢幕邊緣的間距
 Speakers	喇叭
 Start	開始
 Start settings	“開始”設定
@@ -501,7 +501,7 @@ That kind of file can't be converted	無法轉換此類檔案
 That link gives a web page, not a calendar: copy the secret (iCal) address.	該連結指向網頁而非行事曆：請複製私密（iCal）地址。
 That picture couldn't be written	無法寫入該圖片
 That time is over	該時間已過
-The dock sits in the middle of this edge	程式塢位於此邊緣的中間
+The dock sits in the middle of this edge	工作列位於此邊緣的中間
 The last ones show here	最近的截圖會顯示在這裡
 The link didn't answer: check the internet connection, or copy it again.	連結沒有回應：請檢查網路連線，或重新複製。
 The notch already shows the time when nothing is playing	未播放時，瀏海已會顯示時間
@@ -667,12 +667,12 @@ Thin line while music plays	播放音樂時保持細線
 The closed island stays a thin line; hover it to see the music	收起的靈動島保持為細線；懸停即可檢視音樂
 Song title on the closed island	收起的靈動島上顯示歌名
 Wider while music plays, with the title and artist beside the cover	播放音樂時變寬，在封面旁顯示歌名和歌手
-Windows go under the dock	視窗延伸到程式塢下方
+Windows go under the dock	視窗延伸到工作列下方
 With Auto-hide off: maximised windows fill the screen	關閉自動隱藏時：最大化的視窗佔滿整個螢幕
 Line on Show desktop	顯示桌面上的線條
 Without it, the strip lights up only under the pointer	關閉後，該區域僅在指標經過時亮起
 Volume with the wheel	用滾輪調整音量
-Scroll over the dock to turn the volume	在程式塢上捲動以調整音量
+Scroll over the dock to turn the volume	在工作列上捲動以調整音量
 End task	結束任務
 Keyboard language	鍵盤語言
 Shown when you have more than one; a click switches	有多種鍵盤語言時顯示，按一下可切換語言
@@ -688,11 +688,11 @@ Fitted to its apps, or along the whole edge like Windows' taskbar	依應用程�
 Fit	自動調整
 Full width	全寬
 Full over maximised windows	有最大化視窗時全寬
-Network on the dock	程式塢上的網路
+Network on the dock	工作列上的網路
 Wi-Fi or cable; a click shows how fast it is	顯示 Wi-Fi 或有線連線，按一下可檢視網速
 Network speed always shown	始終顯示網速
 Down and up beside the icon, every second	在圖示旁顯示下載和上傳速度，每秒更新
-Sound on the dock	程式塢上的聲音
+Sound on the dock	工作列上的聲音
 Its level; a click opens the volume, the wheel over it turns it	顯示音量；按一下開啟音量控制，在圖示上捲動可調整音量
 Quick settings	快速設定
 Wired	有線
@@ -735,7 +735,7 @@ Which assistants the AI tab shows	AI 索引標籤顯示哪些助手
 Pop up when Windows' banners are off	Windows 通知橫幅關閉時仍跳出提醒
 Turn off an app's banners in Windows to see it only here	在 Windows 中關閉該應用程式的通知橫幅，即可只在靈動島檢視提醒
 Support PixelPerch	支援 PixelPerch
-Start on the dock	在程式塢上顯示“開始”
+Start on the dock	在工作列上顯示“開始”
 Off: the Windows key still opens Start	關閉：仍可用 Windows 鍵開啟“開始”
 Todo	待辦
 {} done	已完成 {} 項
@@ -750,7 +750,7 @@ Tray icons	系統匣圖示
 Hidden	隱藏
 Centred	置中
 From the top	頂部
-Icons on a side dock	側邊程式塢上的圖示
+Icons on a side dock	側邊工作列上的圖示
 Start at the top and add below, or centred along the side	從頂部開始並向下新增，或沿側邊置中
 Player doesn't report progress	該播放器未向系統回報進度
 Lyrics on closed island	收起的靈動島顯示歌詞
