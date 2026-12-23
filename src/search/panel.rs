@@ -555,6 +555,12 @@ impl Panel for SearchPanel {
     }
 
     fn on_key(&mut self, key: VIRTUAL_KEY, _ctx: &mut Ctx) -> bool {
+        // Mirrored, the next column is to the left.
+        let key = match key {
+            VK_LEFT if crate::i18n::rtl() => VK_RIGHT,
+            VK_RIGHT if crate::i18n::rtl() => VK_LEFT,
+            other => other,
+        };
         let to = if self.shows_recent() { moved_across(self.selected, key, self.rows, self.found.len()) } else { moved(self.selected, key, self.rows, self.found.len()) };
         let Some(to) = to else { return false };
         self.selected = to;

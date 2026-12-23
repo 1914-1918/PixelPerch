@@ -81,8 +81,12 @@ every word a user sees goes through `tr("...")` or `k!("...")` with a literal.
 `build.rs` packs the files with Windows' own compression. After changing a
 string, add it to every language file, then run
 `NP_WRITE_KEYS=1 cargo test keys_txt`, which writes `keys.txt` again. Hebrew runs
-right to left: `Painter` turns the reading direction, so use `Align::Left` and
-`Align::Right` as for English.
+right to left, and the whole layout is mirrored: draw and place hits as for
+English. `Painter::mirror` flips the drawing (text, icons and pictures stay the
+right way round; `upright` does that for anything else), and each window flips
+the pointer the same way (`island_px`, `Flyout::to_dip`, the Settings and setup
+windows). What is put on screen by other means, such as composition visuals,
+uses `painter::mirror_x`. The dock itself is not mirrored.
 
 **Config.** `data\config.toml` next to the exe. Every key is optional, unknown
 keys are reported, and edits take effect at once (`config/watch.rs`). The
