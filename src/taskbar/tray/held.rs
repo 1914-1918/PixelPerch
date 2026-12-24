@@ -24,9 +24,9 @@ use windows::Win32::UI::WindowsAndMessaging::{
 
 use super::click::VERSION_3;
 use super::host::{DATA_ICON_RECT, FIRST_REGISTERED, Icon, OwnedIcon, QUERY_SIZE};
-use super::parse::{TrayId, icon_query};
+use super::parse::{TrayId, icon_query, icon_query_guid};
 use super::settings::{self, IconSetting, read_look};
-use super::wide_handle;
+use super::{wide_handle, windows_sign};
 use crate::events::WM_APP_TRAY;
 use crate::log;
 use crate::taskmgr::sys;
@@ -98,8 +98,20 @@ impl Finder {
             windows.retain(|w| w.pid == shell);
         }
         let mut found: Vec<(&IconSetting, &Owner, u32)> = Vec::new();
+        let mut found_guid: Vec<(&IconSetting, u128, Option<&Owner>)> = Vec::new();
         for s in &self.settings {
-            let Some(uid) = s.uid else { continue };
+            let Some(uid) = s.uid else {
+                if whose == Whose::Everyone
+                    && let Some(guid) = s.guid
+                    && windows_sign(TrayId::Guid(guid)).is_none()
+                    && !known.contains(&TrayId::Guid(guid))
+                    && !found_guid.iter().any(|(_, g, _)| *g == guid)
+                    && still_holds_guid(explorer, guid) == Some(true)
+                {
+                    found_guid.push((s, guid, guid_owner(s, &windows)));
+                }
+                continue;
+            };
             for w in candidates(s, &windows) {
                 let seen = known.contains(&TrayId::Window(w.hwnd, uid)) || found.iter().any(|(_, o, u)| (o.hwnd, *u) == (w.hwnd, uid));
                 if !seen && holds(explorer, w.hwnd, uid) {
@@ -107,11 +119,12 @@ impl Finder {
                 }
             }
         }
-        if found.is_empty() {
+        if found.is_empty() && found_guid.is_empty() {
             return Vec::new();
         }
         let com = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
-        let icons = found.into_iter().map(|(s, w, uid)| held_icon(s, w, uid)).collect();
+        let mut icons: Vec<Icon> = found.into_iter().map(|(s, w, uid)| held_icon(s, w, uid)).collect();
+        icons.extend(found_guid.into_iter().map(|(s, guid, owner)| held_guid_icon(s, guid, owner)));
         if com.is_ok() {
             unsafe { CoUninitialize() };
         }
@@ -269,12 +282,45 @@ fn holds(explorer: HWND, hwnd: u32, uid: u32) -> bool {
     still_holds(explorer, hwnd, uid) == Some(true)
 }
 
+fn guid_owner<'a>(s: &IconSetting, windows: &'a [Owner]) -> Option<&'a Owner> {
+    let file = s.exe.rsplit(['\\', '/']).next().unwrap_or_default();
+    if file.is_empty() {
+        return None;
+    }
+    windows.iter().find(|w| w.image.eq_ignore_ascii_case(file))
+}
+
+fn held_guid_icon(s: &IconSetting, guid: u128, owner: Option<&Owner>) -> Icon {
+    let (tip, png) = read_look(&s.key);
+    Icon {
+        id: TrayId::Guid(guid),
+        hwnd: owner.map_or(0, |o| o.hwnd),
+        uid: 0,
+        callback: 0,
+        icon: png.and_then(|b| icon_from_png(&b)),
+        tip,
+        hidden: false,
+        version: VERSION_3,
+        exe: s.exe.clone(),
+    }
+}
+
 /// The same; None when Explorer didn't answer.
 pub fn still_holds(explorer: HWND, hwnd: u32, uid: u32) -> Option<bool> {
     let q = icon_query(QUERY_SIZE, hwnd, uid);
     let cds = COPYDATASTRUCT { dwData: DATA_ICON_RECT, cbData: q.len() as u32, lpData: q.as_ptr() as *mut _ };
     let mut answer = 0usize;
     let (wp, lp) = (WPARAM(wide_handle(hwnd) as usize), LPARAM(&cds as *const COPYDATASTRUCT as isize));
+    let sent = unsafe { SendMessageTimeoutW(explorer, WM_COPYDATA, wp, lp, SMTO_ABORTIFHUNG, ASK_MS, Some(&mut answer)) };
+    (sent.0 != 0).then_some(answer != 0)
+}
+
+/// Whether Explorer still holds a GUID-identified icon; None when it didn't answer.
+pub fn still_holds_guid(explorer: HWND, guid: u128) -> Option<bool> {
+    let q = icon_query_guid(QUERY_SIZE, guid);
+    let cds = COPYDATASTRUCT { dwData: DATA_ICON_RECT, cbData: q.len() as u32, lpData: q.as_ptr() as *mut _ };
+    let mut answer = 0usize;
+    let (wp, lp) = (WPARAM(0), LPARAM(&cds as *const COPYDATASTRUCT as isize));
     let sent = unsafe { SendMessageTimeoutW(explorer, WM_COPYDATA, wp, lp, SMTO_ABORTIFHUNG, ASK_MS, Some(&mut answer)) };
     (sent.0 != 0).then_some(answer != 0)
 }
