@@ -120,8 +120,8 @@ impl Hiding {
     }
 
     /// Start or Search opened or closed. Closing it with the dock in use
-    /// (`busy`) leaves the dock out until it is left, even over a game: a menu
-    /// of the dock takes the front, which closes Start (#357).
+    /// (`busy`) leaves the dock out until it is left, even over a game: its
+    /// menus close Start to come in front, and must not go with it (#357).
     pub fn set_panel(self, open: bool, busy: bool) -> Hiding {
         if open == self.panel {
             return self;
@@ -379,7 +379,7 @@ mod tests {
 
     #[test]
     fn closing_start_with_the_dock_in_use_keeps_it_out_over_a_game_until_it_is_left() {
-        // A right-click on an app: its menu takes the front, so Start closes.
+        // A right-click on an app: its menu closes Start to come in front.
         let start = Hiding::default().set_cover(Cover::Fullscreen, false).set_panel(true, false);
         let menu = start.set_panel(false, true);
         assert_eq!((menu.place(), menu.watching()), (Place::Out, true));
