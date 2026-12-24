@@ -9,7 +9,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use windows::Win32::System::SystemInformation::GetTickCount64;
 
 use super::listener::{Listener, has_package_identity};
-use super::store::{NotifItem, NotifStore, is_muted, muted_with};
+use super::store::{DismissTracker, NotifItem, NotifStore, is_muted, muted_with};
 use super::swipe::{Lift, Swipe};
 use crate::clipboard::panel::relative_time;
 use crate::config::Rgba;
@@ -130,6 +130,8 @@ pub struct NotifPanel {
     swipe: Option<Swipe>,
     /// The cards in view as last drawn, to find the one pressed.
     cards: Vec<Card>,
+    /// Recently dismissed IDs suppressed against stale async WinRT snapshots.
+    dismissed: DismissTracker,
 }
 
 impl NotifPanel {
@@ -150,6 +152,7 @@ impl NotifPanel {
             popups: Vec::new(),
             swipe: None,
             cards: Vec::new(),
+            dismissed: DismissTracker::default(),
         }
     }
 
@@ -157,20 +160,58 @@ impl NotifPanel {
         // What was turned off in Windows stays off here too.
         let mut looked: HashMap<String, Allowed> = HashMap::new();
         let mut allowed = |i: &NotifItem| *looked.entry(i.aumid.clone()).or_insert_with(|| windows_settings::for_app(&i.aumid));
-        let kept: Vec<NotifItem> = items.iter().filter(|i| allowed(i) != Allowed::Nothing).cloned().collect();
-        let without = ctx.cfg.notifications.without_banners;
-        let banners: HashSet<u32> = kept.iter().filter(|i| windows_settings::pops(allowed(i), without)).map(|i| i.id).collect();
-        let items = &kept[..];
-        let known: HashSet<u32> = self.store.items.iter().map(|i| i.id).collect();
-        let fresh = new_popups(&known, items, &ctx.cfg.notifications.muted_apps, self.primed, &|i| banners.contains(&i.id));
-        if ctx.cfg.popups.notifications {
-            self.popups.extend(fresh.iter().map(|i| PopupKind::Notification { app: i.app.clone(), title: i.title.clone(), body: i.body.clone(), aumid: i.aumid.clone() }));
+        self.apply_snapshot(
+            items,
+            tick_ms(),
+            &ctx.cfg.notifications.muted_apps,
+            ctx.cfg.notifications.without_banners,
+            ctx.cfg.popups.notifications,
+            &mut allowed,
+        );
+    }
+
+    fn apply_snapshot(
+        &mut self,
+        items: &[NotifItem],
+        now_ms: u64,
+        muted: &[String],
+        without_banners: bool,
+        popups_enabled: bool,
+        policy: &mut dyn FnMut(&NotifItem) -> Allowed,
+    ) {
+        let live = self.dismissed.filter(items, now_ms);
+        let mut kept = Vec::with_capacity(live.len());
+        let mut banners = HashSet::new();
+        for item in live {
+            let allow = policy(&item);
+            if allow == Allowed::Nothing {
+                continue;
+            }
+            if windows_settings::pops(allow, without_banners) {
+                banners.insert(item.id);
+            }
+            kept.push(item);
+        }
+        let mut known: HashSet<u32> = self.store.items.iter().map(|i| i.id).collect();
+        for i in &kept {
+            if self.dismissed.was_dismissed(i.id) {
+                known.insert(i.id);
+            }
+        }
+        let fresh = new_popups(&known, &kept, muted, self.primed, &|i| banners.contains(&i.id));
+        if popups_enabled {
+            self.popups.extend(fresh.iter().map(|i| PopupKind::Notification {
+                app: i.app.clone(),
+                title: i.title.clone(),
+                body: i.body.clone(),
+                aumid: i.aumid.clone(),
+            }));
         }
         self.unread = unread_after(self.unread, fresh.len(), self.is_open);
-        let ids: HashSet<u32> = items.iter().map(|i| i.id).collect();
+        let ids: HashSet<u32> = kept.iter().map(|i| i.id).collect();
         self.store.sync(&ids);
-        for i in items {
-            self.store.upsert(i.clone());
+        for i in kept {
+            self.store.upsert(i);
         }
         self.primed = true;
     }
@@ -190,6 +231,7 @@ impl NotifPanel {
 
     fn dismiss(&mut self, id: u32) {
         self.store.remove(id);
+        self.dismissed.mark(id, tick_ms());
         if let Some(l) = &self.listener {
             l.dismiss(id);
         }
@@ -362,9 +404,11 @@ impl Panel for NotifPanel {
                     return true;
                 }
                 self.clear_armed = None;
-                self.store.clear();
+                let ids = self.store.clear();
+                self.dismissed.mark_all(ids.iter().copied(), tick_ms());
+                self.unread = 0;
                 if let Some(l) = &self.listener {
-                    l.dismiss_all();
+                    l.dismiss_all(ids);
                 }
             }
         }
@@ -456,9 +500,27 @@ fn tick_ms() -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::notifications::store::DISMISS_TOMBSTONE_MS;
 
     fn n(id: u32, app: &str) -> NotifItem {
         NotifItem { id, aumid: String::new(), app: app.into(), title: "t".into(), body: String::new(), at_ms: id as i64 }
+    }
+
+    fn panel_for_test() -> NotifPanel {
+        NotifPanel {
+            store: NotifStore::default(),
+            access: Access::Allowed,
+            listener: None,
+            primed: true,
+            unread: 0,
+            is_open: false,
+            scroll: 0.0,
+            clear_armed: None,
+            popups: Vec::new(),
+            swipe: None,
+            cards: Vec::new(),
+            dismissed: DismissTracker::default(),
+        }
     }
 
     #[test]
@@ -517,6 +579,40 @@ mod tests {
         let (a, b) = (n(1, "A"), n(2, "A"));
         let g = vec![("A".to_string(), vec![&a, &b])];
         assert_eq!(list_height(&g), GROUP_H + 2.0 * (ITEM_H + GAP));
+    }
+
+    #[test]
+    fn clear_all_tombstone_blocks_stale_resurrection_but_allows_new_notification() {
+        let mut panel = panel_for_test();
+        panel.apply_snapshot(&[n(1, "Mail"), n(2, "Chat")], 1_000, &[], false, true, &mut |_| Allowed::Banner);
+        panel.popups.clear();
+
+        // Simulate Clear All at t=2000.
+        let ids = panel.store.clear();
+        panel.dismissed.mark_all(ids, 2_000);
+        panel.unread = 0;
+
+        // Stale snapshot arrives 50ms later with the cleared IDs: must NOT reappear or pop up.
+        panel.apply_snapshot(&[n(1, "Mail"), n(2, "Chat")], 2_050, &[], false, true, &mut |_| Allowed::Banner);
+        assert!(panel.store.items.is_empty());
+        assert!(panel.popups.is_empty());
+
+        // Brand-new notification #3 arrives alongside dying #2: #3 appears and pops up, #2 stays hidden.
+        panel.apply_snapshot(&[n(2, "Chat"), n(3, "Slack")], 2_200, &[], false, true, &mut |_| Allowed::Banner);
+        assert_eq!(panel.store.items.iter().map(|i| i.id).collect::<Vec<_>>(), [3]);
+        assert_eq!(panel.popups.len(), 1);
+        panel.popups.clear();
+
+        // Even if Windows stubbornly keeps #2 after the tombstone window expires, it must not re-popup.
+        panel.apply_snapshot(
+            &[n(2, "Chat"), n(3, "Slack")],
+            2_000 + DISMISS_TOMBSTONE_MS + 10,
+            &[],
+            false,
+            true,
+            &mut |_| Allowed::Banner,
+        );
+        assert!(panel.popups.is_empty(), "previously dismissed item must never fire a duplicate popup");
     }
 
     #[test]
