@@ -68,8 +68,8 @@ pub struct IslandVisual {
     /// The content is drawn from the island's corner (see
     /// `content_from_island`), not the window's.
     content_from_island: bool,
-    /// Where the content goes once a shrink has settled (`settle_content`):
-    /// it stays put while it fades out.
+    /// Where the content goes in a shrink, once the old has faded out
+    /// (`settle_content`): until then it stays put.
     content_after: Option<Vector3>,
     /// The next shape goes with its content at once (see
     /// `snap_content_next_shape`).
@@ -197,7 +197,8 @@ impl IslandVisual {
         kids.InsertAtTop(&content)?;
         let bars = c.CreateContainerVisual()?;
         bars.SetIsVisible(false)?;
-        kids.InsertAtTop(&bars)?;
+        // In the content's frame, so they don't slide with the island either.
+        content.Children()?.InsertAtTop(&bars)?;
         // The scrollbar lies over the content, in the content's frame.
         let bar_layer = c.CreateContainerVisual()?;
         let bar = c.CreateSpriteVisual()?;
@@ -274,7 +275,8 @@ impl IslandVisual {
         self.snap_content = true;
     }
 
-    /// A shrink has settled: the content goes where the island now is.
+    /// The old content of a shrink has faded out: the new one's place is where
+    /// the island is going.
     pub fn settle_content(&mut self) -> Result<()> {
         match self.content_after.take() {
             Some(at) => self.anchor.InsertVector3(&HSTRING::from("at"), at),
@@ -529,11 +531,12 @@ impl IslandVisual {
         self.content.StartAnimation(&HSTRING::from("Opacity"), &a)
     }
 
-    /// Shows animated equaliser bars at `(x, y)` (physical px, island-relative),
+    /// Shows animated equaliser bars at `(x, y)` (physical px, from the content's corner),
     /// `h` tall, in `color`; `None` hides and stops them.
     pub fn set_bars(&mut self, place: Option<(f32, f32, f32, f32, Rgba)>) -> Result<()> {
         const DURATIONS_MS: [i64; 4] = [820, 640, 960, 720];
-        let Some((x, y, h, scale, col)) = place else {
+        // Not while the old content fades out: they'd be at its place.
+        let Some((x, y, h, scale, col)) = place.filter(|_| self.content_after.is_none()) else {
             if self.bars_on {
                 for b in &self.bar_sprites {
                     b.StopAnimation(&HSTRING::from("Scale.Y"))?;
@@ -825,6 +828,29 @@ mod tests {
             }
         }
         assert!(wrong.is_empty(), "(gap, seen): {wrong:?}");
+    }
+
+    #[test]
+    #[ignore = "shows a window and reads its pixels"]
+    fn live_bars_stay_put_while_the_island_shrinks() {
+        let (stage, mut v) = Stage::new();
+        v.content_from_island();
+        v.set_theme(&solid(Rgba(0, 0, 0, 255))).unwrap();
+        v.set_shape(Vector2 { x: 400.0, y: 50.0 }, Vector2 { x: 10.0, y: 5.0 }, 0.0, None, 0.0, false).unwrap();
+        wait(300);
+        v.set_shape(Vector2 { x: 100.0, y: 30.0 }, Vector2 { x: 160.0, y: 10.0 }, 0.0, None, 0.0, true).unwrap();
+        v.settle_content().unwrap();
+        v.set_bars(Some((70.0, 8.0, 14.0, 1.0, RED))).unwrap();
+        let start = Instant::now();
+        let mut seen = Vec::new();
+        while start.elapsed() < Duration::from_millis(600) {
+            if let Some(r) = red(stage.at) {
+                seen.push((start.elapsed().as_millis(), r.0));
+            }
+            wait(4);
+        }
+        assert!(!seen.is_empty(), "no bars seen");
+        assert!(seen.iter().all(|s| s.1 == 230), "(ms, left): {seen:?}");
     }
 
     /// The running app's island, opened by putting the pointer on it for a

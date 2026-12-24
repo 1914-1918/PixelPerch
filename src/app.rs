@@ -102,6 +102,8 @@ const REST_MS: u32 = 15_000;
 const ACCENT_WAIT_MS: u32 = 300;
 /// One-shot timer for the next synced lyric line on the closed island.
 const TIMER_LYRIC: usize = 18;
+/// The old content has faded out: the closed island's comes in.
+const TIMER_REVEAL: usize = 19;
 /// The pointer moving over a scrolling tab wakes its bar this often at most (ms).
 const BAR_WAKE_MS: u64 = 500;
 const AREA_AGAIN_MS: u32 = 400;
@@ -141,6 +143,10 @@ const WHEEL_NOTCH: i32 = 120;
 const FADE_OUT_MS: i64 = 90;
 const FADE_IN_MS: i64 = 160;
 const FADE_IN_DELAY_MS: i64 = 90;
+/// When the closed island's content comes in: once the old has faded out, and
+/// a frame more. Windows reports the end of a spring long after it seems to
+/// stand still, so waiting for that leaves the island empty for a while.
+const REVEAL_MS: u32 = FADE_OUT_MS as u32 + 16;
 
 pub struct App {
     pub cfg: ConfigHolder,
@@ -905,7 +911,7 @@ impl App {
 
     /// Back to the closed island from a popup.
     fn close_popup(&mut self) {
-        let _ = self.visual.fade_content(0.0, FADE_OUT_MS, 0);
+        self.fade_out_content();
         if let Err(e) = self.place(self.rest_size(), true) {
             log::debug(&format!("popup close failed: {e}"));
         }
@@ -941,7 +947,7 @@ impl App {
         if !self.rest_changed() {
             return;
         }
-        let _ = self.visual.fade_content(0.0, FADE_OUT_MS, 0);
+        self.fade_out_content();
         let _ = self.visual.set_bars(None);
         if let Err(e) = self.place(self.rest_size(), true) {
             log::debug(&format!("rest size failed: {e}"));
@@ -1040,31 +1046,36 @@ impl App {
         !allows_island_action(self.paused, self.presence) || unseen(self.size, self.is_live(), self.cfg.current.island.idle)
     }
 
+    /// Whether a click on the closed island or the popup does something.
+    fn takes_clicks(&mut self) -> bool {
+        if self.size.is_popup() {
+            app_of_popup(self.popups.current(Self::now_ms())).is_some()
+        } else {
+            !closed_click_through(self.cfg.current.island.open_on, false, self.idle_hidden())
+        }
+    }
+
     /// The window has room for the open island. Only the pill should catch clicks when closed.
     fn sync_closed_input(&mut self, allow_region: bool) {
         let hwnd = self.hwnd();
-        let through = if self.size == SizeClass::Expanded {
-            false
-        } else if !allow_region {
-            true
-        } else if self.size.is_popup() {
-            app_of_popup(self.popups.current(Self::now_ms())).is_none()
-        } else {
-            closed_click_through(self.cfg.current.island.open_on, false, self.idle_hidden())
-        };
+        let through = self.size != SizeClass::Expanded && !(allow_region && self.takes_clicks());
         let region = (!through && self.size != SizeClass::Expanded).then(|| island_region(self.target_rect, self.window_rect));
         overlay::set_click_through(hwnd, through);
         overlay::set_region(hwnd, region);
     }
 
-    /// A shape animation finished: fade the closed island's content back in.
-    fn finish_shrink(&mut self) {
-        self.shape_animations = self.shape_animations.saturating_sub(1);
-        if self.shape_animations != 0 {
-            return;
+    /// The content fades out; what the closed island shows follows
+    /// (`reveal_closed`).
+    fn fade_out_content(&self) {
+        let _ = self.visual.fade_content(0.0, FADE_OUT_MS, 0);
+        unsafe {
+            SetTimer(Some(self.hwnd()), TIMER_REVEAL, REVEAL_MS, None);
         }
-        self.shrinking = false;
-        self.sync_closed_input(true);
+    }
+
+    /// The closed island's content comes in at its own place, while the shape
+    /// is still on its way there.
+    fn reveal_closed(&mut self) {
         if let Err(e) = self.visual.settle_content() {
             log::debug(&format!("content settle failed: {e}"));
         }
@@ -1073,6 +1084,17 @@ impl App {
             let _ = self.visual.fade_content(1.0, FADE_IN_MS, 0);
         }
         self.update_bars();
+    }
+
+    /// The shape animations have finished: the window's region can follow.
+    fn finish_shrink(&mut self) {
+        self.shape_animations = self.shape_animations.saturating_sub(1);
+        if self.shape_animations != 0 {
+            return;
+        }
+        self.shrinking = false;
+        self.sync_closed_input(true);
+        self.reveal_closed();
     }
 
     /// Redraws the content surface for the current state.
@@ -1420,7 +1442,7 @@ impl App {
             }
             let _ = KillTimer(Some(self.hwnd()), TIMER_TICK);
         }
-        let _ = self.visual.fade_content(0.0, FADE_OUT_MS, 0);
+        self.fade_out_content();
         self.with_active(|p, ctx| p.on_close(ctx));
         if let Err(e) = self.place(self.rest_size(), true) {
             log::debug(&format!("collapse failed: {e}"));
@@ -1935,7 +1957,7 @@ impl App {
             self.redraw();
             let _ = self.visual.set_content_opacity(1.0);
         } else if self.size != SizeClass::Expanded {
-            let _ = self.visual.fade_content(0.0, FADE_OUT_MS, 0);
+            self.fade_out_content();
             // Coming back from hidden: jump, don't animate from a stale shape.
             if let Err(e) = self.place(self.rest_size(), !was_hidden) {
                 log::debug(&format!("presence place failed: {e}"));
@@ -1991,6 +2013,12 @@ impl App {
                 self.schedule_collapse();
             }
             return;
+        }
+        // The window's region would cut the shrinking shape short. Until that is
+        // done, it catches clicks only with the pointer on the closed island.
+        if self.shrinking {
+            let on = self.target_rect.contains(pt.x, pt.y);
+            overlay::set_click_through(self.hwnd(), !(on && self.takes_clicks()));
         }
         if opens_on_hover(self.cfg.current.island.open_on) && self.dwell.update(inside, now, delay) {
             self.open_from_closed();
@@ -2337,6 +2365,13 @@ impl App {
                 }
                 Some(LRESULT(0))
             }
+            WM_TIMER if wparam.0 == TIMER_REVEAL => {
+                unsafe {
+                    let _ = KillTimer(Some(self.hwnd()), TIMER_REVEAL);
+                }
+                self.reveal_closed();
+                Some(LRESULT(0))
+            }
             WM_TIMER if wparam.0 == TIMER_LYRIC => {
                 // One-shot: kill immediately; redraw arms the next boundary if still needed.
                 unsafe {
@@ -2635,7 +2670,7 @@ impl App {
             }
             WM_LBUTTONUP if self.size != SizeClass::Expanded => {
                 let (x, y) = self.island_px(lparam);
-                if !opens_on_hover(self.cfg.current.island.open_on) && !self.idle_hidden() && !self.shrinking
+                if !opens_on_hover(self.cfg.current.island.open_on) && !self.idle_hidden()
                     && (0..self.target_rect.width()).contains(&x) && (0..self.target_rect.height()).contains(&y)
                 {
                     self.open_from_closed();
