@@ -98,17 +98,17 @@ impl Finder {
             windows.retain(|w| w.pid == shell);
         }
         let mut found: Vec<(&IconSetting, &Owner, u32)> = Vec::new();
-        let mut found_guid: Vec<(&IconSetting, u128, Option<&Owner>)> = Vec::new();
+        let mut found_guid: Vec<(&IconSetting, u128)> = Vec::new();
         for s in &self.settings {
             let Some(uid) = s.uid else {
                 if whose == Whose::Everyone
                     && let Some(guid) = s.guid
                     && windows_sign(TrayId::Guid(guid)).is_none()
                     && !known.contains(&TrayId::Guid(guid))
-                    && !found_guid.iter().any(|(_, g, _)| *g == guid)
+                    && !found_guid.iter().any(|(_, g)| *g == guid)
                     && still_holds_guid(explorer, guid) == Some(true)
                 {
-                    found_guid.push((s, guid, guid_owner(s, &windows)));
+                    found_guid.push((s, guid));
                 }
                 continue;
             };
@@ -124,7 +124,7 @@ impl Finder {
         }
         let com = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
         let mut icons: Vec<Icon> = found.into_iter().map(|(s, w, uid)| held_icon(s, w, uid)).collect();
-        icons.extend(found_guid.into_iter().map(|(s, guid, owner)| held_guid_icon(s, guid, owner)));
+        icons.extend(found_guid.into_iter().map(|(s, guid)| held_guid_icon(s, guid)));
         if com.is_ok() {
             unsafe { CoUninitialize() };
         }
@@ -282,19 +282,11 @@ fn holds(explorer: HWND, hwnd: u32, uid: u32) -> bool {
     still_holds(explorer, hwnd, uid) == Some(true)
 }
 
-fn guid_owner<'a>(s: &IconSetting, windows: &'a [Owner]) -> Option<&'a Owner> {
-    let file = s.exe.rsplit(['\\', '/']).next().unwrap_or_default();
-    if file.is_empty() {
-        return None;
-    }
-    windows.iter().find(|w| w.image.eq_ignore_ascii_case(file))
-}
-
-fn held_guid_icon(s: &IconSetting, guid: u128, owner: Option<&Owner>) -> Icon {
+fn held_guid_icon(s: &IconSetting, guid: u128) -> Icon {
     let (tip, png) = read_look(&s.key);
     Icon {
         id: TrayId::Guid(guid),
-        hwnd: owner.map_or(0, |o| o.hwnd),
+        hwnd: 0,
         uid: 0,
         callback: 0,
         icon: png.and_then(|b| icon_from_png(&b)),
