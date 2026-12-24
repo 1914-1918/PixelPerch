@@ -107,7 +107,7 @@ unsafe extern "system" fn hook_proc(code: i32, wp: WPARAM, lp: LPARAM) -> LRESUL
 fn pressed(vk: u32) -> bool {
     let now = unsafe { GetTickCount64() };
     let names = (0x30..=0x5A).contains(&vk);
-    let ours = vk == u32::from(VK_SPACE.0) || (vk == u32::from(VK_ESCAPE.0) && OPEN.load(Ordering::Relaxed));
+    let ours = vk == u32::from(VK_ESCAPE.0) && OPEN.load(Ordering::Relaxed);
     if !(names || ours) || !in_file_list() {
         return false;
     }
