@@ -160,6 +160,7 @@ impl TrayHost {
                 if shared.stopping.load(Ordering::SeqCst) {
                     return;
                 }
+                sweep_dead(&shared);
                 follow_explorer(&shared, HWND(hwnd as *mut _), &mut finder, whose_turn(look));
             }
         });
@@ -212,7 +213,18 @@ impl TrayHost {
     /// Drops the icons of apps that ended without saying so (Windows'
     /// own taskbar waits for the pointer to find them); whether any went.
     pub fn remove_dead(&self) -> bool {
-        lock(&self.shared.store).remove_dead(|h| unsafe { IsWindow(Some(HWND(wide_handle(h) as *mut _))) }.as_bool())
+        remove_dead_in(&self.shared.store)
+    }
+}
+
+fn remove_dead_in(store: &Mutex<TrayStore<Arc<OwnedIcon>>>) -> bool {
+    lock(store).remove_dead(|h| unsafe { IsWindow(Some(HWND(wide_handle(h) as *mut _))) }.as_bool())
+}
+
+/// Drops tray icons whose owning window is gone and notifies the bar.
+fn sweep_dead(shared: &Shared) {
+    if remove_dead_in(&shared.store) {
+        shared.tx.send(AppEvent::TrayChanged);
     }
 }
 
