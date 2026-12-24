@@ -1,0 +1,32 @@
+
+name: Build PixelPerch
+
+on:
+  workflow_dispatch:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Download source code
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Compile PixelPerch
+        run: cargo build --release
+
+      - name: Prepare installer
+        run: Copy-Item target/release/pixelperch.exe PixelPerch-Setup.exe
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: PixelPerch-modificado
+          path: PixelPerch-Setup.exe
