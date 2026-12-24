@@ -372,9 +372,7 @@ impl Panel for NotifPanel {
             }
         }
         p.pop_clip();
-        // Rows scrolled out of view must not take clicks.
-        hits.retain(|h| !matches!(h.action, Action::Notif(NotifAction::Open(_) | NotifAction::Dismiss(_) | NotifAction::Mute(_)))
-            || (h.rect.y + h.rect.h > list.y && h.rect.y < list.y + list.h));
+        clip_list_hits(hits, list);
     }
 
     fn on_action(&mut self, a: &Action, ctx: &mut Ctx) -> bool {
@@ -497,6 +495,27 @@ fn tick_ms() -> u64 {
     unsafe { GetTickCount64() }
 }
 
+/// Clips scrolled notification-row hit regions to the visible list bounds,
+/// dropping any that lie completely outside. Without clipping, a card scrolled
+/// partly behind the header extends over `Clear all` and steals its clicks.
+fn clip_list_hits(hits: &mut Vec<HitRegion>, list: RectF) {
+    let top = list.y;
+    let bot = list.y + list.h;
+    hits.retain_mut(|h| {
+        if !matches!(h.action, Action::Notif(NotifAction::Open(_) | NotifAction::Dismiss(_) | NotifAction::Mute(_))) {
+            return true;
+        }
+        let y0 = h.rect.y.max(top);
+        let y1 = (h.rect.y + h.rect.h).min(bot);
+        if y1 <= y0 {
+            return false;
+        }
+        h.rect.y = y0;
+        h.rect.h = y1 - y0;
+        true
+    });
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -536,6 +555,33 @@ mod tests {
         assert_eq!(card_at(&cards, mute.x + 5.0, seen.y + 2.0), None);
         assert_eq!(card_at(&cards, 50.0, 120.0).map(|c| c.id), Some(7));
         assert_eq!(card_at(&cards, 50.0, 85.0), None, "hidden under the header");
+    }
+
+    #[test]
+    fn scrolled_cards_are_clipped_to_the_list_so_clear_all_keeps_clicks() {
+        use crate::ui::hit::hit_test;
+        let clear = RectF { x: 300.0, y: 10.0, w: 80.0, h: 24.0 };
+        let list = RectF { x: 0.0, y: 40.0, w: 400.0, h: 120.0 };
+        let mut hits = vec![
+            HitRegion { rect: clear, action: Action::Notif(NotifAction::DismissAll), drag: false },
+            // Partially scrolled under the header (overlaps `clear`).
+            HitRegion { rect: RectF { x: 0.0, y: 10.0, w: 400.0, h: 60.0 }, action: Action::Notif(NotifAction::Open(1)), drag: false },
+            HitRegion { rect: RectF { x: 320.0, y: 14.0, w: 24.0, h: 24.0 }, action: Action::Notif(NotifAction::Mute(1)), drag: false },
+            HitRegion { rect: RectF { x: 350.0, y: 14.0, w: 24.0, h: 24.0 }, action: Action::Notif(NotifAction::Dismiss(1)), drag: false },
+            // Completely above / below the list.
+            HitRegion { rect: RectF { x: 0.0, y: 0.0, w: 400.0, h: 30.0 }, action: Action::Notif(NotifAction::Open(2)), drag: false },
+            HitRegion { rect: RectF { x: 0.0, y: 170.0, w: 400.0, h: 40.0 }, action: Action::Notif(NotifAction::Open(3)), drag: false },
+            // Partially extending past the bottom of the list.
+            HitRegion { rect: RectF { x: 0.0, y: 140.0, w: 400.0, h: 50.0 }, action: Action::Notif(NotifAction::Open(4)), drag: false },
+        ];
+        clip_list_hits(&mut hits, list);
+        assert_eq!(hit_test(&hits, 340.0, 20.0).map(|h| &h.action), Some(&Action::Notif(NotifAction::DismissAll)));
+        assert_eq!(hit_test(&hits, 50.0, 50.0).map(|h| &h.action), Some(&Action::Notif(NotifAction::Open(1))));
+        assert!(!hits.iter().any(|h| matches!(h.action, Action::Notif(NotifAction::Mute(1) | NotifAction::Dismiss(1)))));
+        assert!(!hits.iter().any(|h| matches!(h.action, Action::Notif(NotifAction::Open(2 | 3)))));
+        let bottom = hits.iter().find(|h| h.action == Action::Notif(NotifAction::Open(4))).unwrap();
+        assert_eq!(bottom.rect.y, 140.0);
+        assert_eq!(bottom.rect.h, 20.0);
     }
 
     #[test]
