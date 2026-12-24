@@ -12,6 +12,7 @@
 
 
 pub mod appbar;
+mod logos;
 mod net;
 mod ontop;
 pub mod badges;
